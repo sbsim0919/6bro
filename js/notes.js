@@ -1,19 +1,19 @@
-import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js?v=40";
+import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js?v=41";
 import {
   getRecord,
   hasAnyRecordActivity,
   persistRecords,
   saveWeryeProgress,
   saveQtReminder
-} from "./storage.js?v=40";
+} from "./storage.js?v=41";
 import {
   deleteQtRecordFromDb,
   upsertWeryeProgressInDb,
   getUserDisplayName,
   upsertPushSubscriptionInDb,
   updateReminderTimeInDb
-} from "./supabaseSync.js?v=40";
-import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=40";
+} from "./supabaseSync.js?v=41";
+import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=41";
 
 const AVAILABLE_MONTHS = ["2026-11", "2026-12"];
 
@@ -106,6 +106,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     onOpenAuth = null,
     onSignOut = null,
     onOpenDarakbang = null,
+    onOpenSmallGroup = null,
     onOpenInstallGuide = null
   } = callbacks;
 
@@ -121,6 +122,9 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
   const overviewWeryeDot = document.getElementById("overviewWeryeDot");
   const overviewWeryeMetricText = document.getElementById("overviewWeryeMetricText");
   const overviewWeryeSub = document.getElementById("overviewWeryeSub");
+  const overviewSmallGroupDot = document.getElementById("overviewSmallGroupDot");
+  const overviewSmallGroupMetricText = document.getElementById("overviewSmallGroupMetricText");
+  const overviewSmallGroupSub = document.getElementById("overviewSmallGroupSub");
   const overviewProfileDot = document.getElementById("overviewProfileDot");
   const overviewProfileMetricText = document.getElementById("overviewProfileMetricText");
   const overviewProfileSub = document.getElementById("overviewProfileSub");
@@ -128,11 +132,14 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
   const myNoteQtView = document.getElementById("myNoteQtView");
   const myNoteKrvView = document.getElementById("myNoteKrvView");
   const myNoteWeryeView = document.getElementById("myNoteWeryeView");
+  const myNoteSmallGroupView = document.getElementById("myNoteSmallGroupView");
   const myNoteProfileView = document.getElementById("myNoteProfileView");
   const myNoteKrvList = document.getElementById("myNoteKrvList");
   const myNoteWeryeList = document.getElementById("myNoteWeryeList");
+  const myNoteSmallGroupList = document.getElementById("myNoteSmallGroupList");
   const myNoteProfileRoot = document.getElementById("myNoteProfileRoot");
   const openWeryeGuideFromNotesBtn = document.getElementById("openWeryeGuideFromNotesBtn");
+  const openSmallGroupFromNotesBtn = document.getElementById("openSmallGroupFromNotesBtn");
 
   const notesSummaryGrid = document.getElementById("notesSummaryGrid");
   const prevMonthBtn = document.getElementById("prevMonthBtn");
@@ -148,7 +155,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
   const notesMonthProgressPct = document.getElementById("notesMonthProgressPct");
   const notesMonthProgressFill = document.getElementById("notesMonthProgressFill");
 
-  let activeNoteSection = "menu"; // "menu" | "profile" | "qt" | "krv" | "werye"
+  let activeNoteSection = "menu"; // "menu" | "profile" | "qt" | "krv" | "werye" | "smallgroup"
   let notesViewMode = "calendar"; // "calendar" | "list"
   let loadingWeryeForNotes = false;
 
@@ -202,8 +209,46 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
 
   function setStatusDotState(dotEl, stateClass) {
     if (!dotEl) return;
-    dotEl.classList.remove("is-done", "is-pending", "is-idle");
+    dotEl.classList.remove("is-done", "is-active", "is-pending", "is-idle");
     dotEl.classList.add(stateClass);
+  }
+
+  function getSmallGroupMeta() {
+    const user = state.currentUser;
+    const darakbangRoom = state.darakbang && state.darakbang.room ? state.darakbang.room : null;
+    const darakbangMembership =
+      state.darakbang && state.darakbang.membership ? state.darakbang.membership : null;
+    const darakbangCount = (state.darakbang && state.darakbang.memberCount) || 0;
+    const isDarakbangLeader = Boolean(
+      darakbangRoom &&
+        user &&
+        (darakbangRoom.leader_id === user.id ||
+          (darakbangMembership && darakbangMembership.role === "leader"))
+    );
+    const darakbangRole = isDarakbangLeader ? "순장" : "순원";
+
+    const prayerRoom = state.prayerGroup && state.prayerGroup.room ? state.prayerGroup.room : null;
+    const prayerMembership =
+      state.prayerGroup && state.prayerGroup.membership ? state.prayerGroup.membership : null;
+    const prayerCount = (state.prayerGroup && state.prayerGroup.memberCount) || 0;
+    const isPrayerLeader = Boolean(
+      prayerRoom &&
+        user &&
+        (prayerRoom.leader_id === user.id ||
+          (prayerMembership && prayerMembership.role === "leader"))
+    );
+    const prayerRole = isPrayerLeader ? "리더" : "참여자";
+
+    return {
+      darakbangRoom,
+      darakbangCount,
+      darakbangRole,
+      isDarakbangLeader,
+      prayerRoom,
+      prayerCount,
+      prayerRole,
+      isPrayerLeader
+    };
   }
 
   function renderOverviewCards() {
@@ -259,6 +304,29 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       if (overviewWeryeSub) overviewWeryeSub.textContent = `참여 중 ${joinedCount}개 · 오늘 체크하기`;
     }
 
+    // 3-1. 소모임
+    const sg = getSmallGroupMeta();
+    const joinedSgCount = (sg.darakbangRoom ? 1 : 0) + (sg.prayerRoom ? 1 : 0);
+    if (joinedSgCount === 0) {
+      setStatusDotState(overviewSmallGroupDot, "is-idle");
+      if (overviewSmallGroupMetricText) overviewSmallGroupMetricText.textContent = "참여 전";
+      if (overviewSmallGroupSub) overviewSmallGroupSub.textContent = "다락방 · 기도의 삼겹줄";
+    } else if (joinedSgCount === 1) {
+      setStatusDotState(overviewSmallGroupDot, "is-active");
+      if (overviewSmallGroupMetricText) overviewSmallGroupMetricText.textContent = "1개 참여 중";
+      if (overviewSmallGroupSub) {
+        overviewSmallGroupSub.textContent = sg.darakbangRoom
+          ? `${sg.darakbangRoom.name} (${sg.darakbangRole}) · ${sg.darakbangCount}명`
+          : `${sg.prayerRoom.name} (${sg.prayerRole}) · ${sg.prayerCount}명`;
+      }
+    } else {
+      setStatusDotState(overviewSmallGroupDot, "is-active");
+      if (overviewSmallGroupMetricText) overviewSmallGroupMetricText.textContent = "2개 참여 중";
+      if (overviewSmallGroupSub) {
+        overviewSmallGroupSub.textContent = `${sg.darakbangRoom.name} · ${sg.prayerRoom.name}`;
+      }
+    }
+
     // 4. 내 정보
     const reminder = state.qtReminder || { enabled: false, time: "06:00" };
     if (reminder.enabled) {
@@ -297,6 +365,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     if (myNoteQtView) myNoteQtView.hidden = activeNoteSection !== "qt";
     if (myNoteKrvView) myNoteKrvView.hidden = activeNoteSection !== "krv";
     if (myNoteWeryeView) myNoteWeryeView.hidden = activeNoteSection !== "werye";
+    if (myNoteSmallGroupView) myNoteSmallGroupView.hidden = activeNoteSection !== "smallgroup";
   }
 
   function setActiveSection(section, { scrollTop = true } = {}) {
@@ -305,7 +374,8 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       section !== "profile" &&
       section !== "qt" &&
       section !== "krv" &&
-      section !== "werye"
+      section !== "werye" &&
+      section !== "smallgroup"
     ) {
       return;
     }
@@ -321,6 +391,8 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       renderKrvView();
     } else if (activeNoteSection === "werye") {
       renderWeryeView();
+    } else if (activeNoteSection === "smallgroup") {
+      renderMyNoteSmallGroup();
     }
     if (scrollTop) {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1035,6 +1107,77 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     }
   }
 
+  function renderMyNoteSmallGroup() {
+    if (!myNoteSmallGroupList) return;
+    const sg = getSmallGroupMeta();
+
+    const darakbangCardHtml = `
+      <article class="paper-card mynote-smallgroup-card is-darakbang">
+        <div class="mynote-smallgroup-head">
+          <h3 class="mynote-smallgroup-title">위례교회 다락방</h3>
+          ${
+            sg.darakbangRoom
+              ? `<span class="mynote-smallgroup-status is-active"><i class="mynote-status-dot is-active" aria-hidden="true"></i>참여 중</span>`
+              : ""
+          }
+        </div>
+        ${
+          sg.darakbangRoom
+            ? `
+              <div class="mynote-smallgroup-meta">
+                <strong class="mynote-smallgroup-room-name">${escapeHtml(sg.darakbangRoom.name)}</strong>
+                <span class="mynote-smallgroup-role is-darakbang${sg.isDarakbangLeader ? " is-leader" : ""}">${sg.darakbangRole}</span>
+              </div>
+              <p class="mynote-smallgroup-sub">${sg.darakbangCount}명 함께하는 중</p>
+              <button type="button" class="mynote-smallgroup-open-btn is-darakbang" data-open-smallgroup="darakbang">
+                우리 다락방 들어가기 →
+              </button>
+            `
+            : `
+              <p class="mynote-smallgroup-sub">순원들과 말씀 묵상과 기도제목을 나누는 소그룹</p>
+              <button type="button" class="mynote-smallgroup-open-btn is-darakbang" data-open-smallgroup="darakbang">
+                다락방 참여하기 →
+              </button>
+            `
+        }
+      </article>
+    `;
+
+    const prayerCardHtml = `
+      <article class="paper-card mynote-smallgroup-card is-prayer-group">
+        <div class="mynote-smallgroup-head">
+          <h3 class="mynote-smallgroup-title">기도의 삼겹줄</h3>
+          ${
+            sg.prayerRoom
+              ? `<span class="mynote-smallgroup-status is-active"><i class="mynote-status-dot is-active" aria-hidden="true"></i>참여 중</span>`
+              : `<span class="mynote-smallgroup-status is-active"><i class="mynote-status-dot is-active" aria-hidden="true"></i>신청 중</span>`
+          }
+        </div>
+        ${
+          sg.prayerRoom
+            ? `
+              <div class="mynote-smallgroup-meta">
+                <strong class="mynote-smallgroup-room-name">${escapeHtml(sg.prayerRoom.name)}</strong>
+                <span class="mynote-smallgroup-role is-prayer-group${sg.isPrayerLeader ? " is-leader" : ""}">${sg.prayerRole}</span>
+              </div>
+              <p class="mynote-smallgroup-sub">${sg.prayerCount}명 함께하는 중</p>
+              <button type="button" class="mynote-smallgroup-open-btn is-prayer-group" data-open-smallgroup="prayer_group">
+                우리 기도방 들어가기 →
+              </button>
+            `
+            : `
+              <p class="mynote-smallgroup-sub">2027 BUILD UP 기도 모임</p>
+              <button type="button" class="mynote-smallgroup-open-btn is-prayer-group" data-open-smallgroup="prayer_group">
+                기도의 삼겹줄 보기 →
+              </button>
+            `
+        }
+      </article>
+    `;
+
+    myNoteSmallGroupList.innerHTML = darakbangCardHtml + prayerCardHtml;
+  }
+
   function renderNotesTab() {
     renderOverviewCards();
     applyNoteSectionVisibility();
@@ -1044,6 +1187,8 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       renderKrvView();
     } else if (activeNoteSection === "werye") {
       renderWeryeView();
+    } else if (activeNoteSection === "smallgroup") {
+      renderMyNoteSmallGroup();
     } else if (activeNoteSection === "profile") {
       renderProfileView();
     }
@@ -1065,6 +1210,29 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     openWeryeGuideFromNotesBtn.addEventListener("click", () => {
       if (typeof onOpenWeryePrograms === "function") {
         onOpenWeryePrograms();
+      }
+    });
+  }
+
+  if (myNoteSmallGroupList) {
+    myNoteSmallGroupList.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-open-smallgroup]");
+      if (!btn) return;
+      const targetView = btn.dataset.openSmallgroup || "menu";
+      if (typeof onOpenSmallGroup === "function") {
+        onOpenSmallGroup(targetView);
+      } else if (typeof onOpenDarakbang === "function") {
+        onOpenDarakbang();
+      }
+    });
+  }
+
+  if (openSmallGroupFromNotesBtn) {
+    openSmallGroupFromNotesBtn.addEventListener("click", () => {
+      if (typeof onOpenSmallGroup === "function") {
+        onOpenSmallGroup("menu");
+      } else if (typeof onOpenDarakbang === "function") {
+        onOpenDarakbang();
       }
     });
   }

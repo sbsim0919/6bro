@@ -1,5 +1,5 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=40";
-import { showToast } from "./utils.js?v=40";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=41";
+import { showToast } from "./utils.js?v=41";
 
 let supabaseClient = null;
 let initPromise = null;

@@ -369,6 +369,7 @@ html[data-theme="dark"] .icon-moon {
 .paper-card.werye-program-card,
 .mynote-krv-card,
 .mynote-werye-card.is-joined,
+.mynote-smallgroup-card,
 .profile-card {
   position: relative;
   overflow: hidden;
@@ -382,6 +383,7 @@ html[data-theme="dark"] .icon-moon {
 .paper-card.werye-program-card::before,
 .mynote-krv-card::before,
 .mynote-werye-card.is-joined::before,
+.mynote-smallgroup-card::before,
 .profile-card::before {
   content: "";
   position: absolute;
@@ -1472,6 +1474,7 @@ html[data-theme="dark"] .bible-mode-btn.is-active {
 
 .bible-select {
   width: 100%;
+  min-height: 44px;
   appearance: auto;
   border: 1px solid var(--border);
   background-color: var(--bg-surface-soft);
@@ -1484,8 +1487,12 @@ html[data-theme="dark"] .bible-mode-btn.is-active {
   cursor: pointer;
 }
 
+html[data-font-size="xl"] .bible-select {
+  min-height: 48px;
+}
+
 .bible-select.is-chap {
-  width: 112px;
+  width: 126px;
   flex-shrink: 0;
 }
 
@@ -1812,6 +1819,12 @@ html[data-theme="dark"] .plan-day-preset-btn.is-active {
   font-weight: 700;
   letter-spacing: -0.03em;
   white-space: nowrap;
+}
+
+html[data-font-size="lg"] .nav-tab span,
+html[data-font-size="xl"] .nav-tab span {
+  font-size: 0.84rem;
+  letter-spacing: -0.04em;
 }
 
 .nav-tab.is-active {
@@ -2937,6 +2950,7 @@ html[data-theme="dark"] .darakbang-post-del-btn {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   padding-top: 12px;
   border-top: 1px solid var(--border);
@@ -2950,7 +2964,7 @@ html[data-theme="dark"] .darakbang-post-del-btn {
   font-family: inherit;
   font-size: 0.84rem;
   font-weight: 700;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 13px;
   border-radius: 999px;
   cursor: pointer;
@@ -2980,10 +2994,15 @@ html[data-theme="dark"] .darakbang-pray-btn.is-active {
   font-family: inherit;
   font-size: 0.82rem;
   font-weight: 700;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 12px;
   border-radius: 999px;
   cursor: pointer;
+}
+
+html[data-font-size="xl"] .darakbang-pray-btn,
+html[data-font-size="xl"] .darakbang-comment-toggle-btn {
+  min-height: 44px;
 }
 
 .darakbang-comments-wrap {
@@ -3176,6 +3195,32 @@ html[data-theme="dark"] .qt-share-darakbang-row {
   outline-offset: 2px;
 }
 
+.bible-menu-card.is-darakbang {
+  border-color: #E2CADC;
+}
+
+.bible-menu-card.is-darakbang:hover {
+  box-shadow: 0 10px 24px rgba(139, 79, 125, 0.15);
+}
+
+.bible-menu-card.is-darakbang:focus-visible {
+  outline: 2.5px solid #8B4F7D;
+  outline-offset: 2px;
+}
+
+.bible-menu-card.is-prayer-group {
+  border-color: #E5CFA3;
+}
+
+.bible-menu-card.is-prayer-group:hover {
+  box-shadow: 0 10px 24px rgba(138, 87, 0, 0.15);
+}
+
+.bible-menu-card.is-prayer-group:focus-visible {
+  outline: 2.5px solid #8A5700;
+  outline-offset: 2px;
+}
+
 html[data-theme="dark"] .bible-menu-card {
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
 }
@@ -3196,12 +3241,44 @@ html[data-theme="dark"] .bible-menu-card.is-werye:focus-visible {
   outline-color: #46B07D;
 }
 
+html[data-theme="dark"] .bible-menu-card.is-darakbang {
+  border-color: #4D3648;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-darakbang:focus-visible {
+  outline-color: #C78BB8;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-prayer-group {
+  border-color: #4F4028;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-prayer-group:focus-visible {
+  outline-color: #E6B86A;
+}
+
 .bible-menu-media {
   position: relative;
   width: 100%;
-  height: 132px;
+  height: 152px;
   overflow: hidden;
   background-color: var(--bg-surface-soft);
+}
+
+.bible-menu-card.is-darakbang .bible-menu-media {
+  background-color: #F3E8F0;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-darakbang .bible-menu-media {
+  background-color: #2A1E27;
+}
+
+.bible-menu-card.is-prayer-group .bible-menu-media {
+  background-color: #F7EEDC;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-prayer-group .bible-menu-media {
+  background-color: #2B2316;
 }
 
 .bible-menu-banner-img {
@@ -3225,6 +3302,66 @@ html[data-theme="dark"] .bible-menu-banner-img {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.bible-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bible-menu-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bible-menu-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.bible-menu-status-pill.is-active {
+  background-color: #E8F6EE;
+  color: #1B6B43;
+}
+
+.bible-menu-status-pill.is-active .bible-menu-status-dot {
+  background-color: #2D8659;
+}
+
+html[data-theme="dark"] .bible-menu-status-pill.is-active {
+  background-color: rgba(95, 208, 148, 0.16);
+  color: #8CE2B5;
+}
+
+html[data-theme="dark"] .bible-menu-status-pill.is-active .bible-menu-status-dot {
+  background-color: #5FD094;
+}
+
+.bible-menu-status-pill.is-loading {
+  background-color: var(--bg-surface-soft);
+  color: var(--text-muted);
+}
+
+.bible-menu-status-pill.is-loading .bible-menu-status-dot {
+  background-color: #9E9589;
+}
+
+html[data-theme="dark"] .bible-menu-status-pill.is-loading .bible-menu-status-dot {
+  background-color: #8C8479;
 }
 
 .bible-menu-title {
@@ -3284,6 +3421,34 @@ html[data-theme="dark"] .bible-menu-card.is-werye .bible-menu-chip {
   color: #8BE3B6;
 }
 
+.bible-menu-card.is-darakbang .bible-menu-chip {
+  background-color: #F6ECF3;
+  color: #6F3862;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-darakbang .bible-menu-chip {
+  background-color: rgba(199, 139, 184, 0.16);
+  color: #EBC3E0;
+}
+
+.bible-menu-card.is-prayer-group .bible-menu-chip {
+  background-color: #FBF3E2;
+  color: #7A4C00;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-prayer-group .bible-menu-chip {
+  background-color: rgba(230, 184, 106, 0.16);
+  color: #F0CB88;
+}
+
+html[data-font-size="lg"] .bible-menu-chip {
+  font-size: 0.88rem;
+}
+
+html[data-font-size="xl"] .bible-menu-chip {
+  font-size: 0.96rem;
+}
+
 .bible-menu-cta {
   display: inline-flex;
   align-items: center;
@@ -3319,6 +3484,36 @@ html[data-theme="dark"] .bible-menu-card.is-werye .bible-menu-cta {
   color: #0E1F16;
 }
 
+.bible-menu-card.is-darakbang .bible-menu-cta {
+  background-color: #8B4F7D;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-darakbang .bible-menu-cta {
+  background-color: #C78BB8;
+  color: #1F151D;
+}
+
+.bible-menu-card.is-prayer-group .bible-menu-cta {
+  background-color: #8A5700;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-prayer-group .bible-menu-cta {
+  background-color: #E6B86A;
+  color: #1E1608;
+}
+
+html[data-font-size="lg"] .bible-menu-cta {
+  font-size: 1.02rem;
+  min-height: 50px;
+}
+
+html[data-font-size="xl"] .bible-menu-cta {
+  font-size: 1.08rem;
+  min-height: 54px;
+}
+
 .bible-menu-card:hover .bible-menu-cta {
   filter: brightness(1.05);
 }
@@ -3352,8 +3547,8 @@ html[data-theme="dark"] .bible-menu-card.is-werye .bible-menu-cta {
 }
 
 .bible-back-btn:hover {
-  border-color: #2D8659;
-  color: #1F6F49;
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .bible-back-btn:active {
@@ -3361,8 +3556,8 @@ html[data-theme="dark"] .bible-menu-card.is-werye .bible-menu-cta {
 }
 
 html[data-theme="dark"] .bible-back-btn:hover {
-  border-color: #52B788;
-  color: #88E0B4;
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .bible-subview-label {
@@ -3770,6 +3965,10 @@ html[data-theme="dark"] .mynote-hub-card.is-profile:hover {
   outline-color: #2D8659;
 }
 
+.mynote-hub-card.is-smallgroup:focus-visible {
+  outline-color: #8B4F7D;
+}
+
 .mynote-hub-card.is-profile:focus-visible {
   outline-color: #2A6F7B;
 }
@@ -3813,6 +4012,16 @@ html[data-theme="dark"] .mynote-hub-card.is-krv .mynote-hub-icon {
 html[data-theme="dark"] .mynote-hub-card.is-werye .mynote-hub-icon {
   background: rgba(95, 208, 148, 0.16);
   color: #5FD094;
+}
+
+.mynote-hub-card.is-smallgroup .mynote-hub-icon {
+  background: #F6ECF3;
+  color: #8B4F7D;
+}
+
+html[data-theme="dark"] .mynote-hub-card.is-smallgroup .mynote-hub-icon {
+  background: rgba(199, 139, 184, 0.16);
+  color: #C78BB8;
 }
 
 .mynote-hub-card.is-profile .mynote-hub-icon {
@@ -3933,11 +4142,13 @@ html[data-theme="dark"] .mynote-hub-card.is-krv .mynote-hub-progress-fill {
   flex-shrink: 0;
 }
 
-.mynote-status-dot.is-done {
+.mynote-status-dot.is-done,
+.mynote-status-dot.is-active {
   background: #2D8659;
 }
 
-html[data-theme="dark"] .mynote-status-dot.is-done {
+html[data-theme="dark"] .mynote-status-dot.is-done,
+html[data-theme="dark"] .mynote-status-dot.is-active {
   background: #5FD094;
 }
 
@@ -4341,6 +4552,235 @@ html[data-theme="dark"] .mynote-werye-guide-btn {
 
 html[data-theme="dark"] .mynote-werye-guide-btn:hover {
   background-color: #1A3326;
+}
+
+/* 상세 뷰 5: 소모임 (다락방 & 기도의 삼겹줄 요약) */
+.mynote-smallgroup-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mynote-smallgroup-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 22px;
+}
+
+.mynote-smallgroup-card.is-darakbang {
+  --card-top-bar: #8B4F7D;
+  border-color: #E2CADC;
+}
+
+html[data-theme="dark"] .mynote-smallgroup-card.is-darakbang {
+  --card-top-bar: #C78BB8;
+  border-color: #4D3648;
+}
+
+.mynote-smallgroup-card.is-prayer-group {
+  --card-top-bar: #8A5700;
+  border-color: #E5CFA3;
+}
+
+html[data-theme="dark"] .mynote-smallgroup-card.is-prayer-group {
+  --card-top-bar: #E6B86A;
+  border-color: #4F4028;
+}
+
+.mynote-smallgroup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mynote-smallgroup-title {
+  margin: 0;
+  font-size: var(--fs-eyebrow);
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--text-primary);
+  word-break: keep-all;
+}
+
+.mynote-smallgroup-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.mynote-smallgroup-status.is-active {
+  background-color: #E8F6EE;
+  color: #1B6B43;
+}
+
+html[data-theme="dark"] .mynote-smallgroup-status.is-active {
+  background-color: rgba(95, 208, 148, 0.16);
+  color: #8CE2B5;
+}
+
+.mynote-smallgroup-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mynote-smallgroup-room-name {
+  font-size: var(--fs-body);
+  font-weight: 800;
+  color: var(--text-primary);
+  word-break: keep-all;
+}
+
+.mynote-smallgroup-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.mynote-smallgroup-role.is-darakbang {
+  background-color: #F6ECF3;
+  color: #6F3862;
+}
+
+.mynote-smallgroup-role.is-darakbang.is-leader {
+  background-color: #8B4F7D;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .mynote-smallgroup-role.is-darakbang {
+  background-color: rgba(199, 139, 184, 0.18);
+  color: #EBC3E0;
+}
+
+html[data-theme="dark"] .mynote-smallgroup-role.is-darakbang.is-leader {
+  background-color: #C78BB8;
+  color: #1F151D;
+}
+
+.mynote-smallgroup-role.is-prayer-group {
+  background-color: #FBF3E2;
+  color: #7A4C00;
+}
+
+.mynote-smallgroup-role.is-prayer-group.is-leader {
+  background-color: #8A5700;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .mynote-smallgroup-role.is-prayer-group {
+  background-color: rgba(230, 184, 106, 0.18);
+  color: #F0CB88;
+}
+
+html[data-theme="dark"] .mynote-smallgroup-role.is-prayer-group.is-leader {
+  background-color: #E6B86A;
+  color: #1E1608;
+}
+
+.mynote-smallgroup-sub {
+  margin: 0;
+  font-size: var(--fs-note);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+.mynote-smallgroup-open-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 2px;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 13px;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.mynote-smallgroup-open-btn:active {
+  transform: scale(0.99);
+}
+
+.mynote-smallgroup-open-btn:hover {
+  filter: brightness(1.05);
+}
+
+.mynote-smallgroup-open-btn.is-darakbang {
+  background-color: #8B4F7D;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .mynote-smallgroup-open-btn.is-darakbang {
+  background-color: #C78BB8;
+  color: #1F151D;
+}
+
+.mynote-smallgroup-open-btn.is-prayer-group {
+  background-color: #8A5700;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .mynote-smallgroup-open-btn.is-prayer-group {
+  background-color: #E6B86A;
+  color: #1E1608;
+}
+
+.mynote-smallgroup-guide-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 13px;
+  border: 1.5px solid #8B4F7D;
+  background-color: var(--bg-surface);
+  color: #6F3862;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.mynote-smallgroup-guide-btn:hover {
+  background-color: #F6ECF3;
+}
+
+.mynote-smallgroup-guide-btn:active {
+  transform: scale(0.99);
+}
+
+html[data-theme="dark"] .mynote-smallgroup-guide-btn {
+  border-color: #C78BB8;
+  color: #EBC3E0;
+}
+
+html[data-theme="dark"] .mynote-smallgroup-guide-btn:hover {
+  background-color: rgba(199, 139, 184, 0.14);
+}
+
+html[data-font-size="xl"] .mynote-smallgroup-open-btn,
+html[data-font-size="xl"] .mynote-smallgroup-guide-btn {
+  min-height: 52px;
+  font-size: 1.04rem;
 }
 
 /* ==========================================================================
@@ -4967,52 +5407,57 @@ html[data-font-size="xl"] .install-guide-close-btn {
 }
 
 /* ==========================================================================
-   소모임 (다락방 & 기도모임 · 기도의 삼겹줄) v40 개편 스타일
+   소모임 (다락방 & 기도모임 · 기도의 삼겹줄) v41 에디토리얼 스타일
    ========================================================================== */
 .smallgroup-menu-stack {
-  gap: 12px;
-}
-
-.mynote-hub-card.is-darakbang:focus-visible {
-  outline-color: #8B4F7D;
-}
-
-.mynote-hub-card.is-prayer-group:focus-visible {
-  outline-color: #8A5700;
-}
-
-.mynote-hub-card.is-darakbang .mynote-hub-icon {
-  background: #F6ECF3;
-  color: #8B4F7D;
-}
-
-html[data-theme="dark"] .mynote-hub-card.is-darakbang .mynote-hub-icon {
-  background: rgba(199, 139, 184, 0.16);
-  color: #D9A0CB;
-}
-
-.mynote-hub-card.is-prayer-group .mynote-hub-icon {
-  background: #FBF3E2;
-  color: #8A5700;
-}
-
-html[data-theme="dark"] .mynote-hub-card.is-prayer-group .mynote-hub-icon {
-  background: rgba(230, 184, 106, 0.16);
-  color: #E6B86A;
-}
-
-.mynote-hub-card.is-prayer-group .mynote-hub-metric.is-highlight {
-  color: #7A4C00;
-}
-
-html[data-theme="dark"] .mynote-hub-card.is-prayer-group .mynote-hub-metric.is-highlight {
-  color: #E6B86A;
+  gap: 16px;
 }
 
 .smallgroup-room-wrap {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+/* 소모임 방 내부 작성자 아바타 & 댓글 등록 버튼 테마 통일 */
+.smallgroup-room-wrap .darakbang-author-avatar {
+  background-color: #F6ECF3;
+  color: #6F3862;
+}
+
+html[data-theme="dark"] .smallgroup-room-wrap .darakbang-author-avatar {
+  background-color: rgba(199, 139, 184, 0.18);
+  color: #EBC3E0;
+}
+
+.smallgroup-room-wrap .darakbang-comment-submit-btn {
+  background-color: #8B4F7D;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .smallgroup-room-wrap .darakbang-comment-submit-btn {
+  background-color: #C78BB8;
+  color: #1F151D;
+}
+
+.smallgroup-room-wrap.is-prayer-group .darakbang-author-avatar {
+  background-color: #FBF3E2;
+  color: #7A4C00;
+}
+
+html[data-theme="dark"] .smallgroup-room-wrap.is-prayer-group .darakbang-author-avatar {
+  background-color: rgba(230, 184, 106, 0.18);
+  color: #F0CB88;
+}
+
+.smallgroup-room-wrap.is-prayer-group .darakbang-comment-submit-btn {
+  background-color: #8A5700;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .smallgroup-room-wrap.is-prayer-group .darakbang-comment-submit-btn {
+  background-color: #E6B86A;
+  color: #1E1608;
 }
 
 .darakbang-room-head-main {

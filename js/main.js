@@ -1,4 +1,4 @@
-import { getTodayLocalIso } from "./utils.js?v=40";
+import { getTodayLocalIso } from "./utils.js?v=41";
 import {
   STORAGE_KEYS,
   readStorage,
@@ -9,13 +9,13 @@ import {
   loadWeryeProgress,
   loadQtReminder,
   saveQtReminder
-} from "./storage.js?v=40";
-import { createQtModule } from "./qt.js?v=40";
-import { createNotesModule } from "./notes.js?v=40";
-import { createBibleModule } from "./bible.js?v=40";
-import { createAuthModule } from "./auth.js?v=40";
-import { createDarakbangModule } from "./darakbang.js?v=40";
-import { fetchUserAllData, fetchUserReminderSetting } from "./supabaseSync.js?v=40";
+} from "./storage.js?v=41";
+import { createQtModule } from "./qt.js?v=41";
+import { createNotesModule } from "./notes.js?v=41";
+import { createBibleModule } from "./bible.js?v=41";
+import { createAuthModule } from "./auth.js?v=41";
+import { createDarakbangModule } from "./darakbang.js?v=41";
+import { fetchUserAllData, fetchUserReminderSetting } from "./supabaseSync.js?v=41";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -98,6 +98,10 @@ const notesModule = createNotesModule(
     onOpenDarakbang() {
       applyTab("darakbang");
       darakbangModule.showSmallGroupMenu();
+    },
+    onOpenSmallGroup: (viewName = "menu") => {
+      applyTab("darakbang");
+      darakbangModule.openSmallGroupView(viewName);
     },
     onOpenInstallGuide() {
       openInstallGuideModal();

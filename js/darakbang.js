@@ -1,4 +1,4 @@
-import { escapeHtml, showToast } from "./utils.js?v=40";
+import { escapeHtml, showToast } from "./utils.js?v=41";
 import {
   getUserDisplayName,
   fetchMySmallGroups,
@@ -14,7 +14,7 @@ import {
   togglePostPrayReaction,
   addPostComment,
   deletePostComment
-} from "./supabaseSync.js?v=40";
+} from "./supabaseSync.js?v=41";
 
 const PRAYER_GROUP_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSfRG_-drLKFAGJDs0uTczoHQVcTGZI0vXKD7PU2Mc2T2twh9w/viewform";
@@ -211,9 +211,13 @@ export function createDarakbangModule(state, callbacks = {}) {
     }
   }
 
-  async function openSmallGroupView(view) {
-    if (view !== "darakbang" && view !== "prayer_group") return;
-    activeView = view;
+  async function openSmallGroupView(viewName) {
+    if (viewName === "menu") {
+      showSmallGroupMenu();
+      return;
+    }
+    if (viewName !== "darakbang" && viewName !== "prayer_group") return;
+    activeView = viewName;
     activeSubTab = "qt";
     isEditingNotice = false;
     isNoticeExpanded = false;
@@ -296,82 +300,102 @@ export function createDarakbangModule(state, callbacks = {}) {
     const prayerRoom = state.prayerGroup && state.prayerGroup.room ? state.prayerGroup.room : null;
     const prayerCount = (state.prayerGroup && state.prayerGroup.memberCount) || 0;
 
-    return `
-      <div class="mynote-menu-stack smallgroup-menu-stack" aria-label="소모임 메뉴 선택">
-        <p class="mynote-group-label">위례교회 소모임</p>
+    const darakbangStatusHtml = isLoadingRoom
+      ? `<span class="bible-menu-status-pill is-loading"><i class="bible-menu-status-dot" aria-hidden="true"></i>확인 중...</span>`
+      : darakbangRoom
+        ? `<span class="bible-menu-status-pill is-active"><i class="bible-menu-status-dot" aria-hidden="true"></i>참여 중</span>`
+        : "";
+    const darakbangSubtitleHtml = isLoadingRoom
+      ? "순원들과 말씀 묵상과 기도제목을 나누는 소그룹"
+      : darakbangRoom
+        ? `<strong>${escapeHtml(darakbangRoom.name)}</strong> · ${darakbangCount}명과 함께 나눔 중`
+        : "순원들과 말씀 묵상과 기도제목을 나누는 소그룹";
+    const darakbangCta = !isLoadingRoom && darakbangRoom ? "우리 다락방 들어가기 →" : "다락방 시작하기 →";
+    const darakbangAria = isLoadingRoom
+      ? "위례교회 다락방, 참여 여부 확인 중"
+      : darakbangRoom
+        ? `위례교회 다락방, 참여 중, ${darakbangRoom.name} ${darakbangCount}명과 함께 나눔 중, ${darakbangCta.replace(" →", "")}`
+        : "위례교회 다락방, 순원들과 말씀 묵상과 기도제목을 나누는 소그룹, 다락방 시작하기";
 
-        <button type="button" id="smallGroupCardDarakbang" class="mynote-hub-card is-darakbang" data-smallgroup-view="darakbang">
-          <span class="mynote-hub-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-            </svg>
-          </span>
-          <span class="mynote-hub-main">
-            <span class="mynote-hub-top">
-              <span class="mynote-hub-title">위례교회 다락방</span>
-              ${
-                darakbangRoom
-                  ? `<span class="mynote-hub-metric is-dot">
-                       <i class="mynote-status-dot is-done" aria-hidden="true"></i>
-                       <span>참여 중</span>
-                     </span>`
-                  : `<span class="mynote-hub-metric is-dot">
-                       <i class="mynote-status-dot is-idle" aria-hidden="true"></i>
-                       <span>참여 전</span>
-                     </span>`
-              }
-            </span>
-            <p class="mynote-hub-sub">${
-              darakbangRoom
-                ? `${escapeHtml(darakbangRoom.name)} · ${darakbangCount}명`
-                : "만들기 · 초대코드 입장"
-            }</p>
-          </span>
-          <span class="mynote-hub-chevron" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </span>
+    const prayerStatusHtml = isLoadingRoom
+      ? `<span class="bible-menu-status-pill is-loading"><i class="bible-menu-status-dot" aria-hidden="true"></i>확인 중...</span>`
+      : prayerRoom
+        ? `<span class="bible-menu-status-pill is-active"><i class="bible-menu-status-dot" aria-hidden="true"></i>참여 중</span>`
+        : `<span class="bible-menu-status-pill is-active"><i class="bible-menu-status-dot" aria-hidden="true"></i>신청 중</span>`;
+    const prayerSubtitleHtml = isLoadingRoom
+      ? "2027 BUILD UP 기도 모임"
+      : prayerRoom
+        ? `<strong>${escapeHtml(prayerRoom.name)}</strong> · ${prayerCount}명과 함께 기도 중`
+        : "2027 BUILD UP 기도 모임";
+    const prayerCta = !isLoadingRoom && prayerRoom ? "우리 기도방 들어가기 →" : "기도의 삼겹줄 보기 →";
+    const prayerAria = isLoadingRoom
+      ? "기도의 삼겹줄, 참여 여부 확인 중"
+      : prayerRoom
+        ? `기도의 삼겹줄, 참여 중, ${prayerRoom.name} ${prayerCount}명과 함께 기도 중, ${prayerCta.replace(" →", "")}`
+        : "기도의 삼겹줄, 신청 중, 2027 BUILD UP 기도 모임, 기도의 삼겹줄 보기";
+
+    return `
+      <div class="bible-menu-stack smallgroup-menu-stack" aria-label="소모임 메뉴 선택">
+        <button
+          type="button"
+          id="smallGroupCardDarakbang"
+          class="bible-menu-card is-darakbang"
+          data-smallgroup-view="darakbang"
+          aria-label="${escapeHtml(darakbangAria)}"
+        >
+          <div class="bible-menu-media">
+            <img
+              src="./assets/smallgroup-hero-darakbang.jpg?v=41"
+              alt=""
+              class="bible-menu-banner-img"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="bible-menu-body">
+            <div class="bible-menu-head">
+              <h2 class="bible-menu-title">위례교회 다락방</h2>
+              ${darakbangStatusHtml}
+            </div>
+            <p class="bible-menu-subtitle">${darakbangSubtitleHtml}</p>
+            <div class="bible-menu-chips">
+              <span class="bible-menu-chip">오늘의 묵상 나눔</span>
+              <span class="bible-menu-chip">함께 기도하기</span>
+              <span class="bible-menu-chip">초대코드 입장</span>
+            </div>
+            <span class="bible-menu-cta">${darakbangCta}</span>
+          </div>
         </button>
 
-        <button type="button" id="smallGroupCardPrayer" class="mynote-hub-card is-prayer-group" data-smallgroup-view="prayer_group">
-          <span class="mynote-hub-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M7 17c-2.2 0-4-1.8-4-4 0-3.2 3.2-6 7-8.5"></path>
-              <path d="M17 17c2.2 0 4-1.8 4-4 0-3.2-3.2-6-7-8.5"></path>
-              <path d="M12 20V5"></path>
-              <path d="M8.5 14.5C9.5 13 10.7 12 12 12s2.5 1 3.5 2.5"></path>
-            </svg>
-          </span>
-          <span class="mynote-hub-main">
-            <span class="mynote-hub-top">
-              <span class="mynote-hub-title">기도의 삼겹줄</span>
-              ${
-                prayerRoom
-                  ? `<span class="mynote-hub-metric is-dot">
-                       <i class="mynote-status-dot is-done" aria-hidden="true"></i>
-                       <span>참여 중</span>
-                     </span>`
-                  : `<span class="mynote-hub-metric is-dot">
-                       <i class="mynote-status-dot is-done" aria-hidden="true"></i>
-                       <span>신청 중</span>
-                     </span>`
-              }
-            </span>
-            <p class="mynote-hub-sub">${
-              prayerRoom
-                ? `${escapeHtml(prayerRoom.name)} · ${prayerCount}명`
-                : "2027 21일 기도모임 · 매주 수요일"
-            }</p>
-          </span>
-          <span class="mynote-hub-chevron" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </span>
+        <button
+          type="button"
+          id="smallGroupCardPrayer"
+          class="bible-menu-card is-prayer-group"
+          data-smallgroup-view="prayer_group"
+          aria-label="${escapeHtml(prayerAria)}"
+        >
+          <div class="bible-menu-media">
+            <img
+              src="./assets/smallgroup-hero-prayer.jpg?v=41"
+              alt=""
+              class="bible-menu-banner-img"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="bible-menu-body">
+            <div class="bible-menu-head">
+              <h2 class="bible-menu-title">기도의 삼겹줄</h2>
+              ${prayerStatusHtml}
+            </div>
+            <p class="bible-menu-subtitle">${prayerSubtitleHtml}</p>
+            <div class="bible-menu-chips">
+              <span class="bible-menu-chip">21일 기도모임</span>
+              <span class="bible-menu-chip">매주 수요일</span>
+              <span class="bible-menu-chip">말씀·기도 나눔</span>
+            </div>
+            <span class="bible-menu-cta">${prayerCta}</span>
+          </div>
         </button>
       </div>
     `;
@@ -1230,6 +1254,7 @@ export function createDarakbangModule(state, callbacks = {}) {
   return {
     loadUserDarakbang,
     showSmallGroupMenu,
+    openSmallGroupView,
     refreshFeed,
     render
   };
