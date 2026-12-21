@@ -323,65 +323,124 @@ export async function deleteCustomPlanInDb(userId, planId) {
    다락방 (소그룹 묵상·기도 나눔) Supabase API
    ========================================================================== */
 
-export async function fetchMyDarakbang(userId) {
-  if (!userId) return null;
+function sortSmallGroupMembers(members) {
+  if (!Array.isArray(members)) return [];
+  return [...members].sort((a, b) => {
+    const aIsLeader = a && a.role === "leader" ? 0 : 1;
+    const bIsLeader = b && b.role === "leader" ? 0 : 1;
+    if (aIsLeader !== bIsLeader) return aIsLeader - bIsLeader;
+    const aTime = a && a.joined_at ? Date.parse(a.joined_at) : 0;
+    const bTime = b && b.joined_at ? Date.parse(b.joined_at) : 0;
+    return aTime - bTime;
+  });
+}
+
+export async function fetchMySmallGroups(userId) {
+  const emptyResult = { darakbang: null, prayerGroup: null };
+  if (!userId) return emptyResult;
   const sb = await getSupabase();
-  if (!sb) return null;
+  if (!sb) return emptyResult;
 
   const { data: memberships, error: memErr } = await sb
     .from("darakbang_members")
     .select("id, darakbang_id, user_id, display_name, role, joined_at")
     .eq("user_id", userId)
-    .order("joined_at", { ascending: false })
-    .limit(1);
+    .order("joined_at", { ascending: false });
 
-  if (memErr || !memberships || !memberships.length) return null;
-  const membership = memberships[0];
+  if (memErr || !Array.isArray(memberships) || !memberships.length) {
+    return emptyResult;
+  }
 
-  const [roomRes, membersRes] = await Promise.all([
+  const roomIds = [...new Set(memberships.map((m) => m.darakbang_id).filter(Boolean))];
+  if (!roomIds.length) return emptyResult;
+
+  const [roomsRes, allMembersRes] = await Promise.all([
     sb
       .from("darakbangs")
-      .select("id, name, invite_code, notice, leader_id, created_at")
-      .eq("id", membership.darakbang_id)
-      .single(),
+      .select("id, name, invite_code, notice, leader_id, room_type, created_at")
+      .in("id", roomIds),
     sb
       .from("darakbang_members")
-      .select("user_id, display_name, role")
-      .eq("darakbang_id", membership.darakbang_id)
+      .select("darakbang_id, user_id, display_name, role, joined_at")
+      .in("darakbang_id", roomIds)
       .order("joined_at", { ascending: true })
   ]);
 
-  if (roomRes.error || !roomRes.data) return null;
-  const members = Array.isArray(membersRes.data) ? membersRes.data : [];
+  if (roomsRes.error || !Array.isArray(roomsRes.data)) {
+    return emptyResult;
+  }
 
-  return {
-    room: roomRes.data,
-    membership,
-    memberCount: members.length || 1,
-    members
-  };
+  const roomMap = new Map(roomsRes.data.map((r) => [r.id, r]));
+  const membersByRoom = new Map();
+  (allMembersRes.data || []).forEach((m) => {
+    if (!membersByRoom.has(m.darakbang_id)) membersByRoom.set(m.darakbang_id, []);
+    membersByRoom.get(m.darakbang_id).push({
+      user_id: m.user_id,
+      display_name: m.display_name,
+      role: m.role,
+      joined_at: m.joined_at
+    });
+  });
+
+  const result = { darakbang: null, prayerGroup: null };
+  for (const membership of memberships) {
+    const room = roomMap.get(membership.darakbang_id);
+    if (!room) continue;
+    const type = room.room_type === "prayer_group" ? "prayer_group" : "darakbang";
+    const sortedMembers = sortSmallGroupMembers(membersByRoom.get(room.id) || []);
+    const info = {
+      room,
+      membership,
+      memberCount: sortedMembers.length || 1,
+      members: sortedMembers
+    };
+    if (type === "prayer_group") {
+      if (!result.prayerGroup) result.prayerGroup = info;
+    } else {
+      if (!result.darakbang) result.darakbang = info;
+    }
+    if (result.darakbang && result.prayerGroup) break;
+  }
+
+  return result;
 }
 
-export async function createDarakbangRoom({ name, notice = "", displayName = "순장" }) {
+export async function fetchMyDarakbang(userId) {
+  const groups = await fetchMySmallGroups(userId);
+  return groups.darakbang;
+}
+
+export async function createDarakbangRoom({
+  name,
+  notice = "",
+  displayName = "순장",
+  roomType = "darakbang"
+}) {
   const sb = await getSupabase();
   if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
 
   const { data, error } = await sb.rpc("create_darakbang_room", {
     p_name: name,
     p_notice: notice,
-    p_display_name: displayName
+    p_display_name: displayName,
+    p_room_type: roomType === "prayer_group" ? "prayer_group" : "darakbang"
   });
   if (error) throw error;
   return Array.isArray(data) ? data[0] : data;
 }
 
-export async function joinDarakbangByCode({ inviteCode, displayName = "성도" }) {
+export async function joinDarakbangByCode({
+  inviteCode,
+  displayName = "성도",
+  expectedRoomType = null
+}) {
   const sb = await getSupabase();
   if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
 
   const { data, error } = await sb.rpc("join_darakbang_by_code", {
     p_invite_code: inviteCode,
-    p_display_name: displayName
+    p_display_name: displayName,
+    p_expected_room_type: expectedRoomType || null
   });
   if (error) throw error;
   return Array.isArray(data) ? data[0] : data;
@@ -551,6 +610,24 @@ export async function createDarakbangPrayerPost({ darakbangId, userId, authorNam
     user_id: userId,
     author_name: authorName || "성도",
     post_type: "prayer",
+    content: trimmed
+  });
+}
+
+export async function createSmallGroupSharingPost({ darakbangId, userId, authorName, content }) {
+  const sb = await getSupabase();
+  if (!sb || !darakbangId || !userId) return { error: new Error("로그인이 필요합니다.") };
+  const trimmed = String(content || "").trim();
+  if (!trimmed) return { error: new Error("나눔 내용을 입력해 주세요.") };
+
+  return sb.from("darakbang_posts").insert({
+    darakbang_id: darakbangId,
+    user_id: userId,
+    author_name: authorName || "성도",
+    post_type: "qt",
+    qt_date: null,
+    verse_ref: "",
+    verse_text: "",
     content: trimmed
   });
 }

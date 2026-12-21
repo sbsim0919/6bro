@@ -1,7 +1,7 @@
 import { escapeHtml, showToast } from "./utils.js?v=32";
 import {
   getUserDisplayName,
-  fetchMyDarakbang,
+  fetchMySmallGroups,
   createDarakbangRoom,
   joinDarakbangByCode,
   updateDarakbangNotice,
@@ -9,17 +9,24 @@ import {
   fetchDarakbangFeed,
   fetchSharedQtDates,
   createDarakbangPrayerPost,
+  createSmallGroupSharingPost,
   deleteDarakbangPost,
   togglePostPrayReaction,
   addPostComment,
   deletePostComment
-} from "./supabaseSync.js?v=32";
+} from "./supabaseSync.js?v=39";
+
+const PRAYER_GROUP_FORM_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSfRG_-drLKFAGJDs0uTczoHQVcTGZI0vXKD7PU2Mc2T2twh9w/viewform";
 
 export function createDarakbangModule(state, callbacks = {}) {
   const rootEl = document.getElementById("darakbangRoot");
 
   // 모달 요소들
   const createModal = document.getElementById("darakbangCreateModal");
+  const createTitleEl = document.getElementById("darakbangCreateTitle");
+  const createDescEl = document.getElementById("darakbangCreateDesc");
+  const createNameLabelEl = document.getElementById("darakbangNameLabel");
   const createNameInput = document.getElementById("darakbangNameInput");
   const createNoticeInput = document.getElementById("darakbangNoticeInput");
   const createErrorEl = document.getElementById("darakbangCreateError");
@@ -27,23 +34,43 @@ export function createDarakbangModule(state, callbacks = {}) {
   const createSubmitBtn = document.getElementById("darakbangCreateSubmitBtn");
 
   const joinModal = document.getElementById("darakbangJoinModal");
+  const joinTitleEl = document.getElementById("darakbangJoinTitle");
+  const joinDescEl = document.getElementById("darakbangJoinDesc");
   const joinCodeInput = document.getElementById("darakbangJoinCodeInput");
   const joinErrorEl = document.getElementById("darakbangJoinError");
   const joinCancelBtn = document.getElementById("darakbangJoinCancelBtn");
   const joinSubmitBtn = document.getElementById("darakbangJoinSubmitBtn");
 
   const prayerModal = document.getElementById("darakbangPrayerModal");
+  const prayerTitleEl = document.getElementById("darakbangPrayerTitle");
+  const prayerDescEl = document.getElementById("darakbangPrayerDesc");
+  const prayerLabelEl = document.getElementById("darakbangPrayerLabel");
   const prayerContentInput = document.getElementById("darakbangPrayerInput");
   const prayerErrorEl = document.getElementById("darakbangPrayerError");
   const prayerCancelBtn = document.getElementById("darakbangPrayerCancelBtn");
   const prayerSubmitBtn = document.getElementById("darakbangPrayerSubmitBtn");
 
+  let activeView = "menu"; // "menu" | "darakbang" | "prayer_group"
   let activeSubTab = "qt"; // "qt" | "prayer"
+  let modalRoomType = "darakbang"; // "darakbang" | "prayer_group"
+  let postModalType = "prayer"; // "prayer" | "sharing"
   let feedPosts = [];
   let isLoadingRoom = false;
   let isLoadingFeed = false;
   let isEditingNotice = false;
+  let isNoticeExpanded = false;
+  let isMembersOpen = false;
   const openCommentsPostIds = new Set();
+
+  function getActiveRoomInfo() {
+    if (activeView === "prayer_group") return state.prayerGroup || null;
+    if (activeView === "darakbang") return state.darakbang || null;
+    return null;
+  }
+
+  function isPrayerGroupView() {
+    return activeView === "prayer_group";
+  }
 
   function formatPostDateTime(isoStr, qtDate) {
     if (qtDate) {
@@ -62,16 +89,45 @@ export function createDarakbangModule(state, callbacks = {}) {
     return `${m}월 ${day}일 ${hh}:${mm}`;
   }
 
+  function shouldClampNotice(text) {
+    const raw = String(text || "").trim();
+    if (!raw) return false;
+    const lineCount = raw.split("\n").length;
+    return lineCount > 3 || raw.length >= 120;
+  }
+
   function setModalError(el, msg) {
     if (!el) return;
     el.textContent = msg || "";
     el.hidden = !msg;
   }
 
-  function openCreateModal() {
+  function openCreateModal(roomType = "darakbang") {
     if (!createModal) return;
-    if (createNameInput) createNameInput.value = "";
-    if (createNoticeInput) createNoticeInput.value = "";
+    modalRoomType = roomType === "prayer_group" ? "prayer_group" : "darakbang";
+    const isPrayer = modalRoomType === "prayer_group";
+
+    if (createTitleEl) {
+      createTitleEl.textContent = isPrayer ? "기도모임 만들기 (리더용)" : "다락방 만들기 (순장님용)";
+    }
+    if (createDescEl) {
+      createDescEl.textContent = isPrayer
+        ? "기도모임 이름을 입력하시면 함께할 성도님들이 입장할 수 있는 6자리 초대코드가 자동으로 발급됩니다."
+        : "다락방 이름을 입력하시면 순원들이 입장할 수 있는 6자리 초대코드가 자동으로 발급됩니다.";
+    }
+    if (createNameLabelEl) {
+      createNameLabelEl.textContent = isPrayer ? "기도모임 이름" : "다락방 이름";
+    }
+    if (createNameInput) {
+      createNameInput.value = "";
+      createNameInput.placeholder = isPrayer ? "예: 삼겹줄 1조 기도모임" : "예: 사랑 다락방";
+    }
+    if (createNoticeInput) {
+      createNoticeInput.value = "";
+      createNoticeInput.placeholder = isPrayer
+        ? "예: 매주 수요일 오후 7시 조이홀 3층에서 함께 기도합니다"
+        : "예: 매주 모임 시간이나 함께 나눌 공지사항을 자유롭게 적어주세요";
+    }
     setModalError(createErrorEl, "");
     createModal.hidden = false;
     if (createNameInput) createNameInput.focus();
@@ -81,8 +137,19 @@ export function createDarakbangModule(state, callbacks = {}) {
     if (createModal) createModal.hidden = true;
   }
 
-  function openJoinModal() {
+  function openJoinModal(roomType = "darakbang") {
     if (!joinModal) return;
+    modalRoomType = roomType === "prayer_group" ? "prayer_group" : "darakbang";
+    const isPrayer = modalRoomType === "prayer_group";
+
+    if (joinTitleEl) {
+      joinTitleEl.textContent = isPrayer ? "기도모임 입장하기 (초대코드)" : "다락방 입장하기 (순원용)";
+    }
+    if (joinDescEl) {
+      joinDescEl.textContent = isPrayer
+        ? "기도모임 리더에게 받은 영문·숫자 6자리 초대코드를 입력해 주세요."
+        : "순장님께 받은 영문·숫자 6자리 초대코드를 입력해 주세요.";
+    }
     if (joinCodeInput) joinCodeInput.value = "";
     setModalError(joinErrorEl, "");
     joinModal.hidden = false;
@@ -93,9 +160,37 @@ export function createDarakbangModule(state, callbacks = {}) {
     if (joinModal) joinModal.hidden = true;
   }
 
-  function openPrayerModal() {
+  function openPostModal(type = "prayer") {
     if (!prayerModal) return;
-    if (prayerContentInput) prayerContentInput.value = "";
+    postModalType = type === "sharing" ? "sharing" : "prayer";
+    const isPrayerRoom = isPrayerGroupView();
+
+    if (postModalType === "sharing") {
+      if (prayerTitleEl) prayerTitleEl.textContent = "말씀·감사 나눔 올리기";
+      if (prayerDescEl) {
+        prayerDescEl.textContent = "기도모임 지체들과 오늘 받은 은혜나 감사 제목을 자유롭게 나눠주세요.";
+      }
+      if (prayerLabelEl) prayerLabelEl.textContent = "말씀·감사 나눔";
+      if (prayerContentInput) {
+        prayerContentInput.value = "";
+        prayerContentInput.placeholder = "예: 오늘 기도 중에 받은 은혜와 감사 제목을 함께 나눕니다.";
+      }
+      if (prayerSubmitBtn) prayerSubmitBtn.textContent = "나눔 올리기";
+    } else {
+      if (prayerTitleEl) prayerTitleEl.textContent = "새 기도제목 나누기";
+      if (prayerDescEl) {
+        prayerDescEl.textContent = isPrayerRoom
+          ? "기도의 삼겹줄 지체들과 함께 기도할 제목을 나눠주세요."
+          : "우리 다락방 순원들과 함께 기도할 제목을 나눠주세요.";
+      }
+      if (prayerLabelEl) prayerLabelEl.textContent = "기도제목";
+      if (prayerContentInput) {
+        prayerContentInput.value = "";
+        prayerContentInput.placeholder = "예: 이번 주 가족의 건강과 평안을 위해 함께 기도해 주세요.";
+      }
+      if (prayerSubmitBtn) prayerSubmitBtn.textContent = "기도제목 올리기";
+    }
+
     setModalError(prayerErrorEl, "");
     prayerModal.hidden = false;
     if (prayerContentInput) prayerContentInput.focus();
@@ -105,8 +200,38 @@ export function createDarakbangModule(state, callbacks = {}) {
     if (prayerModal) prayerModal.hidden = true;
   }
 
+  function showSmallGroupMenu({ scrollTop = true } = {}) {
+    activeView = "menu";
+    isEditingNotice = false;
+    isNoticeExpanded = false;
+    isMembersOpen = false;
+    render();
+    if (scrollTop) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  async function openSmallGroupView(view) {
+    if (view !== "darakbang" && view !== "prayer_group") return;
+    activeView = view;
+    activeSubTab = "qt";
+    isEditingNotice = false;
+    isNoticeExpanded = false;
+    isMembersOpen = false;
+    feedPosts = [];
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    const roomInfo = getActiveRoomInfo();
+    if (state.currentUser && roomInfo && roomInfo.room) {
+      await refreshFeed();
+    } else {
+      render();
+    }
+  }
+
   async function refreshFeed() {
-    if (!state.currentUser || !state.darakbang || !state.darakbang.room) {
+    const roomInfo = getActiveRoomInfo();
+    if (!state.currentUser || !roomInfo || !roomInfo.room) {
       feedPosts = [];
       render();
       return;
@@ -115,7 +240,7 @@ export function createDarakbangModule(state, callbacks = {}) {
     render();
     try {
       feedPosts = await fetchDarakbangFeed(
-        state.darakbang.room.id,
+        roomInfo.room.id,
         activeSubTab,
         state.currentUser.id
       );
@@ -128,9 +253,12 @@ export function createDarakbangModule(state, callbacks = {}) {
   async function loadUserDarakbang() {
     if (!state.currentUser) {
       state.darakbang = null;
+      state.prayerGroup = null;
       state.sharedQtDates = new Set();
       feedPosts = [];
       isEditingNotice = false;
+      isNoticeExpanded = false;
+      isMembersOpen = false;
       render();
       if (callbacks.onDarakbangChanged) callbacks.onDarakbangChanged();
       return;
@@ -139,10 +267,11 @@ export function createDarakbangModule(state, callbacks = {}) {
     isLoadingRoom = true;
     render();
     try {
-      const info = await fetchMyDarakbang(state.currentUser.id);
-      state.darakbang = info;
-      if (info && info.room) {
-        state.sharedQtDates = await fetchSharedQtDates(info.room.id, state.currentUser.id);
+      const groups = await fetchMySmallGroups(state.currentUser.id);
+      state.darakbang = groups.darakbang || null;
+      state.prayerGroup = groups.prayerGroup || null;
+      if (state.darakbang && state.darakbang.room) {
+        state.sharedQtDates = await fetchSharedQtDates(state.darakbang.room.id, state.currentUser.id);
       } else {
         state.sharedQtDates = new Set();
       }
@@ -152,7 +281,8 @@ export function createDarakbangModule(state, callbacks = {}) {
 
     if (callbacks.onDarakbangChanged) callbacks.onDarakbangChanged();
 
-    if (state.darakbang && state.darakbang.room) {
+    const activeInfo = getActiveRoomInfo();
+    if (activeView !== "menu" && activeInfo && activeInfo.room) {
       await refreshFeed();
     } else {
       feedPosts = [];
@@ -160,8 +290,102 @@ export function createDarakbangModule(state, callbacks = {}) {
     }
   }
 
-  function renderGuestState() {
+  function renderSmallGroupMenu() {
+    const darakbangRoom = state.darakbang && state.darakbang.room ? state.darakbang.room : null;
+    const darakbangCount = (state.darakbang && state.darakbang.memberCount) || 0;
+    const prayerRoom = state.prayerGroup && state.prayerGroup.room ? state.prayerGroup.room : null;
+    const prayerCount = (state.prayerGroup && state.prayerGroup.memberCount) || 0;
+
     return `
+      <div class="mynote-menu-stack smallgroup-menu-stack" aria-label="소모임 메뉴 선택">
+        <p class="mynote-group-label">위례교회 소모임</p>
+
+        <button type="button" id="smallGroupCardDarakbang" class="mynote-hub-card is-darakbang" data-smallgroup-view="darakbang">
+          <span class="mynote-hub-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </span>
+          <span class="mynote-hub-main">
+            <span class="mynote-hub-top">
+              <span class="mynote-hub-title">위례교회 다락방</span>
+              ${
+                darakbangRoom
+                  ? `<span class="mynote-hub-metric is-dot">
+                       <i class="mynote-status-dot is-done" aria-hidden="true"></i>
+                       <span>참여 중</span>
+                     </span>`
+                  : `<span class="mynote-hub-metric is-dot">
+                       <i class="mynote-status-dot is-idle" aria-hidden="true"></i>
+                       <span>참여 전</span>
+                     </span>`
+              }
+            </span>
+            <p class="mynote-hub-sub">${
+              darakbangRoom
+                ? `${escapeHtml(darakbangRoom.name)} · ${darakbangCount}명`
+                : "만들기 · 초대코드 입장"
+            }</p>
+          </span>
+          <span class="mynote-hub-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </span>
+        </button>
+
+        <button type="button" id="smallGroupCardPrayer" class="mynote-hub-card is-prayer-group" data-smallgroup-view="prayer_group">
+          <span class="mynote-hub-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17c-2.2 0-4-1.8-4-4 0-3.2 3.2-6 7-8.5"></path>
+              <path d="M17 17c2.2 0 4-1.8 4-4 0-3.2-3.2-6-7-8.5"></path>
+              <path d="M12 20V5"></path>
+              <path d="M8.5 14.5C9.5 13 10.7 12 12 12s2.5 1 3.5 2.5"></path>
+            </svg>
+          </span>
+          <span class="mynote-hub-main">
+            <span class="mynote-hub-top">
+              <span class="mynote-hub-title">기도모임 · 기도의 삼겹줄</span>
+              ${
+                prayerRoom
+                  ? `<span class="mynote-hub-metric is-dot">
+                       <i class="mynote-status-dot is-done" aria-hidden="true"></i>
+                       <span>참여 중</span>
+                     </span>`
+                  : `<span class="mynote-hub-metric is-highlight">21 DAYS</span>`
+              }
+            </span>
+            <p class="mynote-hub-sub">${
+              prayerRoom
+                ? `${escapeHtml(prayerRoom.name)} · ${prayerCount}명`
+                : "2027 BUILD UP · 삼겹줄"
+            }</p>
+          </span>
+          <span class="mynote-hub-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </span>
+        </button>
+      </div>
+    `;
+  }
+
+  function renderSubViewBar(label) {
+    return `
+      <div class="bible-subview-bar">
+        <button type="button" class="bible-back-btn" data-smallgroup-back="menu">← 소모임 메뉴로</button>
+        <span class="bible-subview-label">${escapeHtml(label)}</span>
+      </div>
+    `;
+  }
+
+  function renderDarakbangGuestState() {
+    return `
+      ${renderSubViewBar("위례교회 다락방")}
       <article class="paper-card darakbang-hero-card">
         <p class="card-eyebrow">위례교회 다락방</p>
         <h2 class="card-title">소속 다락방 순원들과 묵상과 기도를 나눠요</h2>
@@ -171,9 +395,10 @@ export function createDarakbangModule(state, callbacks = {}) {
     `;
   }
 
-  function renderOnboardingState() {
+  function renderDarakbangOnboardingState() {
     const userName = getUserDisplayName(state.currentUser);
     return `
+      ${renderSubViewBar("위례교회 다락방")}
       <article class="paper-card darakbang-hero-card">
         <p class="card-eyebrow">위례교회 다락방</p>
         <h2 class="card-title">${escapeHtml(userName)}님, 아직 소속된 다락방이 없어요</h2>
@@ -192,6 +417,87 @@ export function createDarakbangModule(state, callbacks = {}) {
             <span class="darakbang-entry-desc">순장님께 받은 6자리 초대코드를 입력해 바로 가입합니다.</span>
           </button>
         </div>
+      </article>
+    `;
+  }
+
+  function renderPrayerGroupOnboardingOrGuestState() {
+    const isLoggedIn = Boolean(state.currentUser);
+    const userName = isLoggedIn ? getUserDisplayName(state.currentUser) : "";
+
+    return `
+      ${renderSubViewBar("기도모임 · 기도의 삼겹줄")}
+
+      <article class="paper-card darakbang-hero-card prayer-group-hero-card is-prayer-group">
+        <p class="card-eyebrow">2027 BUILD UP 21 DAYS</p>
+        <h2 class="card-title">기도의 삼겹줄</h2>
+
+        <blockquote class="prayer-scripture-quote">
+          <p class="prayer-scripture-text">“한 사람이면 패하겠거니와 두 사람이면 맞설 수 있나니 세 겹 줄은 쉽게 끊어지지 아니하느니라”</p>
+          <footer class="prayer-scripture-ref">전도서 4:12</footer>
+        </blockquote>
+
+        <div class="prayer-info-summary">
+          <div class="prayer-info-row">
+            <span class="prayer-info-label">일시</span>
+            <span class="prayer-info-value">1월 6일 · 13일 · 20일 (매주 수요일) · 오후 7:00~8:00 / 9:30~10:30</span>
+          </div>
+          <div class="prayer-info-row">
+            <span class="prayer-info-label">장소</span>
+            <span class="prayer-info-value">위례교회 조이홀 3층</span>
+          </div>
+        </div>
+
+        <details class="prayer-guide-details">
+          <summary class="prayer-guide-summary">기도의 삼겹줄 안내 보기</summary>
+          <div class="prayer-guide-body">
+            <ol class="prayer-guide-steps">
+              <li><strong>① 3인이 한 조(세 겹 줄)</strong>로 모여 21일 동안 서로의 기도제목을 품고 함께 기도합니다.</li>
+              <li><strong>② 매주 수요일 조이홀 3층</strong>에서 현장 기도회(오후 7:00~8:00 / 9:30~10:30 중 선택)에 함께합니다.</li>
+              <li><strong>③ 소모임 기도방</strong>에서 매일의 말씀·감사 나눔과 기도제목을 올리고 아멘으로 응원합니다.</li>
+            </ol>
+            <p class="prayer-guide-solo-note">혼자 신청하셔도 괜찮습니다! 교회에서 함께 기도할 삼겹줄 조를 정성껏 연결해 드립니다.</p>
+          </div>
+        </details>
+
+        <a
+          href="${PRAYER_GROUP_FORM_URL}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="prayer-apply-link-btn"
+        >
+          기도의 삼겹줄 참여 신청하기 ↗
+        </a>
+      </article>
+
+      <article class="paper-card prayer-group-start-card is-prayer-group">
+        ${
+          isLoggedIn
+            ? `
+              <p class="card-eyebrow">기도모임 시작하기</p>
+              <h3 class="card-title">${escapeHtml(userName)}님, 삼겹줄 기도방에 함께해 보세요</h3>
+              <p class="card-body">조 리더시라면 기도모임을 만들고, 초대코드를 받으셨다면 바로 입장해 기도제목을 나눌 수 있어요.</p>
+              <div class="darakbang-onboard-actions">
+                <button type="button" id="openCreatePrayerGroupBtn" class="darakbang-entry-card is-leader is-prayer-entry">
+                  <span class="darakbang-entry-badge">리더용</span>
+                  <strong class="darakbang-entry-title">기도모임 만들기 (리더용)</strong>
+                  <span class="darakbang-entry-desc">기도모임 이름을 정하면 6자리 초대코드가 자동으로 발급됩니다.</span>
+                </button>
+
+                <button type="button" id="openJoinPrayerGroupBtn" class="darakbang-entry-card is-member is-prayer-entry">
+                  <span class="darakbang-entry-badge">참여자용</span>
+                  <strong class="darakbang-entry-title">기도모임 입장하기 (초대코드)</strong>
+                  <span class="darakbang-entry-desc">리더에게 받은 6자리 초대코드를 입력해 바로 입장합니다.</span>
+                </button>
+              </div>
+            `
+            : `
+              <p class="card-eyebrow">기도모임 시작하기</p>
+              <h3 class="card-title">로그인하고 삼겹줄 기도모임에 참여하세요</h3>
+              <p class="card-body">기도모임 방 만들기와 초대코드 입장은 로그인한 성도님만 안전하게 이용할 수 있습니다.</p>
+              <button type="button" id="darakbangLoginBtn" class="auth-submit-btn is-prayer-solid-btn">로그인 / 회원가입하기</button>
+            `
+        }
       </article>
     `;
   }
@@ -278,76 +584,152 @@ export function createDarakbangModule(state, callbacks = {}) {
   }
 
   function renderRoomState() {
-    const { room, membership, memberCount } = state.darakbang;
-    const isLeader = membership && membership.role === "leader";
-    const noticeText = room.notice && room.notice.trim()
-      ? room.notice.trim()
-      : "아직 등록된 한 줄 공지가 없습니다.";
+    const roomInfo = getActiveRoomInfo();
+    if (!roomInfo || !roomInfo.room) return renderSmallGroupMenu();
+
+    const { room, membership, memberCount, members = [] } = roomInfo;
+    const isPrayer = isPrayerGroupView();
+    const isLeader = Boolean(
+      (membership && membership.role === "leader") ||
+        (state.currentUser && room.leader_id === state.currentUser.id)
+    );
+    const leaderRoleLabel = isPrayer ? "리더" : "순장";
+    const memberRoleLabel = isPrayer ? "참여자" : "순원";
+    const groupTypeLabel = isPrayer ? "기도모임" : "우리 다락방";
+    const subViewTitle = room.name || (isPrayer ? "기도모임 · 기도의 삼겹줄" : "위례교회 다락방");
+
+    const rawNotice = room.notice && room.notice.trim() ? room.notice.trim() : "";
+    const noticeText = rawNotice || "아직 등록된 공지사항이 없습니다.";
+    const canExpandNotice = shouldClampNotice(rawNotice);
+    const isClamped = canExpandNotice && !isNoticeExpanded;
+
+    const firstTabLabel = isPrayer ? "말씀·감사 나눔" : "묵상 나눔";
+    const themeClass = isPrayer ? " is-prayer-group" : "";
+
+    const membersChipsHtml = members.length
+      ? members
+          .map((m) => {
+            const mIsLeader = m.role === "leader" || m.user_id === room.leader_id;
+            const mName = m.display_name || "성도";
+            return `
+              <span class="member-chip${mIsLeader ? " is-leader" : ""}">
+                ${mIsLeader ? `<span class="member-chip-crown" aria-hidden="true">👑</span>` : ""}
+                <span class="member-chip-name">${escapeHtml(mName)}</span>
+                ${mIsLeader ? `<span class="member-chip-role">· ${leaderRoleLabel}</span>` : ""}
+              </span>
+            `;
+          })
+          .join("")
+      : `<span class="member-chip-empty">참여 멤버 정보를 불러오는 중입니다.</span>`;
 
     return `
-      <article class="paper-card darakbang-hero-card">
-        <div class="darakbang-room-top">
-          <div>
-            <div class="darakbang-room-badges">
-              <p class="card-eyebrow" style="margin-bottom:0;">${escapeHtml(room.name)}</p>
-              ${isLeader ? `<span class="darakbang-role-pill">순장</span>` : `<span class="darakbang-role-pill is-member">순원</span>`}
+      ${renderSubViewBar(subViewTitle)}
+
+      <div class="smallgroup-room-wrap${themeClass}">
+        <article class="paper-card darakbang-hero-card${themeClass}">
+          <div class="darakbang-room-top">
+            <div class="darakbang-room-head-main">
+              <div class="darakbang-room-badges">
+                <p class="card-eyebrow" style="margin-bottom:0;">${escapeHtml(room.name)}</p>
+                ${
+                  isLeader
+                    ? `<span class="darakbang-role-pill">${leaderRoleLabel}</span>`
+                    : `<span class="darakbang-role-pill is-member">${memberRoleLabel}</span>`
+                }
+              </div>
+              <button
+                type="button"
+                id="toggleMembersListBtn"
+                class="members-toggle-btn"
+                aria-expanded="${isMembersOpen}"
+                aria-controls="smallGroupMembersPanel"
+              >
+                <span>${groupTypeLabel} <strong>${memberCount}명</strong> 함께하는 중</span>
+                <span class="members-toggle-caret" aria-hidden="true">${isMembersOpen ? "▴" : "▾"}</span>
+              </button>
             </div>
-            <p class="darakbang-member-count">우리 다락방 <strong>${memberCount}명</strong> 함께하는 중</p>
+            <button type="button" id="leaveDarakbangBtn" class="darakbang-leave-btn">나가기</button>
           </div>
-          <button type="button" id="leaveDarakbangBtn" class="darakbang-leave-btn">나가기</button>
-        </div>
 
-        ${isLeader ? `
-          <div class="darakbang-invite-row">
-            <span class="darakbang-invite-label">초대코드 <strong>${escapeHtml(room.invite_code)}</strong></span>
-            <button type="button" id="copyInviteCodeBtn" class="darakbang-copy-code-btn">초대코드 복사</button>
+          <div id="smallGroupMembersPanel" class="members-list-panel"${isMembersOpen ? "" : " hidden"}>
+            <div class="members-chip-grid">
+              ${membersChipsHtml}
+            </div>
           </div>
-        ` : ""}
 
-        <div class="darakbang-notice-box">
-          <div class="darakbang-notice-head">
-            <span class="darakbang-notice-tag">📌 한 줄 공지</span>
-            ${isLeader && !isEditingNotice ? `<button type="button" id="editNoticeBtn" class="darakbang-notice-edit-btn">수정</button>` : ""}
+          ${isLeader ? `
+            <div class="darakbang-invite-row">
+              <span class="darakbang-invite-label">초대코드 <strong>${escapeHtml(room.invite_code)}</strong></span>
+              <button type="button" id="copyInviteCodeBtn" class="darakbang-copy-code-btn">초대코드 복사</button>
+            </div>
+          ` : ""}
+
+          <div class="darakbang-notice-box">
+            <div class="darakbang-notice-head">
+              <span class="darakbang-notice-tag">📌 공지사항</span>
+              ${isLeader && !isEditingNotice ? `<button type="button" id="editNoticeBtn" class="darakbang-notice-edit-btn">수정</button>` : ""}
+            </div>
+            ${isEditingNotice ? `
+              <form id="noticeEditForm" class="darakbang-notice-form">
+                <textarea
+                  id="noticeEditInput"
+                  class="qt-textarea darakbang-notice-textarea"
+                  rows="4"
+                  placeholder="모임 일정, 장소, 함께 나눌 공지사항을 자유롭게 여러 줄로 적어주세요"
+                >${escapeHtml(room.notice || "")}</textarea>
+                <div class="darakbang-notice-actions">
+                  <button type="button" id="cancelNoticeEditBtn" class="darakbang-notice-cancel-btn">취소</button>
+                  <button type="submit" class="darakbang-notice-save-btn">저장</button>
+                </div>
+              </form>
+            ` : `
+              <p class="darakbang-notice-text${isClamped ? " is-clamped" : ""}">${escapeHtml(noticeText)}</p>
+              ${canExpandNotice ? `
+                <button type="button" id="toggleNoticeExpandBtn" class="notice-expand-btn" aria-expanded="${isNoticeExpanded}">
+                  ${isNoticeExpanded ? "접기 ▴" : "더보기 ▾"}
+                </button>
+              ` : ""}
+            `}
           </div>
-          ${isEditingNotice ? `
-            <form id="noticeEditForm" class="darakbang-notice-form">
-              <input type="text" id="noticeEditInput" class="darakbang-comment-input" maxlength="100" value="${escapeHtml(room.notice || "")}" placeholder="예: 이번 주 금요일 저녁 8시 다락방 모임입니다" />
-              <button type="submit" class="darakbang-comment-submit-btn">저장</button>
-              <button type="button" id="cancelNoticeEditBtn" class="darakbang-notice-cancel-btn">취소</button>
-            </form>
-          ` : `
-            <p class="darakbang-notice-text">${escapeHtml(noticeText)}</p>
+
+          <div class="bible-mode-switch" role="group" aria-label="${escapeHtml(room.name)} 게시판 선택">
+            <button type="button" id="darakbangTabQtBtn" class="bible-mode-btn${activeSubTab === "qt" ? " is-active" : ""}" aria-pressed="${activeSubTab === "qt"}">${firstTabLabel}</button>
+            <button type="button" id="darakbangTabPrayerBtn" class="bible-mode-btn${activeSubTab === "prayer" ? " is-active" : ""}" aria-pressed="${activeSubTab === "prayer"}">기도제목</button>
+          </div>
+        </article>
+
+        ${
+          activeSubTab === "prayer"
+            ? `<button type="button" id="openNewPrayerBtn" class="darakbang-new-prayer-btn${themeClass}">+ 새 기도제목 나누기</button>`
+            : isPrayer
+              ? `<button type="button" id="openNewSharingBtn" class="darakbang-new-prayer-btn${themeClass}">+ 새 나눔 올리기</button>`
+              : ""
+        }
+
+        <div class="darakbang-feed-stack">
+          ${isLoadingFeed ? `
+            <div class="paper-card"><p class="card-body" style="margin:0;">나눔 글을 불러오고 있습니다...</p></div>
+          ` : feedPosts.length ? (
+            feedPosts.map(renderPostCard).join("")
+          ) : activeSubTab === "qt" ? (
+            isPrayer ? `
+              <div class="paper-card darakbang-empty-card">
+                <p class="darakbang-empty-title">아직 올라온 말씀·감사 나눔이 없어요</p>
+                <p class="darakbang-empty-desc">위의 <strong>+ 새 나눔 올리기</strong> 버튼을 눌러 오늘 받은 은혜와 감사를 나눠보세요.</p>
+              </div>
+            ` : `
+              <div class="paper-card darakbang-empty-card">
+                <p class="darakbang-empty-title">아직 나눈 묵상이 없어요</p>
+                <p class="darakbang-empty-desc"><strong>한구절 묵상</strong> 탭에서 묵상노트를 작성할 때 <strong>[내 다락방에도 함께 나누기]</strong>를 켜면 이곳에 자동으로 올라옵니다.</p>
+              </div>
+            `
+          ) : `
+            <div class="paper-card darakbang-empty-card">
+              <p class="darakbang-empty-title">아직 올라온 기도제목이 없어요</p>
+              <p class="darakbang-empty-desc">위의 <strong>+ 새 기도제목 나누기</strong> 버튼을 눌러 함께 기도할 제목을 나눠보세요.</p>
+            </div>
           `}
         </div>
-
-        <div class="bible-mode-switch" role="group" aria-label="다락방 게시판 선택">
-          <button type="button" id="darakbangTabQtBtn" class="bible-mode-btn${activeSubTab === "qt" ? " is-active" : ""}" aria-pressed="${activeSubTab === "qt"}">묵상 나눔</button>
-          <button type="button" id="darakbangTabPrayerBtn" class="bible-mode-btn${activeSubTab === "prayer" ? " is-active" : ""}" aria-pressed="${activeSubTab === "prayer"}">기도제목</button>
-        </div>
-      </article>
-
-      ${activeSubTab === "prayer" ? `
-        <button type="button" id="openNewPrayerBtn" class="darakbang-new-prayer-btn">
-          + 새 기도제목 나누기
-        </button>
-      ` : ""}
-
-      <div class="darakbang-feed-stack">
-        ${isLoadingFeed ? `
-          <div class="paper-card"><p class="card-body" style="margin:0;">다락방 나눔을 불러오고 있습니다...</p></div>
-        ` : feedPosts.length ? (
-          feedPosts.map(renderPostCard).join("")
-        ) : activeSubTab === "qt" ? `
-          <div class="paper-card darakbang-empty-card">
-            <p class="darakbang-empty-title">아직 나눈 묵상이 없어요</p>
-            <p class="darakbang-empty-desc"><strong>한구절 묵상</strong> 탭에서 묵상노트를 작성할 때 <strong>[내 다락방에도 함께 나누기]</strong>를 켜면 이곳에 자동으로 올라옵니다.</p>
-          </div>
-        ` : `
-          <div class="paper-card darakbang-empty-card">
-            <p class="darakbang-empty-title">아직 올라온 기도제목이 없어요</p>
-            <p class="darakbang-empty-desc">위의 <strong>+ 새 기도제목 나누기</strong> 버튼을 눌러 순원들과 함께 기도할 제목을 나눠보세요.</p>
-          </div>
-        `}
       </div>
     `;
   }
@@ -355,22 +737,69 @@ export function createDarakbangModule(state, callbacks = {}) {
   function bindEvents() {
     if (!rootEl) return;
 
+    // 1단계 허브 카드 클릭
+    rootEl.querySelectorAll("[data-smallgroup-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openSmallGroupView(btn.dataset.smallgroupView);
+      });
+    });
+
+    // 2단계 뒤로가기 버튼
+    rootEl.querySelectorAll('[data-smallgroup-back="menu"]').forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showSmallGroupMenu();
+      });
+    });
+
     const loginBtn = document.getElementById("darakbangLoginBtn");
     if (loginBtn && callbacks.onRequestLogin) {
       loginBtn.addEventListener("click", () => callbacks.onRequestLogin());
     }
 
-    const openCreateBtn = document.getElementById("openCreateDarakbangBtn");
-    if (openCreateBtn) openCreateBtn.addEventListener("click", openCreateModal);
+    const openCreateDarakbangBtn = document.getElementById("openCreateDarakbangBtn");
+    if (openCreateDarakbangBtn) {
+      openCreateDarakbangBtn.addEventListener("click", () => openCreateModal("darakbang"));
+    }
 
-    const openJoinBtn = document.getElementById("openJoinDarakbangBtn");
-    if (openJoinBtn) openJoinBtn.addEventListener("click", openJoinModal);
+    const openJoinDarakbangBtn = document.getElementById("openJoinDarakbangBtn");
+    if (openJoinDarakbangBtn) {
+      openJoinDarakbangBtn.addEventListener("click", () => openJoinModal("darakbang"));
+    }
+
+    const openCreatePrayerGroupBtn = document.getElementById("openCreatePrayerGroupBtn");
+    if (openCreatePrayerGroupBtn) {
+      openCreatePrayerGroupBtn.addEventListener("click", () => openCreateModal("prayer_group"));
+    }
+
+    const openJoinPrayerGroupBtn = document.getElementById("openJoinPrayerGroupBtn");
+    if (openJoinPrayerGroupBtn) {
+      openJoinPrayerGroupBtn.addEventListener("click", () => openJoinModal("prayer_group"));
+    }
+
+    const toggleMembersBtn = document.getElementById("toggleMembersListBtn");
+    if (toggleMembersBtn) {
+      toggleMembersBtn.addEventListener("click", () => {
+        isMembersOpen = !isMembersOpen;
+        render();
+      });
+    }
+
+    const toggleNoticeExpandBtn = document.getElementById("toggleNoticeExpandBtn");
+    if (toggleNoticeExpandBtn) {
+      toggleNoticeExpandBtn.addEventListener("click", () => {
+        isNoticeExpanded = !isNoticeExpanded;
+        render();
+      });
+    }
+
+    const activeInfo = getActiveRoomInfo();
 
     const copyInviteBtn = document.getElementById("copyInviteCodeBtn");
-    if (copyInviteBtn && state.darakbang && state.darakbang.room) {
+    if (copyInviteBtn && activeInfo && activeInfo.room) {
       copyInviteBtn.addEventListener("click", async () => {
-        const { name, invite_code } = state.darakbang.room;
-        const shareMsg = `[위례교회 한구절 묵상] '${name}' 다락방 초대코드: ${invite_code}`;
+        const { name, invite_code } = activeInfo.room;
+        const typeText = isPrayerGroupView() ? "기도모임" : "다락방";
+        const shareMsg = `[위례교회 한구절 묵상] '${name}' ${typeText} 초대코드: ${invite_code}`;
         try {
           await navigator.clipboard.writeText(invite_code);
           showToast(`초대코드(${invite_code})를 복사했습니다!`);
@@ -399,36 +828,39 @@ export function createDarakbangModule(state, callbacks = {}) {
     }
 
     const noticeForm = document.getElementById("noticeEditForm");
-    if (noticeForm && state.darakbang && state.darakbang.room) {
+    if (noticeForm && activeInfo && activeInfo.room) {
       noticeForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const input = document.getElementById("noticeEditInput");
         const nextNotice = input ? input.value.trim() : "";
-        const ok = await updateDarakbangNotice(state.darakbang.room.id, nextNotice);
+        const ok = await updateDarakbangNotice(activeInfo.room.id, nextNotice);
         if (ok) {
-          state.darakbang.room.notice = nextNotice;
+          activeInfo.room.notice = nextNotice;
           isEditingNotice = false;
-          showToast("한 줄 공지가 저장되었습니다.");
+          showToast("공지사항이 저장되었습니다.");
           render();
         } else {
-          showToast("공지 저장에 실패했습니다.");
+          showToast("공지사항 저장에 실패했습니다.");
         }
       });
     }
 
     const leaveBtn = document.getElementById("leaveDarakbangBtn");
-    if (leaveBtn && state.darakbang && state.darakbang.room && state.currentUser) {
+    if (leaveBtn && activeInfo && activeInfo.room && state.currentUser) {
       leaveBtn.addEventListener("click", async () => {
+        const typeText = isPrayerGroupView() ? "기도모임" : "다락방";
         const confirmed = window.confirm(
-          `'${state.darakbang.room.name}' 다락방에서 나가시겠습니까? 다시 입장하려면 초대코드가 필요합니다.`
+          `'${activeInfo.room.name}' ${typeText}에서 나가시겠습니까? 다시 입장하려면 초대코드가 필요합니다.`
         );
         if (!confirmed) return;
-        const ok = await leaveDarakbang(state.darakbang.room.id, state.currentUser.id);
+        const ok = await leaveDarakbang(activeInfo.room.id, state.currentUser.id);
         if (ok) {
-          showToast("다락방에서 나왔습니다.");
+          showToast(`${typeText}에서 나왔습니다.`);
+          isMembersOpen = false;
+          isEditingNotice = false;
           await loadUserDarakbang();
         } else {
-          showToast("다락방 나가기에 실패했습니다.");
+          showToast(`${typeText} 나가기에 실패했습니다.`);
         }
       });
     }
@@ -453,19 +885,25 @@ export function createDarakbangModule(state, callbacks = {}) {
 
     const openNewPrayerBtn = document.getElementById("openNewPrayerBtn");
     if (openNewPrayerBtn) {
-      openNewPrayerBtn.addEventListener("click", openPrayerModal);
+      openNewPrayerBtn.addEventListener("click", () => openPostModal("prayer"));
+    }
+
+    const openNewSharingBtn = document.getElementById("openNewSharingBtn");
+    if (openNewSharingBtn) {
+      openNewSharingBtn.addEventListener("click", () => openPostModal("sharing"));
     }
 
     // 🙏 함께 기도해요 / 아멘 토글
     rootEl.querySelectorAll("[data-pray-post]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        if (!state.currentUser || !state.darakbang || !state.darakbang.room) return;
+        const currentInfo = getActiveRoomInfo();
+        if (!state.currentUser || !currentInfo || !currentInfo.room) return;
         const postId = btn.dataset.prayPost;
         const currentlyPrayed = btn.dataset.prayed === "1";
         btn.disabled = true;
         const ok = await togglePostPrayReaction({
           postId,
-          darakbangId: state.darakbang.room.id,
+          darakbangId: currentInfo.room.id,
           userId: state.currentUser.id,
           currentlyPrayed
         });
@@ -503,7 +941,8 @@ export function createDarakbangModule(state, callbacks = {}) {
     rootEl.querySelectorAll("[data-comment-form]").forEach((form) => {
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (!state.currentUser || !state.darakbang || !state.darakbang.room) return;
+        const currentInfo = getActiveRoomInfo();
+        if (!state.currentUser || !currentInfo || !currentInfo.room) return;
         const postId = form.dataset.commentForm;
         const input = form.querySelector(".darakbang-comment-input");
         const content = input ? input.value.trim() : "";
@@ -513,7 +952,7 @@ export function createDarakbangModule(state, callbacks = {}) {
         if (submitBtn) submitBtn.disabled = true;
         const { error } = await addPostComment({
           postId,
-          darakbangId: state.darakbang.room.id,
+          darakbangId: currentInfo.room.id,
           userId: state.currentUser.id,
           authorName: getUserDisplayName(state.currentUser),
           content
@@ -548,7 +987,7 @@ export function createDarakbangModule(state, callbacks = {}) {
         const ok = await deleteDarakbangPost(postId);
         if (ok) {
           showToast("글이 삭제되었습니다.");
-          if (state.darakbang && state.darakbang.room && state.currentUser) {
+          if (!isPrayerGroupView() && state.darakbang && state.darakbang.room && state.currentUser) {
             state.sharedQtDates = await fetchSharedQtDates(state.darakbang.room.id, state.currentUser.id);
             if (callbacks.onDarakbangChanged) callbacks.onDarakbangChanged();
           }
@@ -560,12 +999,38 @@ export function createDarakbangModule(state, callbacks = {}) {
 
   function render() {
     if (!rootEl) return;
+
+    if (activeView === "menu") {
+      rootEl.innerHTML = renderSmallGroupMenu();
+      bindEvents();
+      return;
+    }
+
+    if (isLoadingRoom) {
+      const label = isPrayerGroupView() ? "기도모임 · 기도의 삼겹줄" : "위례교회 다락방";
+      rootEl.innerHTML = `
+        ${renderSubViewBar(label)}
+        <div class="paper-card"><p class="card-body" style="margin:0;">소모임 정보를 불러오고 있습니다...</p></div>
+      `;
+      bindEvents();
+      return;
+    }
+
+    if (activeView === "prayer_group") {
+      if (!state.currentUser || !state.prayerGroup || !state.prayerGroup.room) {
+        rootEl.innerHTML = renderPrayerGroupOnboardingOrGuestState();
+      } else {
+        rootEl.innerHTML = renderRoomState();
+      }
+      bindEvents();
+      return;
+    }
+
+    // activeView === "darakbang"
     if (!state.currentUser) {
-      rootEl.innerHTML = renderGuestState();
-    } else if (isLoadingRoom) {
-      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">다락방 정보를 불러오고 있습니다...</p></div>`;
+      rootEl.innerHTML = renderDarakbangGuestState();
     } else if (!state.darakbang || !state.darakbang.room) {
-      rootEl.innerHTML = renderOnboardingState();
+      rootEl.innerHTML = renderDarakbangOnboardingState();
     } else {
       rootEl.innerHTML = renderRoomState();
     }
@@ -582,10 +1047,12 @@ export function createDarakbangModule(state, callbacks = {}) {
   if (createSubmitBtn) {
     createSubmitBtn.addEventListener("click", async () => {
       if (!state.currentUser) return;
+      const isPrayer = modalRoomType === "prayer_group";
+      const typeText = isPrayer ? "기도모임" : "다락방";
       const name = createNameInput ? createNameInput.value.trim() : "";
       const notice = createNoticeInput ? createNoticeInput.value.trim() : "";
       if (!name) {
-        setModalError(createErrorEl, "다락방 이름을 입력해 주세요.");
+        setModalError(createErrorEl, `${typeText} 이름을 입력해 주세요.`);
         return;
       }
       setModalError(createErrorEl, "");
@@ -594,13 +1061,16 @@ export function createDarakbangModule(state, callbacks = {}) {
         const room = await createDarakbangRoom({
           name,
           notice,
-          displayName: getUserDisplayName(state.currentUser)
+          displayName: getUserDisplayName(state.currentUser),
+          roomType: modalRoomType
         });
         closeCreateModal();
-        showToast(`'${room.name}' 다락방이 만들어졌습니다! (초대코드: ${room.invite_code})`);
+        showToast(`'${room.name}' ${typeText}이 만들어졌습니다! (초대코드: ${room.invite_code})`);
+        activeView = modalRoomType;
+        activeSubTab = "qt";
         await loadUserDarakbang();
       } catch {
-        setModalError(createErrorEl, "다락방 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
+        setModalError(createErrorEl, `${typeText} 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.`);
       } finally {
         createSubmitBtn.disabled = false;
       }
@@ -616,9 +1086,11 @@ export function createDarakbangModule(state, callbacks = {}) {
   if (joinSubmitBtn) {
     joinSubmitBtn.addEventListener("click", async () => {
       if (!state.currentUser) return;
+      const isPrayer = modalRoomType === "prayer_group";
+      const typeText = isPrayer ? "기도모임" : "다락방";
       const code = joinCodeInput ? joinCodeInput.value.trim().toUpperCase() : "";
       if (code.length < 4) {
-        setModalError(joinErrorEl, "순장님께 받은 6자리 초대코드를 입력해 주세요.");
+        setModalError(joinErrorEl, "전달받은 6자리 초대코드를 입력해 주세요.");
         return;
       }
       setModalError(joinErrorEl, "");
@@ -626,17 +1098,30 @@ export function createDarakbangModule(state, callbacks = {}) {
       try {
         const room = await joinDarakbangByCode({
           inviteCode: code,
-          displayName: getUserDisplayName(state.currentUser)
+          displayName: getUserDisplayName(state.currentUser),
+          expectedRoomType: modalRoomType
         });
         closeJoinModal();
-        showToast(`'${room.name}' 다락방에 입장했습니다!`);
+        showToast(`'${room.name}' ${typeText}에 입장했습니다!`);
+        activeView = modalRoomType;
+        activeSubTab = "qt";
         await loadUserDarakbang();
       } catch (err) {
         const msg = String((err && err.message) || "");
-        if (msg.includes("INVALID_INVITE_CODE")) {
+        if (msg.includes("WRONG_ROOM_TYPE:prayer_group")) {
+          setModalError(
+            joinErrorEl,
+            "이 코드는 '기도모임' 초대코드예요. 소모임 메뉴에서 [기도모임 · 기도의 삼겹줄]로 들어가 입력해 주세요."
+          );
+        } else if (msg.includes("WRONG_ROOM_TYPE:darakbang")) {
+          setModalError(
+            joinErrorEl,
+            "이 코드는 '다락방' 초대코드예요. 소모임 메뉴에서 [위례교회 다락방]으로 들어가 입력해 주세요."
+          );
+        } else if (msg.includes("INVALID_INVITE_CODE")) {
           setModalError(joinErrorEl, "일치하는 초대코드가 없습니다. 영문/숫자 6자리를 다시 확인해 주세요.");
         } else {
-          setModalError(joinErrorEl, "다락방 입장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
+          setModalError(joinErrorEl, `${typeText} 입장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.`);
         }
       } finally {
         joinSubmitBtn.disabled = false;
@@ -652,28 +1137,43 @@ export function createDarakbangModule(state, callbacks = {}) {
   }
   if (prayerSubmitBtn) {
     prayerSubmitBtn.addEventListener("click", async () => {
-      if (!state.currentUser || !state.darakbang || !state.darakbang.room) return;
+      const activeInfo = getActiveRoomInfo();
+      if (!state.currentUser || !activeInfo || !activeInfo.room) return;
       const content = prayerContentInput ? prayerContentInput.value.trim() : "";
+      const isSharing = postModalType === "sharing";
       if (!content) {
-        setModalError(prayerErrorEl, "함께 기도할 제목을 입력해 주세요.");
+        setModalError(
+          prayerErrorEl,
+          isSharing ? "나눌 말씀이나 감사 내용을 입력해 주세요." : "함께 기도할 제목을 입력해 주세요."
+        );
         return;
       }
       setModalError(prayerErrorEl, "");
       prayerSubmitBtn.disabled = true;
       try {
-        const { error } = await createDarakbangPrayerPost({
-          darakbangId: state.darakbang.room.id,
-          userId: state.currentUser.id,
-          authorName: getUserDisplayName(state.currentUser),
-          content
-        });
-        if (error) throw error;
+        const res = isSharing
+          ? await createSmallGroupSharingPost({
+              darakbangId: activeInfo.room.id,
+              userId: state.currentUser.id,
+              authorName: getUserDisplayName(state.currentUser),
+              content
+            })
+          : await createDarakbangPrayerPost({
+              darakbangId: activeInfo.room.id,
+              userId: state.currentUser.id,
+              authorName: getUserDisplayName(state.currentUser),
+              content
+            });
+        if (res && res.error) throw res.error;
         closePrayerModal();
-        activeSubTab = "prayer";
-        showToast("기도제목이 다락방에 올라갔습니다.");
+        activeSubTab = isSharing ? "qt" : "prayer";
+        showToast(isSharing ? "말씀·감사 나눔이 올라갔습니다." : "기도제목이 올라갔습니다.");
         await refreshFeed();
       } catch {
-        setModalError(prayerErrorEl, "기도제목 저장 중 오류가 발생했습니다.");
+        setModalError(
+          prayerErrorEl,
+          isSharing ? "나눔 저장 중 오류가 발생했습니다." : "기도제목 저장 중 오류가 발생했습니다."
+        );
       } finally {
         prayerSubmitBtn.disabled = false;
       }
@@ -684,6 +1184,7 @@ export function createDarakbangModule(state, callbacks = {}) {
 
   return {
     loadUserDarakbang,
+    showSmallGroupMenu,
     refreshFeed,
     render
   };

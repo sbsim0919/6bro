@@ -11,11 +11,11 @@ import {
   saveQtReminder
 } from "./storage.js?v=32";
 import { createQtModule } from "./qt.js?v=32";
-import { createNotesModule } from "./notes.js?v=36";
+import { createNotesModule } from "./notes.js?v=39";
 import { createBibleModule } from "./bible.js?v=38";
 import { createAuthModule } from "./auth.js?v=32";
-import { createDarakbangModule } from "./darakbang.js?v=32";
-import { fetchUserAllData, fetchUserReminderSetting } from "./supabaseSync.js?v=32";
+import { createDarakbangModule } from "./darakbang.js?v=39";
+import { fetchUserAllData, fetchUserReminderSetting } from "./supabaseSync.js?v=39";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -41,6 +41,7 @@ const tabPanels = document.querySelectorAll(".tab-panel");
 const state = {
   currentUser: null,
   darakbang: null,
+  prayerGroup: null,
   sharedQtDates: new Set(),
   qtEntries: [],
   currentDateIndex: 0,
@@ -96,7 +97,7 @@ const notesModule = createNotesModule(
     },
     onOpenDarakbang() {
       applyTab("darakbang");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      darakbangModule.showSmallGroupMenu();
     },
     onOpenInstallGuide() {
       openInstallGuideModal();
@@ -158,11 +159,7 @@ function applyTab(tabName) {
   } else if (safeTab === "bible") {
     bibleModule.ensureBibleLoaded();
   } else if (safeTab === "darakbang") {
-    if (state.currentUser && state.darakbang && state.darakbang.room) {
-      darakbangModule.refreshFeed();
-    } else {
-      darakbangModule.render();
-    }
+    darakbangModule.render();
   }
 }
 
@@ -202,6 +199,8 @@ navTabs.forEach((tab) => {
       bibleModule.showBibleMenu();
     } else if (targetTab === "notes") {
       notesModule.showNotesMenu();
+    } else if (targetTab === "darakbang") {
+      darakbangModule.showSmallGroupMenu();
     }
   });
 });
@@ -409,6 +408,7 @@ const authModule = createAuthModule(state, {
     state.weryeProgress = loadWeryeProgress();
     state.qtReminder = loadQtReminder();
     state.darakbang = null;
+    state.prayerGroup = null;
     state.sharedQtDates = new Set();
     qtModule.renderCurrentQt();
     notesModule.renderNotesTab();

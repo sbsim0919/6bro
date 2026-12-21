@@ -2,15 +2,20 @@
 -- 위례교회 한구절 묵상 앱 - 다락방(소그룹 나눔) 테이블 & 철통 보안(RLS) SQL
 -- ============================================================================
 
--- 1. 다락방 방 정보 테이블 (darakbangs)
+-- 1. 소모임 방 정보 테이블 (darakbangs: 다락방 & 기도모임 공용)
 CREATE TABLE IF NOT EXISTS public.darakbangs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   invite_code TEXT NOT NULL UNIQUE,
   notice TEXT NOT NULL DEFAULT '',
   leader_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  room_type TEXT NOT NULL DEFAULT 'darakbang' CHECK (room_type IN ('darakbang', 'prayer_group')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.darakbangs
+  ADD COLUMN IF NOT EXISTS room_type TEXT NOT NULL DEFAULT 'darakbang'
+  CHECK (room_type IN ('darakbang', 'prayer_group'));
 
 -- 2. 다락방 소속 멤버 테이블 (darakbang_members)
 CREATE TABLE IF NOT EXISTS public.darakbang_members (
@@ -101,18 +106,20 @@ $$;
 REVOKE ALL ON FUNCTION public.is_darakbang_member(UUID) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.is_darakbang_member(UUID) TO authenticated;
 
--- 7. 순장용 다락방 생성 RPC (6자리 초대코드 자동 생성 + 순장 자동 등록)
+-- 7. 순장/리더용 소모임 생성 RPC (6자리 초대코드 자동 생성 + 리더 자동 등록)
 CREATE OR REPLACE FUNCTION public.create_darakbang_room(
   p_name TEXT,
   p_notice TEXT DEFAULT '',
-  p_display_name TEXT DEFAULT '순장'
+  p_display_name TEXT DEFAULT '순장',
+  p_room_type TEXT DEFAULT 'darakbang'
 )
 RETURNS TABLE (
   id UUID,
   name TEXT,
   invite_code TEXT,
   notice TEXT,
-  leader_id UUID
+  leader_id UUID,
+  room_type TEXT
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -123,6 +130,7 @@ DECLARE
   v_name TEXT := trim(COALESCE(p_name, ''));
   v_notice TEXT := trim(COALESCE(p_notice, ''));
   v_display TEXT := COALESCE(NULLIF(trim(p_display_name), ''), '순장');
+  v_room_type TEXT := CASE WHEN p_room_type = 'prayer_group' THEN 'prayer_group' ELSE 'darakbang' END;
   v_chars TEXT := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   v_code TEXT;
   v_room_id UUID;
@@ -148,8 +156,8 @@ BEGIN
     END IF;
   END LOOP;
 
-  INSERT INTO public.darakbangs (name, invite_code, notice, leader_id)
-  VALUES (v_name, v_code, v_notice, v_uid)
+  INSERT INTO public.darakbangs (name, invite_code, notice, leader_id, room_type)
+  VALUES (v_name, v_code, v_notice, v_uid, v_room_type)
   RETURNING darakbangs.id INTO v_room_id;
 
   INSERT INTO public.darakbang_members (darakbang_id, user_id, display_name, role)
@@ -157,26 +165,28 @@ BEGIN
   ON CONFLICT (darakbang_id, user_id) DO NOTHING;
 
   RETURN QUERY
-  SELECT d.id, d.name, d.invite_code, d.notice, d.leader_id
+  SELECT d.id, d.name, d.invite_code, d.notice, d.leader_id, d.room_type
   FROM public.darakbangs d
   WHERE d.id = v_room_id;
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.create_darakbang_room(TEXT, TEXT, TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.create_darakbang_room(TEXT, TEXT, TEXT) TO authenticated;
+REVOKE ALL ON FUNCTION public.create_darakbang_room(TEXT, TEXT, TEXT, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.create_darakbang_room(TEXT, TEXT, TEXT, TEXT) TO authenticated;
 
--- 8. 순원용 6자리 초대코드 입장 RPC (비회원에게 방 목록을 노출하지 않고 안전하게 가입)
+-- 8. 순원/참여자용 6자리 초대코드 입장 RPC (비회원에게 방 목록을 노출하지 않고 안전하게 가입 + 방 유형 검증)
 CREATE OR REPLACE FUNCTION public.join_darakbang_by_code(
   p_invite_code TEXT,
-  p_display_name TEXT DEFAULT '성도'
+  p_display_name TEXT DEFAULT '성도',
+  p_expected_room_type TEXT DEFAULT NULL
 )
 RETURNS TABLE (
   id UUID,
   name TEXT,
   invite_code TEXT,
   notice TEXT,
-  leader_id UUID
+  leader_id UUID,
+  room_type TEXT
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -187,6 +197,7 @@ DECLARE
   v_code TEXT := upper(trim(COALESCE(p_invite_code, '')));
   v_display TEXT := COALESCE(NULLIF(trim(p_display_name), ''), '성도');
   v_room_id UUID;
+  v_room_type TEXT;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'AUTH_REQUIRED';
@@ -195,7 +206,7 @@ BEGIN
     RAISE EXCEPTION 'INVALID_INVITE_CODE';
   END IF;
 
-  SELECT d.id INTO v_room_id
+  SELECT d.id, d.room_type INTO v_room_id, v_room_type
   FROM public.darakbangs d
   WHERE d.invite_code = v_code
   LIMIT 1;
@@ -204,19 +215,23 @@ BEGIN
     RAISE EXCEPTION 'INVALID_INVITE_CODE';
   END IF;
 
+  IF p_expected_room_type IS NOT NULL AND v_room_type IS DISTINCT FROM p_expected_room_type THEN
+    RAISE EXCEPTION 'WRONG_ROOM_TYPE:%', v_room_type;
+  END IF;
+
   INSERT INTO public.darakbang_members (darakbang_id, user_id, display_name, role)
   VALUES (v_room_id, v_uid, v_display, 'member')
   ON CONFLICT (darakbang_id, user_id) DO NOTHING;
 
   RETURN QUERY
-  SELECT d.id, d.name, d.invite_code, d.notice, d.leader_id
+  SELECT d.id, d.name, d.invite_code, d.notice, d.leader_id, d.room_type
   FROM public.darakbangs d
   WHERE d.id = v_room_id;
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.join_darakbang_by_code(TEXT, TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.join_darakbang_by_code(TEXT, TEXT) TO authenticated;
+REVOKE ALL ON FUNCTION public.join_darakbang_by_code(TEXT, TEXT, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.join_darakbang_by_code(TEXT, TEXT, TEXT) TO authenticated;
 
 -- 9. Row Level Security (RLS) 활성화
 ALTER TABLE public.darakbangs ENABLE ROW LEVEL SECURITY;

@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=38" />
+  <link rel="stylesheet" href="styles.css?v=39" />
 </head>
 <body>
   <div class="app-shell">
@@ -86,7 +86,7 @@
               <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
               <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
             </svg>
-            <span>다락방</span>
+            <span>소모임</span>
           </button>
         </div>
       </nav>
@@ -499,7 +499,7 @@
         </div>
       </section>
 
-      <!-- 탭 4: 다락방 (소그룹 묵상·기도 나눔) -->
+      <!-- 탭 4: 소모임 (다락방 & 기도모임) -->
       <section id="panel-darakbang" class="tab-panel" role="tabpanel" aria-labelledby="tab-darakbang" hidden>
         <div id="darakbangRoot" class="darakbang-stack"></div>
       </section>
@@ -603,20 +603,20 @@
     </div>
   </div>
 
-  <!-- 다락방 만들기 모달 (순장님용) -->
+  <!-- 소모임 만들기 모달 (순장님/리더용) -->
   <div id="darakbangCreateModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="darakbangCreateTitle" hidden>
     <div class="modal-card new-plan-modal-card">
       <h2 id="darakbangCreateTitle" class="modal-title">다락방 만들기 (순장님용)</h2>
-      <p class="modal-desc">다락방 이름을 입력하시면 순원들이 입장할 수 있는 6자리 초대코드가 자동으로 발급됩니다.</p>
+      <p id="darakbangCreateDesc" class="modal-desc">다락방 이름을 입력하시면 순원들이 입장할 수 있는 6자리 초대코드가 자동으로 발급됩니다.</p>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="darakbangNameInput">다락방 이름</label>
+        <label id="darakbangNameLabel" class="new-plan-label" for="darakbangNameInput">다락방 이름</label>
         <input type="text" id="darakbangNameInput" class="plan-title-input" maxlength="30" placeholder="예: 사랑 다락방" />
       </div>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="darakbangNoticeInput">한 줄 공지사항 (선택)</label>
-        <input type="text" id="darakbangNoticeInput" class="plan-title-input" maxlength="100" placeholder="예: 매주 금요일 저녁 8시 모임입니다" />
+        <label class="new-plan-label" for="darakbangNoticeInput">공지사항 (선택)</label>
+        <textarea id="darakbangNoticeInput" class="qt-textarea" rows="3" placeholder="예: 매주 모임 시간이나 함께 나눌 공지사항을 자유롭게 적어주세요"></textarea>
       </div>
 
       <div id="darakbangCreateError" class="auth-error-box" role="alert" hidden></div>
@@ -628,11 +628,11 @@
     </div>
   </div>
 
-  <!-- 다락방 입장하기 모달 (순원용) -->
+  <!-- 소모임 입장하기 모달 (순원/참여자용) -->
   <div id="darakbangJoinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="darakbangJoinTitle" hidden>
     <div class="modal-card new-plan-modal-card">
       <h2 id="darakbangJoinTitle" class="modal-title">다락방 입장하기 (순원용)</h2>
-      <p class="modal-desc">순장님께 받은 영문·숫자 6자리 초대코드를 입력해 주세요.</p>
+      <p id="darakbangJoinDesc" class="modal-desc">순장님께 받은 영문·숫자 6자리 초대코드를 입력해 주세요.</p>
 
       <div class="new-plan-field">
         <label class="new-plan-label" for="darakbangJoinCodeInput">초대코드 (6자리)</label>
@@ -648,14 +648,14 @@
     </div>
   </div>
 
-  <!-- 새 기도제목 작성 모달 -->
+  <!-- 새 기도제목 / 나눔 작성 모달 -->
   <div id="darakbangPrayerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="darakbangPrayerTitle" hidden>
     <div class="modal-card new-plan-modal-card">
       <h2 id="darakbangPrayerTitle" class="modal-title">새 기도제목 나누기</h2>
-      <p class="modal-desc">우리 다락방 순원들과 함께 기도할 제목을 나눠주세요.</p>
+      <p id="darakbangPrayerDesc" class="modal-desc">우리 다락방 순원들과 함께 기도할 제목을 나눠주세요.</p>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="darakbangPrayerInput">기도제목</label>
+        <label id="darakbangPrayerLabel" class="new-plan-label" for="darakbangPrayerInput">기도제목</label>
         <textarea id="darakbangPrayerInput" class="qt-textarea" rows="4" maxlength="500" placeholder="예: 이번 주 가족의 건강과 평안을 위해 함께 기도해 주세요."></textarea>
       </div>
 
@@ -747,6 +747,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=38"></script>
+  <script type="module" src="js/main.js?v=39"></script>
 </body>
 </html>

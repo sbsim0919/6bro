@@ -284,10 +284,16 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       if (state.currentUser) {
         const displayName = getUserDisplayName(state.currentUser);
         const room = state.darakbang && state.darakbang.room ? state.darakbang.room : null;
-        overviewProfileSub.textContent =
+        const prayerRoom = state.prayerGroup && state.prayerGroup.room ? state.prayerGroup.room : null;
+        const groupSummary =
           room && room.name
-            ? `${displayName}님 · ${room.name}`
-            : `${displayName}님 · 계정 및 알림 관리`;
+            ? room.name
+            : prayerRoom && prayerRoom.name
+              ? prayerRoom.name
+              : "";
+        overviewProfileSub.textContent = groupSummary
+          ? `${displayName}님 · ${groupSummary}`
+          : `${displayName}님 · 계정 및 알림 관리`;
       } else {
         overviewProfileSub.textContent = "둘러보기 중 · 로그인하고 기록 보관하기";
       }
@@ -904,6 +910,17 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     );
     const roleLabel = isLeader ? "순장" : "순원";
 
+    const prayerRoom = state.prayerGroup && state.prayerGroup.room ? state.prayerGroup.room : null;
+    const prayerMembership =
+      state.prayerGroup && state.prayerGroup.membership ? state.prayerGroup.membership : null;
+    const isPrayerLeader = Boolean(
+      prayerRoom &&
+        user &&
+        (prayerRoom.leader_id === user.id || (prayerMembership && prayerMembership.role === "leader"))
+    );
+    const prayerRoleLabel = isPrayerLeader ? "리더" : "참여자";
+    const hasAnySmallGroup = Boolean(room || prayerRoom);
+
     const reminder = state.qtReminder || { enabled: false, time: "06:00" };
 
     const optionsHtml = REMINDER_TIME_OPTIONS.map(
@@ -933,9 +950,18 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
                    </div>`
                 : `<span class="profile-darakbang-empty">소속된 다락방이 없어요</span>`
             }
+            ${
+              prayerRoom
+                ? `<span class="profile-darakbang-label" style="margin-top:8px;">소속 기도모임</span>
+                   <div class="profile-darakbang-value">
+                     <strong>${escapeHtml(prayerRoom.name)}</strong>
+                     <span class="profile-role-badge is-prayer${isPrayerLeader ? " is-leader" : ""}">${prayerRoleLabel}</span>
+                   </div>`
+                : ""
+            }
           </div>
           <button type="button" id="profileOpenDarakbangBtn" class="profile-link-btn">
-            ${room ? "다락방 가기 →" : "다락방 참여하기 →"}
+            ${hasAnySmallGroup ? "소모임 가기 →" : "소모임 참여하기 →"}
           </button>
         </div>
 
