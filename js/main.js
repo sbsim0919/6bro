@@ -1,4 +1,4 @@
-import { getTodayLocalIso } from "./utils.js?v=32";
+import { getTodayLocalIso } from "./utils.js?v=40";
 import {
   STORAGE_KEYS,
   readStorage,
@@ -9,13 +9,13 @@ import {
   loadWeryeProgress,
   loadQtReminder,
   saveQtReminder
-} from "./storage.js?v=32";
-import { createQtModule } from "./qt.js?v=32";
-import { createNotesModule } from "./notes.js?v=39";
-import { createBibleModule } from "./bible.js?v=38";
-import { createAuthModule } from "./auth.js?v=32";
-import { createDarakbangModule } from "./darakbang.js?v=39";
-import { fetchUserAllData, fetchUserReminderSetting } from "./supabaseSync.js?v=39";
+} from "./storage.js?v=40";
+import { createQtModule } from "./qt.js?v=40";
+import { createNotesModule } from "./notes.js?v=40";
+import { createBibleModule } from "./bible.js?v=40";
+import { createAuthModule } from "./auth.js?v=40";
+import { createDarakbangModule } from "./darakbang.js?v=40";
+import { fetchUserAllData, fetchUserReminderSetting } from "./supabaseSync.js?v=40";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -389,7 +389,6 @@ const authModule = createAuthModule(state, {
       state.bibleDoneSet = cloudData.defaultDoneSet;
       state.customPlans = cloudData.customPlans;
       state.weryeProgress = cloudData.weryeProgress || {};
-      qtModule.renderCurrentQt();
       bibleModule.populateBibleSelectors();
       bibleModule.renderBibleTab();
     }
@@ -397,8 +396,8 @@ const authModule = createAuthModule(state, {
       state.qtReminder = serverReminder;
       saveQtReminder(serverReminder);
     }
-    notesModule.renderNotesTab();
-    await darakbangModule.loadUserDarakbang();
+    await darakbangModule.loadUserDarakbang({ notify: false });
+    qtModule.renderCurrentQt();
     notesModule.renderNotesTab();
   },
   onSignedOut() {

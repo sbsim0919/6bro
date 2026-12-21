@@ -1,4 +1,4 @@
-import { escapeHtml, showToast } from "./utils.js?v=32";
+import { escapeHtml, showToast } from "./utils.js?v=40";
 import {
   getUserDisplayName,
   fetchMySmallGroups,
@@ -14,7 +14,7 @@ import {
   togglePostPrayReaction,
   addPostComment,
   deletePostComment
-} from "./supabaseSync.js?v=39";
+} from "./supabaseSync.js?v=40";
 
 const PRAYER_GROUP_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSfRG_-drLKFAGJDs0uTczoHQVcTGZI0vXKD7PU2Mc2T2twh9w/viewform";
@@ -250,7 +250,7 @@ export function createDarakbangModule(state, callbacks = {}) {
     }
   }
 
-  async function loadUserDarakbang() {
+  async function loadUserDarakbang({ notify = true } = {}) {
     if (!state.currentUser) {
       state.darakbang = null;
       state.prayerGroup = null;
@@ -260,7 +260,7 @@ export function createDarakbangModule(state, callbacks = {}) {
       isNoticeExpanded = false;
       isMembersOpen = false;
       render();
-      if (callbacks.onDarakbangChanged) callbacks.onDarakbangChanged();
+      if (notify && callbacks.onDarakbangChanged) callbacks.onDarakbangChanged();
       return;
     }
 
@@ -279,7 +279,7 @@ export function createDarakbangModule(state, callbacks = {}) {
       isLoadingRoom = false;
     }
 
-    if (callbacks.onDarakbangChanged) callbacks.onDarakbangChanged();
+    if (notify && callbacks.onDarakbangChanged) callbacks.onDarakbangChanged();
 
     const activeInfo = getActiveRoomInfo();
     if (activeView !== "menu" && activeInfo && activeInfo.room) {
@@ -348,20 +348,23 @@ export function createDarakbangModule(state, callbacks = {}) {
           </span>
           <span class="mynote-hub-main">
             <span class="mynote-hub-top">
-              <span class="mynote-hub-title">기도모임 · 기도의 삼겹줄</span>
+              <span class="mynote-hub-title">기도의 삼겹줄</span>
               ${
                 prayerRoom
                   ? `<span class="mynote-hub-metric is-dot">
                        <i class="mynote-status-dot is-done" aria-hidden="true"></i>
                        <span>참여 중</span>
                      </span>`
-                  : `<span class="mynote-hub-metric is-highlight">21 DAYS</span>`
+                  : `<span class="mynote-hub-metric is-dot">
+                       <i class="mynote-status-dot is-done" aria-hidden="true"></i>
+                       <span>신청 중</span>
+                     </span>`
               }
             </span>
             <p class="mynote-hub-sub">${
               prayerRoom
                 ? `${escapeHtml(prayerRoom.name)} · ${prayerCount}명`
-                : "2027 BUILD UP · 삼겹줄"
+                : "2027 21일 기도모임 · 매주 수요일"
             }</p>
           </span>
           <span class="mynote-hub-chevron" aria-hidden="true">
@@ -387,7 +390,7 @@ export function createDarakbangModule(state, callbacks = {}) {
     return `
       ${renderSubViewBar("위례교회 다락방")}
       <article class="paper-card darakbang-hero-card">
-        <p class="card-eyebrow">위례교회 다락방</p>
+        <p class="card-kicker">위례교회 다락방</p>
         <h2 class="card-title">소속 다락방 순원들과 묵상과 기도를 나눠요</h2>
         <p class="card-body">다락방 기능은 로그인한 성도님만 안전하게 이용할 수 있습니다. 같은 다락방 순장님과 순원들끼리만 글이 보입니다.</p>
         <button type="button" id="darakbangLoginBtn" class="auth-submit-btn">로그인 / 회원가입하기</button>
@@ -400,7 +403,7 @@ export function createDarakbangModule(state, callbacks = {}) {
     return `
       ${renderSubViewBar("위례교회 다락방")}
       <article class="paper-card darakbang-hero-card">
-        <p class="card-eyebrow">위례교회 다락방</p>
+        <p class="card-kicker">위례교회 다락방</p>
         <h2 class="card-title">${escapeHtml(userName)}님, 아직 소속된 다락방이 없어요</h2>
         <p class="card-body">순장님이시라면 다락방을 새로 만들고, 순원이시라면 순장님께 받은 6자리 초대코드로 바로 입장해 보세요.</p>
 
@@ -426,21 +429,35 @@ export function createDarakbangModule(state, callbacks = {}) {
     const userName = isLoggedIn ? getUserDisplayName(state.currentUser) : "";
 
     return `
-      ${renderSubViewBar("기도모임 · 기도의 삼겹줄")}
+      ${renderSubViewBar("기도의 삼겹줄")}
 
-      <article class="paper-card darakbang-hero-card prayer-group-hero-card is-prayer-group">
-        <p class="card-eyebrow">2027 BUILD UP 21 DAYS</p>
-        <h2 class="card-title">기도의 삼겹줄</h2>
+      <article class="paper-card prayer-group-hero-card">
+        <div class="prayer-hero-badges">
+          <span class="prayer-campaign-badge">2027 BUILD UP 21 DAYS</span>
+          <span class="werye-status-badge is-open">
+            <span class="werye-status-dot" aria-hidden="true"></span>
+            <span>신청 중</span>
+          </span>
+        </div>
+        <h2 class="prayer-hero-title">기도의 삼겹줄</h2>
 
         <blockquote class="prayer-scripture-quote">
-          <p class="prayer-scripture-text">“한 사람이면 패하겠거니와 두 사람이면 맞설 수 있나니 세 겹 줄은 쉽게 끊어지지 아니하느니라”</p>
+          <p class="prayer-scripture-text">“한 사람이면 패하겠거니와 두 사람이면 맞설 수 있나니 <span class="nowrap-phrase">세&nbsp;겹&nbsp;줄은</span> 쉽게 끊어지지 아니하느니라”</p>
           <footer class="prayer-scripture-ref">전도서 4:12</footer>
         </blockquote>
 
         <div class="prayer-info-summary">
           <div class="prayer-info-row">
-            <span class="prayer-info-label">일시</span>
-            <span class="prayer-info-value">1월 6일 · 13일 · 20일 (매주 수요일) · 오후 7:00~8:00 / 9:30~10:30</span>
+            <span class="prayer-info-label">일정</span>
+            <span class="prayer-info-value">1월 6일 · 13일 · 20일 <span class="nowrap-phrase">(매주 수요일)</span></span>
+          </div>
+          <div class="prayer-info-row">
+            <span class="prayer-info-label">시간</span>
+            <div class="prayer-time-chips">
+              <span class="prayer-time-chip">오후 7:00~8:00</span>
+              <span class="prayer-time-chip">오후 9:30~10:30</span>
+              <span class="prayer-time-choice">중 선택</span>
+            </div>
           </div>
           <div class="prayer-info-row">
             <span class="prayer-info-label">장소</span>
@@ -452,11 +469,20 @@ export function createDarakbangModule(state, callbacks = {}) {
           <summary class="prayer-guide-summary">기도의 삼겹줄 안내 보기</summary>
           <div class="prayer-guide-body">
             <ol class="prayer-guide-steps">
-              <li><strong>① 3인이 한 조(세 겹 줄)</strong>로 모여 21일 동안 서로의 기도제목을 품고 함께 기도합니다.</li>
-              <li><strong>② 매주 수요일 조이홀 3층</strong>에서 현장 기도회(오후 7:00~8:00 / 9:30~10:30 중 선택)에 함께합니다.</li>
-              <li><strong>③ 소모임 기도방</strong>에서 매일의 말씀·감사 나눔과 기도제목을 올리고 아멘으로 응원합니다.</li>
+              <li class="prayer-guide-step">
+                <span class="prayer-step-num" aria-hidden="true">1</span>
+                <span class="prayer-step-text"><strong>세 사람이 한 조로</strong> — 21일 동안 서로의 기도제목을 품고 매일 함께 기도합니다.</span>
+              </li>
+              <li class="prayer-guide-step">
+                <span class="prayer-step-num" aria-hidden="true">2</span>
+                <span class="prayer-step-text"><strong>매주 수요일 현장 기도회</strong> — 조이홀 3층에서 오후 7시 또는 9시 30분 중 편한 시간에 함께합니다.</span>
+              </li>
+              <li class="prayer-guide-step">
+                <span class="prayer-step-num" aria-hidden="true">3</span>
+                <span class="prayer-step-text"><strong>매일 기도방 나눔</strong> — 소모임 기도방에 말씀·감사와 기도제목을 올리고 ‘아멘’으로 응원합니다.</span>
+              </li>
             </ol>
-            <p class="prayer-guide-solo-note">혼자 신청하셔도 괜찮습니다! 교회에서 함께 기도할 삼겹줄 조를 정성껏 연결해 드립니다.</p>
+            <p class="prayer-guide-solo-note"><strong>혼자 신청하셔도 괜찮습니다.</strong> 교회에서 함께 기도할 조를 정성껏 연결해 드립니다.</p>
           </div>
         </details>
 
@@ -474,25 +500,25 @@ export function createDarakbangModule(state, callbacks = {}) {
         ${
           isLoggedIn
             ? `
-              <p class="card-eyebrow">기도모임 시작하기</p>
+              <p class="card-kicker">기도모임 시작하기</p>
               <h3 class="card-title">${escapeHtml(userName)}님, 삼겹줄 기도방에 함께해 보세요</h3>
               <p class="card-body">조 리더시라면 기도모임을 만들고, 초대코드를 받으셨다면 바로 입장해 기도제목을 나눌 수 있어요.</p>
               <div class="darakbang-onboard-actions">
                 <button type="button" id="openCreatePrayerGroupBtn" class="darakbang-entry-card is-leader is-prayer-entry">
                   <span class="darakbang-entry-badge">리더용</span>
-                  <strong class="darakbang-entry-title">기도모임 만들기 (리더용)</strong>
+                  <strong class="darakbang-entry-title">기도모임 만들기</strong>
                   <span class="darakbang-entry-desc">기도모임 이름을 정하면 6자리 초대코드가 자동으로 발급됩니다.</span>
                 </button>
 
                 <button type="button" id="openJoinPrayerGroupBtn" class="darakbang-entry-card is-member is-prayer-entry">
                   <span class="darakbang-entry-badge">참여자용</span>
-                  <strong class="darakbang-entry-title">기도모임 입장하기 (초대코드)</strong>
+                  <strong class="darakbang-entry-title">기도모임 입장하기</strong>
                   <span class="darakbang-entry-desc">리더에게 받은 6자리 초대코드를 입력해 바로 입장합니다.</span>
                 </button>
               </div>
             `
             : `
-              <p class="card-eyebrow">기도모임 시작하기</p>
+              <p class="card-kicker">기도모임 시작하기</p>
               <h3 class="card-title">로그인하고 삼겹줄 기도모임에 참여하세요</h3>
               <p class="card-body">기도모임 방 만들기와 초대코드 입장은 로그인한 성도님만 안전하게 이용할 수 있습니다.</p>
               <button type="button" id="darakbangLoginBtn" class="auth-submit-btn is-prayer-solid-btn">로그인 / 회원가입하기</button>
@@ -596,7 +622,7 @@ export function createDarakbangModule(state, callbacks = {}) {
     const leaderRoleLabel = isPrayer ? "리더" : "순장";
     const memberRoleLabel = isPrayer ? "참여자" : "순원";
     const groupTypeLabel = isPrayer ? "기도모임" : "우리 다락방";
-    const subViewTitle = room.name || (isPrayer ? "기도모임 · 기도의 삼겹줄" : "위례교회 다락방");
+    const subViewTitle = room.name || (isPrayer ? "기도의 삼겹줄" : "위례교회 다락방");
 
     const rawNotice = room.notice && room.notice.trim() ? room.notice.trim() : "";
     const noticeText = rawNotice || "아직 등록된 공지사항이 없습니다.";
@@ -630,7 +656,7 @@ export function createDarakbangModule(state, callbacks = {}) {
           <div class="darakbang-room-top">
             <div class="darakbang-room-head-main">
               <div class="darakbang-room-badges">
-                <p class="card-eyebrow" style="margin-bottom:0;">${escapeHtml(room.name)}</p>
+                <h2 class="darakbang-room-title">${escapeHtml(room.name)}</h2>
                 ${
                   isLeader
                     ? `<span class="darakbang-role-pill">${leaderRoleLabel}</span>`
@@ -780,7 +806,11 @@ export function createDarakbangModule(state, callbacks = {}) {
     if (toggleMembersBtn) {
       toggleMembersBtn.addEventListener("click", () => {
         isMembersOpen = !isMembersOpen;
-        render();
+        toggleMembersBtn.setAttribute("aria-expanded", String(isMembersOpen));
+        const caret = toggleMembersBtn.querySelector(".members-toggle-caret");
+        if (caret) caret.textContent = isMembersOpen ? "▴" : "▾";
+        const panel = document.getElementById("smallGroupMembersPanel");
+        if (panel) panel.hidden = !isMembersOpen;
       });
     }
 
@@ -788,7 +818,10 @@ export function createDarakbangModule(state, callbacks = {}) {
     if (toggleNoticeExpandBtn) {
       toggleNoticeExpandBtn.addEventListener("click", () => {
         isNoticeExpanded = !isNoticeExpanded;
-        render();
+        toggleNoticeExpandBtn.setAttribute("aria-expanded", String(isNoticeExpanded));
+        toggleNoticeExpandBtn.textContent = isNoticeExpanded ? "접기 ▴" : "더보기 ▾";
+        const noticeTextEl = rootEl.querySelector(".darakbang-notice-text");
+        if (noticeTextEl) noticeTextEl.classList.toggle("is-clamped", !isNoticeExpanded);
       });
     }
 
@@ -911,9 +944,14 @@ export function createDarakbangModule(state, callbacks = {}) {
         if (ok) {
           const target = feedPosts.find((p) => p.id === postId);
           if (target) {
-            target.userPrayed = !currentlyPrayed;
+            const nextPrayed = !currentlyPrayed;
+            target.userPrayed = nextPrayed;
             target.prayCount = Math.max(0, (target.prayCount || 0) + (currentlyPrayed ? -1 : 1));
-            render();
+            btn.classList.toggle("is-active", nextPrayed);
+            btn.dataset.prayed = nextPrayed ? "1" : "0";
+            btn.setAttribute("aria-pressed", String(nextPrayed));
+            const countEl = btn.querySelector("strong");
+            if (countEl) countEl.textContent = String(target.prayCount);
           }
         }
       });
@@ -1007,7 +1045,7 @@ export function createDarakbangModule(state, callbacks = {}) {
     }
 
     if (isLoadingRoom) {
-      const label = isPrayerGroupView() ? "기도모임 · 기도의 삼겹줄" : "위례교회 다락방";
+      const label = isPrayerGroupView() ? "기도의 삼겹줄" : "위례교회 다락방";
       rootEl.innerHTML = `
         ${renderSubViewBar(label)}
         <div class="paper-card"><p class="card-body" style="margin:0;">소모임 정보를 불러오고 있습니다...</p></div>
@@ -1111,7 +1149,7 @@ export function createDarakbangModule(state, callbacks = {}) {
         if (msg.includes("WRONG_ROOM_TYPE:prayer_group")) {
           setModalError(
             joinErrorEl,
-            "이 코드는 '기도모임' 초대코드예요. 소모임 메뉴에서 [기도모임 · 기도의 삼겹줄]로 들어가 입력해 주세요."
+            "이 코드는 '기도모임' 초대코드예요. 소모임 메뉴에서 [기도의 삼겹줄]로 들어가 입력해 주세요."
           );
         } else if (msg.includes("WRONG_ROOM_TYPE:darakbang")) {
           setModalError(
@@ -1179,6 +1217,13 @@ export function createDarakbangModule(state, callbacks = {}) {
       }
     });
   }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (createModal && !createModal.hidden) closeCreateModal();
+    if (joinModal && !joinModal.hidden) closeJoinModal();
+    if (prayerModal && !prayerModal.hidden) closePrayerModal();
+  });
 
   render();
 

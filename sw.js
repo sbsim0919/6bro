@@ -1,4 +1,4 @@
-const CACHE_NAME = "werye-qt-v39";
+const CACHE_NAME = "werye-qt-v40";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -53,6 +53,8 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith(".css") ||
     url.pathname.endsWith(".js");
 
+  const cacheKey = `${url.origin}${url.pathname}`;
+
   if (isAppShell) {
     // 인터넷 연결 시 항상 최신 화면·디자인·스크립트를 먼저 불러오고, 오프라인일 때만 캐시 사용
     event.respondWith(
@@ -60,21 +62,21 @@ self.addEventListener("fetch", (event) => {
         .then((networkRes) => {
           if (networkRes && networkRes.status === 200) {
             const clone = networkRes.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, clone));
           }
           return networkRes;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => caches.match(event.request, { ignoreSearch: true }))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       const fetchPromise = fetch(event.request).then((networkRes) => {
         if (networkRes && networkRes.status === 200) {
           const clone = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, clone));
         }
         return networkRes;
       }).catch(() => cached);

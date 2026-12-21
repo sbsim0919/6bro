@@ -1,5 +1,5 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=32";
-import { showToast } from "./utils.js?v=32";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=40";
+import { showToast } from "./utils.js?v=40";
 
 let supabaseClient = null;
 let initPromise = null;
@@ -164,28 +164,6 @@ export async function fetchUserAllData(userId) {
   }
 
   return { qtRecords, defaultDoneSet, customPlans, weryeProgress };
-}
-
-export async function fetchWeryeProgress(userId) {
-  if (!userId) return {};
-  const sb = await getSupabase();
-  if (!sb) return {};
-  const { data, error } = await sb
-    .from("werye_program_progress")
-    .select("*")
-    .eq("user_id", userId);
-  if (error || !Array.isArray(data)) return {};
-  const progress = {};
-  data.forEach((row) => {
-    if (!row || !row.program_id) return;
-    progress[row.program_id] = {
-      joined: Boolean(row.is_joined),
-      checkedDates: Array.isArray(row.checked_dates)
-        ? [...new Set(row.checked_dates.map(String).filter(Boolean))].sort()
-        : []
-    };
-  });
-  return progress;
 }
 
 export async function upsertWeryeProgressInDb(userId, programId, { joined, checkedDates }) {
@@ -405,11 +383,6 @@ export async function fetchMySmallGroups(userId) {
   return result;
 }
 
-export async function fetchMyDarakbang(userId) {
-  const groups = await fetchMySmallGroups(userId);
-  return groups.darakbang;
-}
-
 export async function createDarakbangRoom({
   name,
   notice = "",
@@ -471,28 +444,43 @@ export async function fetchDarakbangFeed(darakbangId, postType, currentUserId) {
   const sb = await getSupabase();
   if (!sb || !darakbangId) return [];
 
-  const [postsRes, reactionsRes, commentsRes] = await Promise.all([
-    sb
-      .from("darakbang_posts")
-      .select("*")
-      .eq("darakbang_id", darakbangId)
-      .eq("post_type", postType)
-      .order("created_at", { ascending: false })
-      .limit(60),
+  const postsRes = await sb
+    .from("darakbang_posts")
+    .select("*")
+    .eq("darakbang_id", darakbangId)
+    .eq("post_type", postType)
+    .order("created_at", { ascending: false })
+    .limit(60);
+
+  if (postsRes.error) return [];
+  const posts = postsRes.data || [];
+  if (!posts.length) return [];
+
+  const postIds = posts.map((p) => p.id).filter(Boolean);
+  if (!postIds.length) {
+    return posts.map((post) => ({
+      ...post,
+      prayCount: 0,
+      userPrayed: false,
+      comments: []
+    }));
+  }
+
+  const [reactionsRes, commentsRes] = await Promise.all([
     sb
       .from("post_reactions")
       .select("id, post_id, user_id, reaction_type")
       .eq("darakbang_id", darakbangId)
-      .eq("reaction_type", "pray"),
+      .eq("reaction_type", "pray")
+      .in("post_id", postIds),
     sb
       .from("post_comments")
       .select("id, post_id, user_id, author_name, content, created_at")
       .eq("darakbang_id", darakbangId)
+      .in("post_id", postIds)
       .order("created_at", { ascending: true })
   ]);
 
-  if (postsRes.error) return [];
-  const posts = postsRes.data || [];
   const reactions = reactionsRes.data || [];
   const comments = commentsRes.data || [];
 

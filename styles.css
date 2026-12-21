@@ -9,7 +9,6 @@
   --bg-surface: #FFFFFF;
   --bg-surface-soft: #F3EDE2;
   --bg-header: rgba(250, 247, 240, 0.94);
-  --bg-nav: rgba(255, 255, 255, 0.96);
 
   --text-primary: #2B2520;
   --text-secondary: #4D433A;
@@ -22,7 +21,7 @@
   --shadow-shell: 0 0 32px rgba(43, 37, 32, 0.08);
 
   /* 글씨 크기 기본값 (보통: md) */
-  --fs-title: 1.25rem;
+  --fs-title: 1.3rem;
   --fs-body: 1rem;
   --fs-verse: 1.0625rem;
   --fs-note: 0.9375rem;
@@ -31,8 +30,6 @@
   --lh-body: 1.78;
 
   --app-max-width: 480px;
-  --header-height: 58px;
-  --nav-height: 64px;
 }
 
 /* 다크 모드: 밤에도 눈이 편안한 차분한 웜 다크 톤 */
@@ -42,7 +39,6 @@ html[data-theme="dark"] {
   --bg-surface: #23201C;
   --bg-surface-soft: #2C2823;
   --bg-header: rgba(25, 23, 20, 0.94);
-  --bg-nav: rgba(35, 32, 28, 0.96);
 
   --text-primary: #F1ECE4;
   --text-secondary: #D4CBBF;
@@ -57,7 +53,7 @@ html[data-theme="dark"] {
 
 /* 글씨 크기 5단계 (14px ~ 25px) */
 html[data-font-size="sm"] {
-  --fs-title: 1.1rem;
+  --fs-title: 1.125rem;
   --fs-body: 0.875rem;
   --fs-verse: 0.9375rem;
   --fs-note: 0.8125rem;
@@ -67,7 +63,7 @@ html[data-font-size="sm"] {
 }
 
 html[data-font-size="md"] {
-  --fs-title: 1.25rem;
+  --fs-title: 1.3rem;
   --fs-body: 1rem;
   --fs-verse: 1.0625rem;
   --fs-note: 0.9375rem;
@@ -77,7 +73,7 @@ html[data-font-size="md"] {
 }
 
 html[data-font-size="ml"] {
-  --fs-title: 1.375rem;
+  --fs-title: 1.42rem;
   --fs-body: 1.15625rem;
   --fs-verse: 1.22rem;
   --fs-note: 1.03rem;
@@ -87,7 +83,7 @@ html[data-font-size="ml"] {
 }
 
 html[data-font-size="lg"] {
-  --fs-title: 1.5rem;
+  --fs-title: 1.56rem;
   --fs-body: 1.34375rem;
   --fs-verse: 1.4rem;
   --fs-note: 1.125rem;
@@ -97,7 +93,7 @@ html[data-font-size="lg"] {
 }
 
 html[data-font-size="xl"] {
-  --fs-title: 1.7rem;
+  --fs-title: 1.82rem;
   --fs-body: 1.5625rem;
   --fs-verse: 1.625rem;
   --fs-note: 1.25rem;
@@ -112,6 +108,10 @@ html[data-font-size="xl"] {
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -120,8 +120,14 @@ body {
   background-color: var(--bg-outer);
   color: var(--text-primary);
   font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nowrap-phrase {
+  white-space: nowrap;
 }
 
 /* 모바일 퍼스트 + PC 중앙 정렬 앱 프레임 */
@@ -140,7 +146,7 @@ body {
 }
 
 /* ==========================================================================
-   상단 바 (제목 + 글씨 크기 4단계 + 다크모드 버튼)
+   상단 바 (제목 + 글씨 크기 5단계 + 다크모드 버튼)
    ========================================================================== */
 .top-bar {
   position: sticky;
@@ -345,17 +351,6 @@ html[data-theme="dark"] .icon-moon {
   }
 }
 
-.status-badge {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--accent);
-  background-color: var(--accent-soft);
-  padding: 4px 10px;
-  border-radius: 999px;
-  margin-bottom: 12px;
-}
-
 .paper-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border);
@@ -363,6 +358,39 @@ html[data-theme="dark"] .icon-moon {
   padding: 20px 18px;
   box-shadow: var(--shadow-card);
   transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* 상단 4px 포인트 바 모서리 마감 전역 통일 */
+.qt-top-hub-card,
+.paper-card.bible-progress-card,
+.paper-card.notes-summary-card,
+.paper-card.darakbang-hero-card,
+.paper-card.prayer-group-hero-card,
+.paper-card.werye-program-card,
+.mynote-krv-card,
+.mynote-werye-card.is-joined,
+.profile-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.qt-top-hub-card::before,
+.paper-card.bible-progress-card::before,
+.paper-card.notes-summary-card::before,
+.paper-card.darakbang-hero-card::before,
+.paper-card.prayer-group-hero-card::before,
+.paper-card.werye-program-card::before,
+.mynote-krv-card::before,
+.mynote-werye-card.is-joined::before,
+.profile-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background-color: var(--card-top-bar, var(--accent));
+  pointer-events: none;
 }
 
 .card-eyebrow {
@@ -375,7 +403,6 @@ html[data-theme="dark"] .icon-moon {
   color: var(--text-primary);
   letter-spacing: -0.02em;
   line-height: 1.35;
-  word-break: keep-all;
 }
 
 .card-eyebrow::before {
@@ -388,11 +415,33 @@ html[data-theme="dark"] .icon-moon {
   flex-shrink: 0;
 }
 
+.card-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: var(--fs-ref);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  color: var(--accent);
+}
+
+.card-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 0.95em;
+  border-radius: 999px;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
 .card-title {
   margin: 0 0 12px;
   font-size: var(--fs-title);
-  font-weight: 700;
-  line-height: 1.4;
+  font-weight: 800;
+  line-height: 1.38;
   letter-spacing: -0.02em;
   color: var(--text-primary);
 }
@@ -402,29 +451,6 @@ html[data-theme="dark"] .icon-moon {
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   color: var(--text-secondary);
-  word-break: keep-all;
-}
-
-.verse-preview {
-  margin: 0 0 16px;
-  padding: 14px 16px;
-  background-color: var(--bg-surface-soft);
-  border-left: 3px solid var(--accent);
-  border-radius: 0 10px 10px 0;
-  font-size: var(--fs-verse);
-  font-weight: 600;
-  line-height: var(--lh-body);
-  color: var(--text-primary);
-  word-break: keep-all;
-}
-
-.verse-preview cite {
-  display: block;
-  margin-top: 6px;
-  font-style: normal;
-  font-size: 0.82em;
-  font-weight: 500;
-  color: var(--text-muted);
 }
 
 .card-note {
@@ -434,19 +460,19 @@ html[data-theme="dark"] .icon-moon {
   font-size: var(--fs-note);
   line-height: var(--lh-body);
   color: var(--text-muted);
-  word-break: keep-all;
 }
 
 /* ==========================================================================
    오늘의 큐티 - 통합 날짜 & 주간 묵상 체크 카드
    ========================================================================== */
 .qt-top-hub-card {
-  background-color: var(--bg-surface);
-  border: 1.5px solid var(--border);
+  --card-top-bar: var(--accent);
+  background: linear-gradient(180deg, #FBF4E4 0%, #F5EBD4 100%);
+  border: 1.5px solid #DEC9A4;
   border-radius: 16px;
-  padding: 10px 10px 12px;
+  padding: 14px 10px 12px;
   margin-bottom: 14px;
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 4px 14px rgba(122, 84, 46, 0.08);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -793,17 +819,6 @@ html[data-theme="dark"] .qt-day-badge.is-sunday {
   word-break: keep-all;
 }
 
-.qt-hint-pill {
-  display: inline-block;
-  margin-top: 10px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  background-color: var(--bg-surface-soft);
-  padding: 5px 10px;
-  border-radius: 8px;
-}
-
 .qt-list {
   margin: 8px 0 0;
   padding: 0;
@@ -860,15 +875,15 @@ html[data-theme="dark"] .qt-day-badge.is-sunday {
 }
 
 .copy-guide-verse {
-  margin: 6px 0 10px;
-  padding: 13px 15px;
-  background-color: var(--bg-surface-soft);
-  border-radius: 10px;
+  margin: 6px 0 12px;
+  padding: 4px 0 4px 13px;
+  background-color: transparent;
+  border-left: 3px solid var(--accent);
+  border-radius: 0;
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   color: var(--text-secondary);
   white-space: pre-line;
-  word-break: keep-all;
   user-select: none;
 }
 
@@ -942,8 +957,9 @@ html[data-theme="dark"] .pill-toggle-btn.is-done {
   display: inline-block;
   vertical-align: baseline;
   min-width: 64px;
+  min-height: 40px;
   max-width: 100%;
-  padding: 4px 8px;
+  padding: 5px 8px;
   margin: 4px 3px;
   border: none;
   border-bottom: 2px solid var(--accent);
@@ -955,6 +971,15 @@ html[data-theme="dark"] .pill-toggle-btn.is-done {
   font-weight: 700;
   text-align: center;
   line-height: 1.4;
+}
+
+.blank-inline-input::placeholder {
+  color: rgba(88, 76, 64, 0.72);
+  font-weight: 500;
+}
+
+html[data-theme="dark"] .blank-inline-input::placeholder {
+  color: rgba(225, 215, 200, 0.65);
 }
 
 .blank-inline-input:focus {
@@ -1008,60 +1033,6 @@ html[data-theme="dark"] .qt-complete-btn.is-completed {
   gap: 14px;
 }
 
-.notes-summary-card {
-  border-width: 1.5px;
-}
-
-.notes-summary-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.summary-stat-box {
-  background-color: var(--bg-surface-soft);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px 8px;
-  text-align: center;
-}
-
-.summary-stat-box.is-highlight {
-  background-color: #EAF5EE;
-  border-color: #C2DFCD;
-}
-
-html[data-theme="dark"] .summary-stat-box.is-highlight {
-  background-color: #1A2B21;
-  border-color: #2E4B39;
-}
-
-.summary-stat-num {
-  display: block;
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: var(--accent);
-  line-height: 1.2;
-}
-
-.summary-stat-box.is-highlight .summary-stat-num {
-  color: #2A7D4F;
-}
-
-html[data-theme="dark"] .summary-stat-box.is-highlight .summary-stat-num {
-  color: #59C486;
-}
-
-.summary-stat-label {
-  display: block;
-  margin-top: 5px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
 .notes-month-progress {
   margin-top: 14px;
   padding-top: 12px;
@@ -1076,7 +1047,7 @@ html[data-theme="dark"] .summary-stat-box.is-highlight .summary-stat-num {
 }
 
 .notes-month-progress-label {
-  font-size: 0.82rem;
+  font-size: var(--fs-note);
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -1369,17 +1340,18 @@ html[data-theme="dark"] .open-qt-btn {
   background-color: var(--bg-surface-soft);
   color: #B85C4F;
   font-family: inherit;
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  padding: 8px 10px;
+  min-height: 38px;
+  padding: 0 12px;
   border-radius: 10px;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
 }
 
-.bible-delete-plan-btn[hidden] {
-  display: none;
+html[data-theme="dark"] .bible-delete-plan-btn {
+  color: #F28B82;
 }
 
 .bible-progress-summary {
@@ -1463,7 +1435,7 @@ html[data-theme="dark"] .open-qt-btn {
   font-family: inherit;
   font-size: 0.88rem;
   font-weight: 700;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 10px;
   border-radius: 9px;
   cursor: pointer;
@@ -1496,11 +1468,6 @@ html[data-theme="dark"] .bible-mode-btn.is-active {
   border-radius: 14px;
   padding: 8px 10px;
   box-shadow: var(--shadow-card);
-}
-
-.bible-browse-bar[hidden],
-#biblePlanControls[hidden] {
-  display: none;
 }
 
 .bible-select {
@@ -1624,10 +1591,6 @@ html[data-theme="dark"] .bible-mode-btn.is-active {
   align-items: center;
   justify-content: center;
   padding: 20px;
-}
-
-.modal-backdrop[hidden] {
-  display: none;
 }
 
 .modal-card {
@@ -1802,7 +1765,7 @@ html[data-theme="dark"] .plan-day-preset-btn.is-active {
 }
 
 /* ==========================================================================
-   상단 3탭 내비게이션 (둥근 세그먼트 알약 바)
+   상단 4탭 내비게이션 (둥근 세그먼트 알약 바)
    ========================================================================== */
 .top-nav {
   width: 100%;
@@ -1845,7 +1808,7 @@ html[data-theme="dark"] .plan-day-preset-btn.is-active {
 }
 
 .nav-tab span {
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -1898,7 +1861,7 @@ html[data-theme="dark"] .nav-tab.is-active {
     height: 13px;
   }
   .nav-tab span {
-    font-size: 0.76rem;
+    font-size: 0.72rem;
   }
   .week-day-circle {
     width: 35px;
@@ -1925,10 +1888,6 @@ html[data-theme="dark"] .nav-tab.is-active {
 
 html[data-theme="dark"] .qt-done-pill {
   color: #191714;
-}
-
-.qt-done-pill[hidden] {
-  display: none;
 }
 
 .copy-verse-btn {
@@ -1991,13 +1950,6 @@ html[data-theme="dark"] .streak-pill {
   color: #59C486;
 }
 
-.bible-header-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
 .app-toast {
   position: fixed;
   bottom: 24px;
@@ -2042,10 +1994,6 @@ html[data-theme="dark"] .install-banner {
   border-bottom-color: #2E4B39;
   border-left-color: #59B37A;
   background-color: #1A2B21;
-}
-
-.install-banner[hidden] {
-  display: none;
 }
 
 .install-banner-main {
@@ -2167,10 +2115,6 @@ html[data-theme="dark"] .install-action-btn.is-guide:hover {
   justify-content: center;
   padding: 20px 16px;
   overflow-y: auto;
-}
-
-.auth-overlay[hidden] {
-  display: none;
 }
 
 .auth-card {
@@ -2327,10 +2271,6 @@ html[data-theme="dark"] .auth-submit-btn {
   gap: 12px;
 }
 
-.notes-archive-stack[hidden] {
-  display: none;
-}
-
 .detail-actions-row {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -2361,15 +2301,8 @@ html[data-theme="dark"] .delete-qt-record-btn {
 }
 
 /* ==========================================================================
-   각 탭 최상단 메인 대시보드 카드 시각적 구분 (은은한 틴트 배경 + 4px 상단 포인트 띠)
+   각 탭 최상단 메인 대시보드 카드 시각적 구분 (은은한 틴트 배경 + 4px 상단 포인트 바)
    ========================================================================== */
-.qt-top-hub-card {
-  background: linear-gradient(180deg, #FBF4E4 0%, #F5EBD4 100%);
-  border: 1.5px solid #DEC9A4;
-  border-top: 4px solid var(--accent);
-  box-shadow: 0 4px 14px rgba(122, 84, 46, 0.08);
-}
-
 .qt-top-hub-card .weekly-streak-strip {
   background-color: rgba(255, 255, 255, 0.78);
   border-color: rgba(222, 201, 164, 0.7);
@@ -2380,28 +2313,29 @@ html[data-theme="dark"] .delete-qt-record-btn {
 }
 
 .qt-top-hub-card .date-arrow-btn,
-.qt-top-hub-card .date-today-btn {
+.qt-top-hub-card .today-btn {
   background-color: rgba(255, 255, 255, 0.82);
 }
 
 html[data-theme="dark"] .qt-top-hub-card {
+  --card-top-bar: #D4A974;
   background: linear-gradient(180deg, #2D261C 0%, #241F17 100%);
   border-color: #4A3D2A;
-  border-top-color: #D4A974;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
 }
 
 html[data-theme="dark"] .qt-top-hub-card .weekly-streak-strip,
 html[data-theme="dark"] .qt-top-hub-card .date-picker-label,
 html[data-theme="dark"] .qt-top-hub-card .date-arrow-btn,
-html[data-theme="dark"] .qt-top-hub-card .date-today-btn {
+html[data-theme="dark"] .qt-top-hub-card .today-btn {
   background-color: rgba(25, 23, 20, 0.55);
 }
 
 .paper-card.bible-progress-card {
+  --card-top-bar: #7A5229;
   background: linear-gradient(180deg, #FBF6EC 0%, #F5ECDC 100%);
   border: 1.5px solid #E2D3BE;
-  border-top: 4px solid #7A5229;
+  padding-top: 22px;
   box-shadow: 0 4px 14px rgba(122, 82, 41, 0.08);
 }
 
@@ -2419,9 +2353,9 @@ html[data-theme="dark"] .qt-top-hub-card .date-today-btn {
 }
 
 html[data-theme="dark"] .paper-card.bible-progress-card {
+  --card-top-bar: #C89B63;
   background: linear-gradient(180deg, #2D251C 0%, #241E16 100%);
   border-color: #4A3B2C;
-  border-top-color: #C89B63;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
 }
 
@@ -2439,9 +2373,10 @@ html[data-theme="dark"] .paper-card.bible-progress-card .bible-mode-switch {
 }
 
 .paper-card.notes-summary-card {
+  --card-top-bar: #4A6B8A;
   background: linear-gradient(180deg, #F3F6FB 0%, #E9EFF8 100%);
   border: 1.5px solid #C8D6E8;
-  border-top: 4px solid #4A6B8A;
+  padding-top: 22px;
   box-shadow: 0 4px 14px rgba(74, 107, 138, 0.08);
 }
 
@@ -2449,29 +2384,19 @@ html[data-theme="dark"] .paper-card.bible-progress-card .bible-mode-switch {
   background-color: #4A6B8A;
 }
 
-.paper-card.notes-summary-card .summary-stat-box {
-  background-color: rgba(255, 255, 255, 0.88);
-  border-color: rgba(200, 214, 232, 0.85);
-}
-
 .paper-card.notes-summary-card .bible-mode-switch {
   background-color: rgba(74, 107, 138, 0.1);
 }
 
 html[data-theme="dark"] .paper-card.notes-summary-card {
+  --card-top-bar: #7CA5CC;
   background: linear-gradient(180deg, #1F2631 0%, #191F29 100%);
   border-color: #354357;
-  border-top-color: #7CA5CC;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
 }
 
 html[data-theme="dark"] .paper-card.notes-summary-card .card-eyebrow::before {
   background-color: #7CA5CC;
-}
-
-html[data-theme="dark"] .paper-card.notes-summary-card .summary-stat-box {
-  background-color: rgba(25, 23, 20, 0.5);
-  border-color: #354357;
 }
 
 html[data-theme="dark"] .paper-card.notes-summary-card .bible-mode-switch {
@@ -2509,19 +2434,6 @@ html[data-theme="dark"] .paper-card.notes-summary-card .bible-mode-switch {
   color: var(--accent);
 }
 
-.blank-inline-input {
-  max-width: 100%;
-}
-
-.blank-inline-input::placeholder {
-  color: rgba(112, 102, 90, 0.52);
-  font-weight: 500;
-}
-
-html[data-theme="dark"] .blank-inline-input::placeholder {
-  color: rgba(215, 205, 192, 0.42);
-}
-
 /* ==========================================================================
    다락방 (소그룹 묵상·기도 나눔) & 개인 묵상 동시 공유 토글
    ========================================================================== */
@@ -2532,9 +2444,10 @@ html[data-theme="dark"] .blank-inline-input::placeholder {
 }
 
 .paper-card.darakbang-hero-card {
+  --card-top-bar: #8B4F7D;
   background: linear-gradient(180deg, #FAF2F6 0%, #F4E9F0 100%);
   border: 1.5px solid #DEC4D4;
-  border-top: 4px solid #8B4F7D;
+  padding-top: 22px;
   box-shadow: 0 4px 14px rgba(139, 79, 125, 0.08);
 }
 
@@ -2542,19 +2455,27 @@ html[data-theme="dark"] .blank-inline-input::placeholder {
   background-color: #8B4F7D;
 }
 
+.paper-card.darakbang-hero-card .card-kicker {
+  color: #7A3F6C;
+}
+
 .paper-card.darakbang-hero-card .bible-mode-switch {
   background-color: rgba(139, 79, 125, 0.11);
 }
 
 html[data-theme="dark"] .paper-card.darakbang-hero-card {
+  --card-top-bar: #C78BB8;
   background: linear-gradient(180deg, #2C212A 0%, #231B22 100%);
   border-color: #4D3648;
-  border-top-color: #C78BB8;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
 }
 
 html[data-theme="dark"] .paper-card.darakbang-hero-card .card-eyebrow::before {
   background-color: #C78BB8;
+}
+
+html[data-theme="dark"] .paper-card.darakbang-hero-card .card-kicker {
+  color: #D9A0CB;
 }
 
 html[data-theme="dark"] .paper-card.darakbang-hero-card .bible-mode-switch {
@@ -2652,6 +2573,15 @@ html[data-theme="dark"] .darakbang-entry-card.is-member .darakbang-entry-badge {
   gap: 8px;
 }
 
+.darakbang-room-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
 .darakbang-role-pill {
   font-size: 0.74rem;
   font-weight: 800;
@@ -2665,21 +2595,15 @@ html[data-theme="dark"] .darakbang-entry-card.is-member .darakbang-entry-badge {
   background-color: #2D8659;
 }
 
-.darakbang-member-count {
-  margin: 5px 0 0;
-  font-size: 0.84rem;
-  color: var(--text-secondary);
-}
-
 .darakbang-leave-btn {
   appearance: none;
   border: 1px solid var(--border);
   background-color: rgba(255, 255, 255, 0.82);
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 12px;
   border-radius: 999px;
   cursor: pointer;
@@ -2695,20 +2619,20 @@ html[data-theme="dark"] .darakbang-leave-btn {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 9px 12px;
   margin-bottom: 10px;
   border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.85);
-  border: 1px dashed #C7A4BC;
+  background-color: rgba(255, 255, 255, 0.76);
+  border: 1px dashed rgba(139, 79, 125, 0.3);
 }
 
 html[data-theme="dark"] .darakbang-invite-row {
-  background-color: rgba(25, 23, 20, 0.55);
-  border-color: #6B4A62;
+  background-color: rgba(25, 23, 20, 0.42);
+  border-color: rgba(199, 139, 184, 0.32);
 }
 
 .darakbang-invite-label {
-  font-size: 0.86rem;
+  font-size: var(--fs-note);
   color: var(--text-secondary);
 }
 
@@ -2731,24 +2655,28 @@ html[data-theme="dark"] .darakbang-invite-label strong {
   font-family: inherit;
   font-size: 0.8rem;
   font-weight: 700;
-  min-height: 34px;
-  padding: 0 12px;
+  min-height: 38px;
+  padding: 0 13px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
 }
 
+html[data-theme="dark"] .darakbang-copy-code-btn {
+  background-color: #C78BB8;
+  color: #1F151D;
+}
+
 .darakbang-notice-box {
-  padding: 11px 13px;
-  margin-bottom: 14px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
   border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(222, 196, 212, 0.85);
+  background-color: rgba(255, 255, 255, 0.72);
+  border: none;
 }
 
 html[data-theme="dark"] .darakbang-notice-box {
-  background-color: rgba(25, 23, 20, 0.52);
-  border-color: #4D3648;
+  background-color: rgba(25, 23, 20, 0.42);
 }
 
 .darakbang-notice-head {
@@ -2775,9 +2703,9 @@ html[data-theme="dark"] .darakbang-notice-tag {
   background-color: var(--bg-surface);
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 12px;
   border-radius: 8px;
   cursor: pointer;
@@ -2785,11 +2713,12 @@ html[data-theme="dark"] .darakbang-notice-tag {
 
 .darakbang-notice-text {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.6;
+  font-size: var(--fs-note);
+  line-height: 1.65;
   color: var(--text-primary);
   white-space: pre-line;
-  word-break: break-word;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .darakbang-notice-text.is-clamped {
@@ -2879,6 +2808,12 @@ html[data-theme="dark"] .darakbang-notice-save-btn {
   box-shadow: 0 4px 12px rgba(139, 79, 125, 0.22);
 }
 
+html[data-theme="dark"] .darakbang-new-prayer-btn {
+  background-color: #C78BB8;
+  color: #1F151D;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+}
+
 .darakbang-feed-stack {
   display: flex;
   flex-direction: column;
@@ -2952,12 +2887,16 @@ html[data-theme="dark"] .darakbang-notice-save-btn {
   background-color: var(--bg-surface-soft);
   color: #B85C4F;
   font-family: inherit;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 700;
   min-height: 36px;
   padding: 0 12px;
   border-radius: 999px;
   cursor: pointer;
+}
+
+html[data-theme="dark"] .darakbang-post-del-btn {
+  color: #F28B82;
 }
 
 .darakbang-verse-quote {
@@ -2970,7 +2909,7 @@ html[data-theme="dark"] .darakbang-notice-save-btn {
 
 .darakbang-verse-ref {
   display: inline-block;
-  font-size: 0.8rem;
+  font-size: var(--fs-ref);
   font-weight: 800;
   color: var(--accent);
   margin-bottom: 6px;
@@ -2978,12 +2917,11 @@ html[data-theme="dark"] .darakbang-notice-save-btn {
 
 .darakbang-verse-text {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--fs-note);
   line-height: 1.68;
   letter-spacing: -0.01em;
   color: var(--text-secondary);
   white-space: pre-line;
-  word-break: keep-all;
 }
 
 .darakbang-post-body {
@@ -3054,10 +2992,6 @@ html[data-theme="dark"] .darakbang-pray-btn.is-active {
   border-top: 1px dashed var(--border);
 }
 
-.darakbang-comments-wrap[hidden] {
-  display: none;
-}
-
 .darakbang-comment-list {
   list-style: none;
   margin: 0 0 10px;
@@ -3075,8 +3009,8 @@ html[data-theme="dark"] .darakbang-pray-btn.is-active {
   padding: 8px 10px;
   border-radius: 10px;
   background-color: var(--bg-surface-soft);
-  font-size: 0.86rem;
-  line-height: 1.45;
+  font-size: var(--fs-note);
+  line-height: 1.5;
 }
 
 .darakbang-comment-author {
@@ -3116,14 +3050,14 @@ html[data-theme="dark"] .darakbang-pray-btn.is-active {
 .darakbang-comment-input {
   flex: 1;
   min-width: 0;
-  min-height: 38px;
+  min-height: 40px;
   padding: 0 12px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background-color: var(--bg-surface);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.86rem;
+  font-size: var(--fs-note);
 }
 
 .darakbang-comment-submit-btn {
@@ -3155,9 +3089,10 @@ html[data-theme="dark"] .darakbang-comment-submit-btn {
 .qt-share-darakbang-row {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
+  min-height: 44px;
   margin-top: 12px;
-  padding: 11px 13px;
+  padding: 10px 13px;
   border-radius: 12px;
   background-color: rgba(139, 79, 125, 0.08);
   border: 1px solid rgba(139, 79, 125, 0.25);
@@ -3171,18 +3106,17 @@ html[data-theme="dark"] .qt-share-darakbang-row {
 }
 
 .qt-share-checkbox {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   accent-color: #8B4F7D;
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .qt-share-label {
-  font-size: 0.88rem;
+  font-size: var(--fs-note);
   font-weight: 600;
   color: var(--text-primary);
-  word-break: keep-all;
 }
 
 /* ==========================================================================
@@ -3193,11 +3127,6 @@ html[data-theme="dark"] .qt-share-darakbang-row {
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-.bible-menu-stack[hidden],
-.bible-subview-section[hidden] {
-  display: none;
 }
 
 .bible-menu-card {
@@ -3289,82 +3218,6 @@ html[data-theme="dark"] .bible-menu-card.is-werye:focus-visible {
 
 html[data-theme="dark"] .bible-menu-banner-img {
   filter: brightness(0.86) contrast(1.04);
-}
-
-.bible-menu-media-badges {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 10px;
-  bottom: auto;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.bible-menu-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
-  backdrop-filter: blur(4px);
-}
-
-.bible-menu-pill.is-krv {
-  background-color: #FFF8EE;
-  color: #6F4518;
-  border: 1px solid rgba(111, 69, 24, 0.16);
-}
-
-html[data-theme="dark"] .bible-menu-pill.is-krv {
-  background-color: #3A2D20;
-  color: #F0CCA0;
-  border-color: rgba(240, 204, 160, 0.22);
-}
-
-.bible-menu-pill.is-werye {
-  background-color: #EAF8F0;
-  color: #145C39;
-  border: 1px solid rgba(20, 92, 57, 0.16);
-}
-
-html[data-theme="dark"] .bible-menu-pill.is-werye {
-  background-color: #183828;
-  color: #8BE3B6;
-  border-color: rgba(139, 227, 182, 0.22);
-}
-
-.bible-menu-pill.is-werye.is-closed {
-  background-color: #F3EFE9;
-  color: #5C5349;
-  border-color: rgba(92, 83, 73, 0.16);
-}
-
-html[data-theme="dark"] .bible-menu-pill.is-werye.is-closed {
-  background-color: #2E2924;
-  color: #C7BEB3;
-  border-color: rgba(199, 190, 179, 0.2);
-}
-
-.bible-menu-pill.is-subtle {
-  background-color: rgba(255, 255, 255, 0.92);
-  color: #3A322B;
-  border: 1px solid rgba(43, 37, 32, 0.1);
-}
-
-html[data-theme="dark"] .bible-menu-pill.is-subtle {
-  background-color: rgba(24, 21, 18, 0.86);
-  color: #EAE2D6;
-  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .bible-menu-body {
@@ -3484,7 +3337,7 @@ html[data-theme="dark"] .bible-menu-card.is-werye .bible-menu-cta {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 999px;
   border: 1.5px solid var(--border);
@@ -3556,8 +3409,8 @@ html[data-theme="dark"] .bible-back-btn:hover {
 .werye-official-link {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
-  padding: 0 11px;
+  min-height: 38px;
+  padding: 0 12px;
   border-radius: 999px;
   background-color: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.28);
@@ -3598,28 +3451,27 @@ html[data-theme="dark"] .paper-card.werye-verse-banner {
 
 /* WE례교회 4개 프로그램 카드 (상태 기반 색상 통일: 신청 중=초록 / 미신청=짙은 주황) */
 .paper-card.werye-program-card {
-  position: relative;
-  border-top: 4px solid #2D8659;
-  padding: 18px 17px 16px;
+  --card-top-bar: #2D8659;
+  padding: 20px 17px 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 .paper-card.werye-program-card.is-status-open {
-  border-top: 4px solid #2D8659;
+  --card-top-bar: #2D8659;
 }
 
 .paper-card.werye-program-card.is-status-closed {
-  border-top: 4px solid #C86D1F;
+  --card-top-bar: #C86D1F;
 }
 
 html[data-theme="dark"] .paper-card.werye-program-card.is-status-open {
-  border-top-color: #52B788;
+  --card-top-bar: #52B788;
 }
 
 html[data-theme="dark"] .paper-card.werye-program-card.is-status-closed {
-  border-top-color: #E08E45;
+  --card-top-bar: #E08E45;
 }
 
 .werye-card-meta-row {
@@ -3832,10 +3684,6 @@ html[data-theme="dark"] .werye-closed-msg {
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.mynote-menu-stack[hidden] {
-  display: none !important;
 }
 
 .mynote-group-label {
@@ -4128,7 +3976,8 @@ html[data-theme="dark"] .mynote-hub-chevron {
   color: #756D63;
 }
 
-/* 어르신 아주크게(xl) 글씨 대응 */
+/* 어르신 크게(lg) · 아주크게(xl) 글씨 대응 */
+html[data-font-size="lg"] .mynote-hub-top,
 html[data-font-size="xl"] .mynote-hub-top {
   flex-wrap: wrap;
   row-gap: 4px;
@@ -4141,9 +3990,11 @@ html[data-font-size="xl"] .mynote-hub-icon {
   margin-top: 2px;
 }
 
+html[data-font-size="lg"] .mynote-hub-sub,
 html[data-font-size="xl"] .mynote-hub-sub {
   white-space: normal;
-  word-break: keep-all;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 /* 상세 뷰 컨테이너 */
@@ -4151,10 +4002,6 @@ html[data-font-size="xl"] .mynote-hub-sub {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-.mynote-detail-section[hidden] {
-  display: none !important;
 }
 
 /* 한구절 묵상 요약 카드 (중복 수치 제거 후 깔끔한 한 줄 지표) */
@@ -4174,7 +4021,7 @@ html[data-font-size="xl"] .mynote-hub-sub {
   border-radius: 10px;
   background-color: rgba(255, 255, 255, 0.72);
   border: 1px solid rgba(53, 83, 112, 0.16);
-  font-size: 0.86rem;
+  font-size: var(--fs-note);
   color: var(--text-secondary);
 }
 
@@ -4204,24 +4051,23 @@ html[data-theme="dark"] .notes-summary-inline strong {
 }
 
 .mynote-krv-card {
+  --card-top-bar: #7A5229;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  border-top: 3.5px solid #7A5229;
+  padding-top: 22px;
 }
 
 .mynote-krv-card.is-active-plan {
   border-color: #C9A984;
-  border-top-color: #7A5229;
 }
 
 html[data-theme="dark"] .mynote-krv-card {
-  border-top-color: #DFB47E;
+  --card-top-bar: #DFB47E;
 }
 
 html[data-theme="dark"] .mynote-krv-card.is-active-plan {
   border-color: #5C4730;
-  border-top-color: #DFB47E;
 }
 
 .mynote-krv-top {
@@ -4247,10 +4093,9 @@ html[data-theme="dark"] .mynote-krv-card.is-active-plan {
 
 .mynote-krv-sub {
   margin: 3px 0 0;
-  font-size: 0.84rem;
+  font-size: var(--fs-note);
   font-weight: 600;
   color: var(--text-muted);
-  word-break: keep-all;
 }
 
 .mynote-krv-pct {
@@ -4283,7 +4128,7 @@ html[data-theme="dark"] .progress-fill.is-krv {
 }
 
 .mynote-krv-count {
-  font-size: 0.88rem;
+  font-size: var(--fs-note);
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -4331,13 +4176,14 @@ html[data-theme="dark"] .mynote-krv-open-btn {
 }
 
 .mynote-werye-card.is-joined {
+  --card-top-bar: #2D8659;
   border-color: #A8D8BE;
-  border-top: 3.5px solid #2D8659;
+  padding-top: 22px;
 }
 
 html[data-theme="dark"] .mynote-werye-card.is-joined {
+  --card-top-bar: #5FD094;
   border-color: #2E5B44;
-  border-top-color: #5FD094;
 }
 
 .mynote-werye-head {
@@ -4397,10 +4243,9 @@ html[data-theme="dark"] .mynote-join-toggle-btn.is-joined {
 
 .mynote-werye-sub {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: var(--fs-note);
   font-weight: 600;
   color: var(--text-secondary);
-  word-break: keep-all;
 }
 
 .mynote-werye-check-row {
@@ -4414,7 +4259,7 @@ html[data-theme="dark"] .mynote-join-toggle-btn.is-joined {
 }
 
 .mynote-werye-total {
-  font-size: 0.9rem;
+  font-size: var(--fs-note);
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -4508,14 +4353,15 @@ html[data-theme="dark"] .mynote-werye-guide-btn:hover {
 }
 
 .profile-card {
+  --card-top-bar: #2A6F7B;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  border-top: 3.5px solid #2A6F7B;
+  padding-top: 22px;
 }
 
 html[data-theme="dark"] .profile-card {
-  border-top-color: #6CC0CE;
+  --card-top-bar: #6CC0CE;
 }
 
 .profile-header-row {
@@ -4587,7 +4433,6 @@ html[data-theme="dark"] .profile-avatar.is-guest {
   padding: 12px 14px;
   border-radius: 12px;
   background-color: var(--bg-surface-soft);
-  border: 1px solid var(--border);
 }
 
 .profile-darakbang-info {
@@ -5004,10 +4849,6 @@ html[data-theme="dark"] .install-kakao-tip strong {
   color: #FFE7BA;
 }
 
-.install-os-panel[hidden] {
-  display: none;
-}
-
 .install-steps-list {
   list-style: none;
   margin: 0 0 18px;
@@ -5126,7 +4967,7 @@ html[data-font-size="xl"] .install-guide-close-btn {
 }
 
 /* ==========================================================================
-   소모임 (다락방 & 기도모임 · 기도의 삼겹줄) v39 확장 스타일
+   소모임 (다락방 & 기도모임 · 기도의 삼겹줄) v40 개편 스타일
    ========================================================================== */
 .smallgroup-menu-stack {
   gap: 12px;
@@ -5137,7 +4978,7 @@ html[data-font-size="xl"] .install-guide-close-btn {
 }
 
 .mynote-hub-card.is-prayer-group:focus-visible {
-  outline-color: #9A6300;
+  outline-color: #8A5700;
 }
 
 .mynote-hub-card.is-darakbang .mynote-hub-icon {
@@ -5152,7 +4993,7 @@ html[data-theme="dark"] .mynote-hub-card.is-darakbang .mynote-hub-icon {
 
 .mynote-hub-card.is-prayer-group .mynote-hub-icon {
   background: #FBF3E2;
-  color: #9A6300;
+  color: #8A5700;
 }
 
 html[data-theme="dark"] .mynote-hub-card.is-prayer-group .mynote-hub-icon {
@@ -5161,7 +5002,7 @@ html[data-theme="dark"] .mynote-hub-card.is-prayer-group .mynote-hub-icon {
 }
 
 .mynote-hub-card.is-prayer-group .mynote-hub-metric.is-highlight {
-  color: #945F00;
+  color: #7A4C00;
 }
 
 html[data-theme="dark"] .mynote-hub-card.is-prayer-group .mynote-hub-metric.is-highlight {
@@ -5186,10 +5027,10 @@ html[data-theme="dark"] .mynote-hub-card.is-prayer-group .mynote-hub-metric.is-h
   background: rgba(139, 79, 125, 0.08);
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 0.84rem;
+  font-size: var(--fs-note);
   font-weight: 600;
-  min-height: 36px;
-  padding: 0 11px;
+  min-height: 40px;
+  padding: 2px 12px;
   margin-top: 7px;
   border-radius: 999px;
   display: inline-flex;
@@ -5222,20 +5063,15 @@ html[data-theme="dark"] .members-toggle-btn strong {
 }
 
 .members-list-panel {
-  margin-bottom: 12px;
-  padding: 11px 12px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
   border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.84);
-  border: 1px solid rgba(222, 196, 212, 0.85);
-}
-
-.members-list-panel[hidden] {
-  display: none;
+  background-color: rgba(255, 255, 255, 0.72);
+  border: none;
 }
 
 html[data-theme="dark"] .members-list-panel {
-  background-color: rgba(25, 23, 20, 0.52);
-  border-color: #4D3648;
+  background-color: rgba(25, 23, 20, 0.42);
 }
 
 .members-chip-grid {
@@ -5252,7 +5088,7 @@ html[data-theme="dark"] .members-list-panel {
   border-radius: 999px;
   background-color: var(--bg-surface);
   border: 1px solid var(--border);
-  font-size: 0.82rem;
+  font-size: var(--fs-note);
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1.3;
@@ -5265,13 +5101,13 @@ html[data-theme="dark"] .members-list-panel {
 }
 
 .member-chip-role {
-  font-size: 0.76rem;
+  font-size: 0.85em;
   font-weight: 700;
   opacity: 0.9;
 }
 
 .member-chip-empty {
-  font-size: 0.82rem;
+  font-size: var(--fs-note);
   color: var(--text-muted);
 }
 
@@ -5281,26 +5117,30 @@ html[data-theme="dark"] .member-chip.is-leader {
   color: #EBC3E0;
 }
 
-/* 기도모임 · 기도의 삼겹줄 샌드·오커 골드 테마 (.is-prayer-group) */
+/* 기도모임 내부 방 샌드·오커 골드 테마 (.is-prayer-group) */
 .paper-card.darakbang-hero-card.is-prayer-group {
+  --card-top-bar: #8A5700;
   background: linear-gradient(180deg, #FDF8EE 0%, #F7EEDB 100%);
   border: 1.5px solid #E5CFA3;
-  border-top: 4px solid #945F00;
-  box-shadow: 0 4px 14px rgba(148, 95, 0, 0.08);
+  box-shadow: 0 4px 14px rgba(138, 87, 0, 0.08);
 }
 
 .paper-card.darakbang-hero-card.is-prayer-group .card-eyebrow::before {
-  background-color: #945F00;
+  background-color: #8A5700;
+}
+
+.paper-card.darakbang-hero-card.is-prayer-group .card-kicker {
+  color: #7A4C00;
 }
 
 .paper-card.darakbang-hero-card.is-prayer-group .bible-mode-switch {
-  background-color: rgba(148, 95, 0, 0.1);
+  background-color: rgba(138, 87, 0, 0.1);
 }
 
 html[data-theme="dark"] .paper-card.darakbang-hero-card.is-prayer-group {
+  --card-top-bar: #E6B86A;
   background: linear-gradient(180deg, #2B2419 0%, #221C14 100%);
   border-color: #4F4028;
-  border-top-color: #E6B86A;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
 }
 
@@ -5308,12 +5148,16 @@ html[data-theme="dark"] .paper-card.darakbang-hero-card.is-prayer-group .card-ey
   background-color: #E6B86A;
 }
 
+html[data-theme="dark"] .paper-card.darakbang-hero-card.is-prayer-group .card-kicker {
+  color: #E6B86A;
+}
+
 html[data-theme="dark"] .paper-card.darakbang-hero-card.is-prayer-group .bible-mode-switch {
   background-color: rgba(0, 0, 0, 0.28);
 }
 
 .is-prayer-group .darakbang-role-pill {
-  background-color: #945F00;
+  background-color: #8A5700;
   color: #FFFFFF;
 }
 
@@ -5333,15 +5177,15 @@ html[data-theme="dark"] .is-prayer-group .darakbang-role-pill.is-member {
 }
 
 .is-prayer-group .members-toggle-btn {
-  background: rgba(148, 95, 0, 0.1);
+  background: rgba(138, 87, 0, 0.1);
 }
 
 .is-prayer-group .members-toggle-btn:hover {
-  background: rgba(148, 95, 0, 0.16);
+  background: rgba(138, 87, 0, 0.16);
 }
 
 .is-prayer-group .members-toggle-btn strong {
-  color: #825300;
+  color: #7A4C00;
 }
 
 html[data-theme="dark"] .is-prayer-group .members-toggle-btn {
@@ -5352,18 +5196,10 @@ html[data-theme="dark"] .is-prayer-group .members-toggle-btn strong {
   color: #E6B86A;
 }
 
-.is-prayer-group .members-list-panel {
-  border-color: rgba(229, 207, 163, 0.9);
-}
-
-html[data-theme="dark"] .is-prayer-group .members-list-panel {
-  border-color: #4F4028;
-}
-
 .is-prayer-group .member-chip.is-leader {
-  background-color: rgba(148, 95, 0, 0.14);
-  border-color: rgba(148, 95, 0, 0.36);
-  color: #7D5000;
+  background-color: rgba(138, 87, 0, 0.14);
+  border-color: rgba(138, 87, 0, 0.36);
+  color: #7A4C00;
 }
 
 html[data-theme="dark"] .is-prayer-group .member-chip.is-leader {
@@ -5373,15 +5209,15 @@ html[data-theme="dark"] .is-prayer-group .member-chip.is-leader {
 }
 
 .is-prayer-group .darakbang-invite-row {
-  border-color: #D4B57B;
+  border-color: rgba(138, 87, 0, 0.3);
 }
 
 html[data-theme="dark"] .is-prayer-group .darakbang-invite-row {
-  border-color: #6B5635;
+  border-color: rgba(230, 184, 106, 0.32);
 }
 
 .is-prayer-group .darakbang-invite-label strong {
-  color: #825300;
+  color: #7A4C00;
 }
 
 html[data-theme="dark"] .is-prayer-group .darakbang-invite-label strong {
@@ -5390,7 +5226,7 @@ html[data-theme="dark"] .is-prayer-group .darakbang-invite-label strong {
 
 .is-prayer-group .darakbang-copy-code-btn,
 .is-prayer-group .darakbang-notice-save-btn {
-  background-color: #945F00;
+  background-color: #8A5700;
   color: #FFFFFF;
 }
 
@@ -5400,17 +5236,9 @@ html[data-theme="dark"] .is-prayer-group .darakbang-notice-save-btn {
   color: #1E1608;
 }
 
-.is-prayer-group .darakbang-notice-box {
-  border-color: rgba(229, 207, 163, 0.9);
-}
-
-html[data-theme="dark"] .is-prayer-group .darakbang-notice-box {
-  border-color: #4F4028;
-}
-
 .is-prayer-group .darakbang-notice-tag,
 .is-prayer-group .notice-expand-btn {
-  color: #825300;
+  color: #7A4C00;
 }
 
 html[data-theme="dark"] .is-prayer-group .darakbang-notice-tag,
@@ -5419,9 +5247,9 @@ html[data-theme="dark"] .is-prayer-group .notice-expand-btn {
 }
 
 .darakbang-new-prayer-btn.is-prayer-group {
-  background-color: #945F00;
+  background-color: #8A5700;
   color: #FFFFFF;
-  box-shadow: 0 4px 12px rgba(148, 95, 0, 0.24);
+  box-shadow: 0 4px 12px rgba(138, 87, 0, 0.24);
 }
 
 html[data-theme="dark"] .darakbang-new-prayer-btn.is-prayer-group {
@@ -5430,34 +5258,83 @@ html[data-theme="dark"] .darakbang-new-prayer-btn.is-prayer-group {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
 }
 
-/* 기도모임 행사 안내 카드 요소 */
+/* 「기도의 삼겹줄」 행사 안내 카드 (1카드 + 1소프트 요약) */
+.paper-card.prayer-group-hero-card {
+  --card-top-bar: #8A5700;
+  background-color: #FFFFFF;
+  border: 1px solid var(--border);
+  padding: 24px 18px 20px;
+  box-shadow: var(--shadow-card);
+}
+
+html[data-theme="dark"] .paper-card.prayer-group-hero-card {
+  --card-top-bar: #E6B86A;
+  background-color: #24201A;
+  border-color: #3B3429;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+}
+
+.prayer-hero-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prayer-campaign-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.25;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: rgba(138, 87, 0, 0.1);
+  color: #7A4C00;
+}
+
+html[data-theme="dark"] .prayer-campaign-badge {
+  background-color: rgba(230, 184, 106, 0.16);
+  color: #F0CB88;
+}
+
+.prayer-hero-title {
+  margin: 10px 0 0;
+  font-size: calc(var(--fs-title) * 1.28);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.24;
+  color: var(--text-primary);
+}
+
 .prayer-scripture-quote {
-  margin: 12px 0 14px;
-  padding: 13px 14px;
-  border-left: 3.5px solid #945F00;
-  border-radius: 0 12px 12px 0;
-  background-color: rgba(255, 255, 255, 0.8);
+  margin: 16px 0 18px;
+  padding: 2px 0 2px 14px;
+  border: none;
+  border-left: 3px solid #8A5700;
+  border-radius: 0;
+  background: transparent;
 }
 
 html[data-theme="dark"] .prayer-scripture-quote {
   border-left-color: #E6B86A;
-  background-color: rgba(25, 23, 20, 0.5);
 }
 
 .prayer-scripture-text {
   margin: 0;
-  font-size: 0.93rem;
-  line-height: 1.65;
+  font-size: var(--fs-verse);
+  line-height: 1.68;
   font-weight: 600;
   color: var(--text-primary);
-  word-break: keep-all;
+  text-wrap: pretty;
 }
 
 .prayer-scripture-ref {
   margin-top: 6px;
-  font-size: 0.8rem;
+  font-size: var(--fs-ref);
   font-weight: 800;
-  color: #825300;
+  color: #7A4C00;
 }
 
 html[data-theme="dark"] .prayer-scripture-ref {
@@ -5467,32 +5344,40 @@ html[data-theme="dark"] .prayer-scripture-ref {
 .prayer-info-summary {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 13px;
-  margin-bottom: 12px;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(229, 207, 163, 0.9);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background-color: #FAF5EA;
+  border: none;
 }
 
 html[data-theme="dark"] .prayer-info-summary {
-  background-color: rgba(25, 23, 20, 0.52);
-  border-color: #4F4028;
+  background-color: #2C251B;
 }
 
 .prayer-info-row {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  font-size: 0.88rem;
-  line-height: 1.5;
+  gap: 12px;
+  font-size: var(--fs-note);
+  line-height: 1.55;
+}
+
+.prayer-info-row + .prayer-info-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(138, 87, 0, 0.12);
+}
+
+html[data-theme="dark"] .prayer-info-row + .prayer-info-row {
+  border-top-color: rgba(230, 184, 106, 0.16);
 }
 
 .prayer-info-label {
-  flex-shrink: 0;
-  min-width: 34px;
+  flex: 0 0 36px;
+  width: 36px;
   font-weight: 800;
-  color: #825300;
+  color: #7A4C00;
 }
 
 html[data-theme="dark"] .prayer-info-label {
@@ -5500,33 +5385,70 @@ html[data-theme="dark"] .prayer-info-label {
 }
 
 .prayer-info-value {
+  flex: 1;
+  min-width: 0;
   color: var(--text-primary);
-  word-break: keep-all;
+  font-weight: 600;
+}
+
+.prayer-time-chips {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.prayer-time-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(138, 87, 0, 0.16);
+  color: var(--text-primary);
+  font-size: var(--fs-note);
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .prayer-time-chip {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(230, 184, 106, 0.24);
+}
+
+.prayer-time-choice {
+  font-size: var(--fs-note);
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .prayer-guide-details {
-  margin-bottom: 14px;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(229, 207, 163, 0.85);
-  overflow: hidden;
+  margin: 0 0 16px;
+  border: none;
+  border-top: 1px solid rgba(138, 87, 0, 0.16);
+  border-bottom: 1px solid rgba(138, 87, 0, 0.16);
+  border-radius: 0;
+  background: transparent;
 }
 
 html[data-theme="dark"] .prayer-guide-details {
-  background-color: rgba(25, 23, 20, 0.45);
-  border-color: #4F4028;
+  border-color: rgba(230, 184, 106, 0.2);
 }
 
 .prayer-guide-summary {
   list-style: none;
-  min-height: 42px;
-  padding: 0 14px;
+  min-height: 48px;
+  padding: 0 2px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.88rem;
+  font-size: var(--fs-note);
   font-weight: 800;
-  color: #7D5000;
+  color: #7A4C00;
   cursor: pointer;
   user-select: none;
 }
@@ -5537,7 +5459,7 @@ html[data-theme="dark"] .prayer-guide-details {
 
 .prayer-guide-summary::after {
   content: "▾";
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   transition: transform 0.16s ease;
 }
 
@@ -5550,37 +5472,77 @@ html[data-theme="dark"] .prayer-guide-summary {
 }
 
 .prayer-guide-body {
-  padding: 2px 14px 14px;
-  border-top: 1px dashed rgba(208, 179, 120, 0.6);
+  padding: 2px 0 14px;
 }
 
 .prayer-guide-steps {
   list-style: none;
-  margin: 10px 0 0;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  font-size: 0.87rem;
-  line-height: 1.58;
+  gap: 10px;
+}
+
+.prayer-guide-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: var(--fs-note);
+  line-height: 1.62;
   color: var(--text-primary);
-  word-break: keep-all;
+}
+
+.prayer-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: rgba(138, 87, 0, 0.12);
+  color: #7A4C00;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+html[data-theme="dark"] .prayer-step-num {
+  background-color: rgba(230, 184, 106, 0.2);
+  color: #F0CB88;
+}
+
+.prayer-step-text {
+  flex: 1;
+  min-width: 0;
+  text-wrap: pretty;
 }
 
 .prayer-guide-solo-note {
-  margin: 10px 0 0;
-  padding: 9px 11px;
-  border-radius: 10px;
-  background-color: rgba(148, 95, 0, 0.08);
-  font-size: 0.84rem;
-  line-height: 1.5;
-  color: #7D5000;
-  font-weight: 700;
-  word-break: keep-all;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid #8A5700;
+  border-radius: 0 8px 8px 0;
+  background-color: rgba(138, 87, 0, 0.06);
+  font-size: var(--fs-note);
+  line-height: 1.58;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.prayer-guide-solo-note strong {
+  color: #7A4C00;
+  font-weight: 800;
 }
 
 html[data-theme="dark"] .prayer-guide-solo-note {
-  background-color: rgba(230, 184, 106, 0.14);
+  border-left-color: #E6B86A;
+  background-color: rgba(230, 184, 106, 0.1);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .prayer-guide-solo-note strong {
   color: #F0CB88;
 }
 
@@ -5589,16 +5551,16 @@ html[data-theme="dark"] .prayer-guide-solo-note {
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 46px;
-  padding: 10px 16px;
+  min-height: 48px;
+  padding: 12px 16px;
   border-radius: 13px;
-  background-color: #945F00;
+  background-color: #8A5700;
   color: #FFFFFF;
   text-decoration: none;
-  font-size: 0.94rem;
+  font-size: 0.96rem;
   font-weight: 800;
   text-align: center;
-  box-shadow: 0 4px 12px rgba(148, 95, 0, 0.22);
+  box-shadow: 0 4px 12px rgba(138, 87, 0, 0.22);
   transition: transform 0.12s ease, opacity 0.14s ease;
 }
 
@@ -5612,12 +5574,12 @@ html[data-theme="dark"] .prayer-apply-link-btn {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
-.prayer-group-start-card .card-eyebrow::before {
-  background-color: #945F00;
+.prayer-group-start-card .card-kicker {
+  color: #7A4C00;
 }
 
-html[data-theme="dark"] .prayer-group-start-card .card-eyebrow::before {
-  background-color: #E6B86A;
+html[data-theme="dark"] .prayer-group-start-card .card-kicker {
+  color: #E6B86A;
 }
 
 .darakbang-entry-card.is-leader.is-prayer-entry {
@@ -5625,8 +5587,8 @@ html[data-theme="dark"] .prayer-group-start-card .card-eyebrow::before {
 }
 
 .darakbang-entry-card.is-leader.is-prayer-entry .darakbang-entry-badge {
-  background-color: rgba(148, 95, 0, 0.14);
-  color: #7D5000;
+  background-color: rgba(138, 87, 0, 0.14);
+  color: #7A4C00;
 }
 
 html[data-theme="dark"] .darakbang-entry-card.is-leader.is-prayer-entry {
@@ -5639,7 +5601,7 @@ html[data-theme="dark"] .darakbang-entry-card.is-leader.is-prayer-entry .darakba
 }
 
 .auth-submit-btn.is-prayer-solid-btn {
-  background-color: #945F00;
+  background-color: #8A5700;
   color: #FFFFFF;
 }
 
@@ -5650,8 +5612,8 @@ html[data-theme="dark"] .auth-submit-btn.is-prayer-solid-btn {
 
 /* 내 정보 프로필 카드 기도모임 역할 배지 */
 .profile-role-badge.is-prayer {
-  background-color: rgba(148, 95, 0, 0.14);
-  color: #7D5000;
+  background-color: rgba(138, 87, 0, 0.14);
+  color: #7A4C00;
 }
 
 html[data-theme="dark"] .profile-role-badge.is-prayer {
@@ -5661,19 +5623,12 @@ html[data-theme="dark"] .profile-role-badge.is-prayer {
 
 /* 아주크게(xl) 어르신 친화 반응형 */
 html[data-font-size="xl"] .members-toggle-btn {
-  min-height: 42px;
-  font-size: 0.96rem;
+  min-height: 44px;
   padding: 4px 13px;
 }
 
 html[data-font-size="xl"] .member-chip {
-  font-size: 0.94rem;
   padding: 6px 12px;
-}
-
-html[data-font-size="xl"] .darakbang-notice-text {
-  font-size: 1.04rem;
-  line-height: 1.65;
 }
 
 html[data-font-size="xl"] .notice-expand-btn {
@@ -5687,24 +5642,21 @@ html[data-font-size="xl"] .darakbang-notice-actions .darakbang-notice-save-btn {
   font-size: 1rem;
 }
 
-html[data-font-size="xl"] .prayer-scripture-text {
-  font-size: 1.06rem;
-}
-
 html[data-font-size="xl"] .prayer-info-row {
   flex-direction: column;
-  gap: 2px;
-  font-size: 0.98rem;
+  gap: 4px;
 }
 
-html[data-font-size="xl"] .prayer-guide-summary {
-  min-height: 48px;
-  font-size: 0.98rem;
+html[data-font-size="xl"] .prayer-info-label {
+  flex: none;
+  width: auto;
 }
 
-html[data-font-size="xl"] .prayer-guide-steps,
-html[data-font-size="xl"] .prayer-guide-solo-note {
-  font-size: 0.98rem;
+html[data-font-size="xl"] .prayer-step-num {
+  width: 26px;
+  height: 26px;
+  font-size: 0.88rem;
+  margin-top: 3px;
 }
 
 html[data-font-size="xl"] .prayer-apply-link-btn,

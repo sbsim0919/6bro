@@ -6,9 +6,9 @@ import {
   signOutUser,
   translateAuthError,
   disablePushSubscriptionInDb
-} from "./supabaseSync.js?v=32";
-import { STORAGE_KEYS, writeStorage } from "./storage.js?v=32";
-import { showToast } from "./utils.js?v=32";
+} from "./supabaseSync.js?v=40";
+import { STORAGE_KEYS, writeStorage } from "./storage.js?v=40";
+import { showToast } from "./utils.js?v=40";
 
 export function createAuthModule(state, callbacks) {
   const authOverlay = document.getElementById("authScreenOverlay");
@@ -24,6 +24,7 @@ export function createAuthModule(state, callbacks) {
   const guestContinueBtn = document.getElementById("guestContinueBtn");
 
   let authMode = "login"; // "login" | "signup"
+  let isHandlingSignOut = false;
 
   function setAuthError(msg, isInfo = false) {
     if (!authErrorBox) return;
@@ -87,11 +88,19 @@ export function createAuthModule(state, callbacks) {
         // 푸시 구독 비활성화 실패 시에도 로그아웃 정상 진행
       }
     }
-    await signOutUser();
+    isHandlingSignOut = true;
+    try {
+      await signOutUser();
+    } finally {
+      isHandlingSignOut = false;
+    }
     state.currentUser = null;
     writeStorage(STORAGE_KEYS.guestMode, "0");
-    updateAccountBar();
-    if (callbacks && callbacks.onSignedOut) callbacks.onSignedOut();
+    if (callbacks && callbacks.onSignedOut) {
+      callbacks.onSignedOut();
+    } else {
+      updateAccountBar();
+    }
     showToast("로그아웃되었습니다.");
     openAuthOverlay("login");
   }
@@ -142,9 +151,12 @@ export function createAuthModule(state, callbacks) {
             writeStorage(STORAGE_KEYS.guestMode, "0");
             if (authPasswordInput) authPasswordInput.value = "";
             closeAuthOverlay();
-            updateAccountBar();
             showToast(`${name}님, 환영합니다!`);
-            if (callbacks.onSignedIn) await callbacks.onSignedIn(data.user);
+            if (callbacks && callbacks.onSignedIn) {
+              await callbacks.onSignedIn(data.user);
+            } else {
+              updateAccountBar();
+            }
           } else {
             setAuthMode("login");
             setAuthError("가입이 완료되었습니다! 이메일 인증 링크를 누른 뒤 로그인해 주세요.", true);
@@ -156,9 +168,12 @@ export function createAuthModule(state, callbacks) {
             writeStorage(STORAGE_KEYS.guestMode, "0");
             if (authPasswordInput) authPasswordInput.value = "";
             closeAuthOverlay();
-            updateAccountBar();
             showToast(`${getUserDisplayName(data.user)}님, 반갑습니다!`);
-            if (callbacks.onSignedIn) await callbacks.onSignedIn(data.user);
+            if (callbacks && callbacks.onSignedIn) {
+              await callbacks.onSignedIn(data.user);
+            } else {
+              updateAccountBar();
+            }
           }
         }
       } catch (err) {
@@ -170,10 +185,10 @@ export function createAuthModule(state, callbacks) {
   }
 
   async function initAuth() {
-    updateAccountBar();
     const sb = await getSupabase();
     if (!sb) {
       // 오프라인 등 Supabase SDK 로드 실패 시 둘러보기 모드로 안전 진행
+      updateAccountBar();
       return;
     }
 
@@ -183,8 +198,11 @@ export function createAuthModule(state, callbacks) {
     if (user) {
       state.currentUser = user;
       closeAuthOverlay();
-      updateAccountBar();
-      if (callbacks.onSignedIn) await callbacks.onSignedIn(user);
+      if (callbacks && callbacks.onSignedIn) {
+        await callbacks.onSignedIn(user);
+      } else {
+        updateAccountBar();
+      }
     } else {
       state.currentUser = null;
       updateAccountBar();
@@ -193,14 +211,23 @@ export function createAuthModule(state, callbacks) {
 
     sb.auth.onAuthStateChange(async (event, session) => {
       if (event === "SIGNED_OUT") {
-        state.currentUser = null;
-        updateAccountBar();
+        if (!isHandlingSignOut && state.currentUser) {
+          state.currentUser = null;
+          if (callbacks && callbacks.onSignedOut) {
+            callbacks.onSignedOut();
+          } else {
+            updateAccountBar();
+          }
+        }
       } else if (event === "SIGNED_IN" && session && session.user) {
         if (!state.currentUser || state.currentUser.id !== session.user.id) {
           state.currentUser = session.user;
           closeAuthOverlay();
-          updateAccountBar();
-          if (callbacks.onSignedIn) await callbacks.onSignedIn(session.user);
+          if (callbacks && callbacks.onSignedIn) {
+            await callbacks.onSignedIn(session.user);
+          } else {
+            updateAccountBar();
+          }
         }
       }
     });

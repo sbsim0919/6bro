@@ -1,11 +1,11 @@
-import { escapeHtml, showToast } from "./utils.js?v=32";
-import { STORAGE_KEYS, writeStorage, saveBibleDoneSet, saveCustomPlans } from "./storage.js?v=32";
+import { escapeHtml, showToast } from "./utils.js?v=40";
+import { STORAGE_KEYS, writeStorage, saveBibleDoneSet, saveCustomPlans } from "./storage.js?v=40";
 import {
   syncBibleDayInDb,
   resetBiblePlanInDb,
   upsertCustomPlanInDb,
   deleteCustomPlanInDb
-} from "./supabaseSync.js?v=32";
+} from "./supabaseSync.js?v=40";
 
 const SCOPE_LABELS = {
   all: "성경 전체",
@@ -54,8 +54,6 @@ export function createBibleModule(state) {
   const bibleMenuSection = document.getElementById("bibleMenuSection");
   const heroBibleKrvBtn = document.getElementById("heroBibleKrvBtn");
   const heroBibleWeryeBtn = document.getElementById("heroBibleWeryeBtn");
-  const heroKrvMeta = document.getElementById("heroKrvMeta");
-  const heroWeryeMeta = document.getElementById("heroWeryeMeta");
   const bibleKrvSection = document.getElementById("bibleKrvSection");
   const bibleWeryeSection = document.getElementById("bibleWeryeSection");
   const bibleBackBtns = document.querySelectorAll("[data-bible-back]");
@@ -67,7 +65,6 @@ export function createBibleModule(state) {
   let metaPromise = null;
   let renderSeq = 0;
   let userEditedPlanTitle = false;
-  let bibleSubView = "menu";
   let weryeProgramsData = null;
   let weryeProgramsPromise = null;
 
@@ -202,7 +199,6 @@ export function createBibleModule(state) {
     const pct = ((done / total) * 100).toFixed(1);
     const summaryText = `${done} / ${total}일 완료`;
     if (bibleProgressCount) bibleProgressCount.textContent = summaryText;
-    if (heroKrvMeta) heroKrvMeta.textContent = `진행 중 · ${done} / ${total}일`;
     if (bibleProgressPct) bibleProgressPct.textContent = `${pct}%`;
     bibleProgressFill.style.width = `${Math.min(100, (done / total) * 100)}%`;
     if (bibleResetBtn) {
@@ -448,12 +444,6 @@ export function createBibleModule(state) {
   function renderWeryePrograms(data) {
     if (!weryeProgramsRoot) return;
     const programs = Array.isArray(data && data.programs) ? data.programs : [];
-    const openCount = programs.filter((p) => Boolean(p && p.is_open)).length;
-    if (heroWeryeMeta) {
-      heroWeryeMeta.textContent = openCount > 0 ? `● ${openCount}개 과정 신청 중` : "신청 기간 안내";
-      heroWeryeMeta.classList.toggle("is-open", openCount > 0);
-      heroWeryeMeta.classList.toggle("is-closed", openCount === 0);
-    }
 
     const officialUrl = safeExternalUrl(data && data.official_url) || "https://weryechurch.org/55";
     const verseText = (data && data.verse && data.verse.text) || "주의 말씀은 내 발에 등이요 내 길에 빛이니이다";
@@ -588,7 +578,6 @@ export function createBibleModule(state) {
 
   function setBibleSubView(nextView, { scrollTop = true } = {}) {
     const safeView = nextView === "krv" || nextView === "werye" ? nextView : "menu";
-    bibleSubView = safeView;
 
     if (bibleMenuSection) bibleMenuSection.hidden = safeView !== "menu";
     if (bibleKrvSection) bibleKrvSection.hidden = safeView !== "krv";

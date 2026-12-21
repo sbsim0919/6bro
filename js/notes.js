@@ -1,19 +1,19 @@
-import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js?v=32";
+import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js?v=40";
 import {
   getRecord,
   hasAnyRecordActivity,
   persistRecords,
   saveWeryeProgress,
   saveQtReminder
-} from "./storage.js?v=32";
+} from "./storage.js?v=40";
 import {
   deleteQtRecordFromDb,
   upsertWeryeProgressInDb,
   getUserDisplayName,
   upsertPushSubscriptionInDb,
   updateReminderTimeInDb
-} from "./supabaseSync.js?v=32";
-import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=32";
+} from "./supabaseSync.js?v=40";
+import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=40";
 
 const AVAILABLE_MONTHS = ["2026-11", "2026-12"];
 
@@ -30,15 +30,6 @@ function formatShortPct(done, total) {
   const pct = (done / total) * 100;
   if (pct < 1) return `${pct.toFixed(1)}%`;
   return `${Math.round(pct)}%`;
-}
-
-function formatKoreanTimePadded(timeStr) {
-  const safe = typeof timeStr === "string" && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : "06:00";
-  const [hStr, mStr] = safe.split(":");
-  const h = Number(hStr);
-  const period = h < 12 ? "오전" : "오후";
-  const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
-  return `${period} ${String(h12).padStart(2, "0")}:${mStr}`;
 }
 
 function formatKoreanTimeOption(timeStr) {
