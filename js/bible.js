@@ -1,11 +1,11 @@
-import { escapeHtml, showToast } from "./utils.js?v=41";
-import { STORAGE_KEYS, writeStorage, saveBibleDoneSet, saveCustomPlans } from "./storage.js?v=41";
+import { escapeHtml, showToast } from "./utils.js?v=42";
+import { STORAGE_KEYS, writeStorage, saveBibleDoneSet, saveCustomPlans } from "./storage.js?v=42";
 import {
   syncBibleDayInDb,
   resetBiblePlanInDb,
   upsertCustomPlanInDb,
   deleteCustomPlanInDb
-} from "./supabaseSync.js?v=41";
+} from "./supabaseSync.js?v=42";
 
 const SCOPE_LABELS = {
   all: "성경 전체",

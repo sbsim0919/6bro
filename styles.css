@@ -368,7 +368,6 @@ html[data-theme="dark"] .icon-moon {
 .paper-card.prayer-group-hero-card,
 .paper-card.werye-program-card,
 .mynote-krv-card,
-.mynote-werye-card.is-joined,
 .mynote-smallgroup-card,
 .profile-card {
   position: relative;
@@ -382,7 +381,6 @@ html[data-theme="dark"] .icon-moon {
 .paper-card.prayer-group-hero-card::before,
 .paper-card.werye-program-card::before,
 .mynote-krv-card::before,
-.mynote-werye-card.is-joined::before,
 .mynote-smallgroup-card::before,
 .profile-card::before {
   content: "";
@@ -3961,10 +3959,6 @@ html[data-theme="dark"] .mynote-hub-card.is-profile:hover {
   outline-color: #7A5229;
 }
 
-.mynote-hub-card.is-werye:focus-visible {
-  outline-color: #2D8659;
-}
-
 .mynote-hub-card.is-smallgroup:focus-visible {
   outline-color: #8B4F7D;
 }
@@ -4002,16 +3996,6 @@ html[data-theme="dark"] .mynote-hub-card.is-qt .mynote-hub-icon {
 html[data-theme="dark"] .mynote-hub-card.is-krv .mynote-hub-icon {
   background: rgba(223, 180, 126, 0.16);
   color: #DFB47E;
-}
-
-.mynote-hub-card.is-werye .mynote-hub-icon {
-  background: #E8F6EE;
-  color: #2D8659;
-}
-
-html[data-theme="dark"] .mynote-hub-card.is-werye .mynote-hub-icon {
-  background: rgba(95, 208, 148, 0.16);
-  color: #5FD094;
 }
 
 .mynote-hub-card.is-smallgroup .mynote-hub-icon {
@@ -4373,188 +4357,7 @@ html[data-theme="dark"] .mynote-krv-open-btn {
   color: #1D160E;
 }
 
-/* 상세 뷰 3: WE례교회 성경읽기 */
-.mynote-werye-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.mynote-werye-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.mynote-werye-card.is-joined {
-  --card-top-bar: #2D8659;
-  border-color: #A8D8BE;
-  padding-top: 22px;
-}
-
-html[data-theme="dark"] .mynote-werye-card.is-joined {
-  --card-top-bar: #5FD094;
-  border-color: #2E5B44;
-}
-
-.mynote-werye-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.mynote-join-toggle-btn {
-  appearance: none;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1.5px solid var(--border);
-  background-color: var(--bg-surface-soft);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 0.86rem;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
-}
-
-.mynote-join-toggle-btn:active {
-  transform: scale(0.97);
-}
-
-.mynote-join-toggle-btn.is-joined {
-  background-color: #E6F5EC;
-  border-color: #2D8659;
-  color: #1B633F;
-}
-
-html[data-theme="dark"] .mynote-join-toggle-btn.is-joined {
-  background-color: #1A3628;
-  border-color: #5FD094;
-  color: #A8ECC7;
-}
-
-.mynote-werye-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.mynote-werye-title {
-  margin: 0;
-  font-size: var(--fs-eyebrow);
-  font-weight: 800;
-  line-height: 1.35;
-  color: var(--text-primary);
-  word-break: keep-all;
-}
-
-.mynote-werye-sub {
-  margin: 0;
-  font-size: var(--fs-note);
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.mynote-werye-check-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding-top: 10px;
-  border-top: 1px dashed var(--border);
-}
-
-.mynote-werye-total {
-  font-size: var(--fs-note);
-  font-weight: 700;
-  color: var(--text-secondary);
-}
-
-.mynote-werye-total strong {
-  color: #1F6F47;
-  font-weight: 800;
-}
-
-html[data-theme="dark"] .mynote-werye-total strong {
-  color: #6FD39F;
-}
-
-.mynote-today-check-btn {
-  appearance: none;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 12px;
-  border: 1.5px solid #2D8659;
-  background-color: var(--bg-surface);
-  color: #1F6F47;
-  font-family: inherit;
-  font-size: 0.92rem;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
-}
-
-.mynote-today-check-btn:active {
-  transform: scale(0.98);
-}
-
-.mynote-today-check-btn.is-checked {
-  background-color: #2D8659;
-  border-color: #2D8659;
-  color: #FFFFFF;
-}
-
-html[data-theme="dark"] .mynote-today-check-btn {
-  border-color: #5FD094;
-  color: #8CE2B5;
-}
-
-html[data-theme="dark"] .mynote-today-check-btn.is-checked {
-  background-color: #46B07D;
-  border-color: #46B07D;
-  color: #0E1F16;
-}
-
-.mynote-werye-guide-btn {
-  appearance: none;
-  width: 100%;
-  min-height: 48px;
-  padding: 12px 16px;
-  border-radius: 13px;
-  border: 1.5px solid #2D8659;
-  background-color: var(--bg-surface);
-  color: #1F6F47;
-  font-family: inherit;
-  font-size: 0.94rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.1s ease;
-}
-
-.mynote-werye-guide-btn:hover {
-  background-color: #ECF8F1;
-}
-
-.mynote-werye-guide-btn:active {
-  transform: scale(0.99);
-}
-
-html[data-theme="dark"] .mynote-werye-guide-btn {
-  border-color: #5FD094;
-  color: #8CE2B5;
-}
-
-html[data-theme="dark"] .mynote-werye-guide-btn:hover {
-  background-color: #1A3326;
-}
-
-/* 상세 뷰 5: 소모임 (다락방 & 기도의 삼겹줄 요약) */
+/* 상세 뷰 4: 소모임 (다락방 & 기도 모임 요약) */
 .mynote-smallgroup-stack {
   display: flex;
   flex-direction: column;

@@ -1,19 +1,17 @@
-import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js?v=41";
+import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js?v=42";
 import {
   getRecord,
   hasAnyRecordActivity,
   persistRecords,
-  saveWeryeProgress,
   saveQtReminder
-} from "./storage.js?v=41";
+} from "./storage.js?v=42";
 import {
   deleteQtRecordFromDb,
-  upsertWeryeProgressInDb,
   getUserDisplayName,
   upsertPushSubscriptionInDb,
   updateReminderTimeInDb
-} from "./supabaseSync.js?v=41";
-import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=41";
+} from "./supabaseSync.js?v=42";
+import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=42";
 
 const AVAILABLE_MONTHS = ["2026-11", "2026-12"];
 
@@ -100,9 +98,6 @@ function detectReminderEnv() {
 export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks = {}) {
   const {
     onOpenKrvPlan = null,
-    onOpenWeryePrograms = null,
-    getWeryePrograms = null,
-    ensureWeryeProgramsLoaded = null,
     onOpenAuth = null,
     onSignOut = null,
     onOpenDarakbang = null,
@@ -119,9 +114,6 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
   const overviewKrvMetric = document.getElementById("overviewKrvMetric");
   const overviewKrvSub = document.getElementById("overviewKrvSub");
   const overviewKrvProgressFill = document.getElementById("overviewKrvProgressFill");
-  const overviewWeryeDot = document.getElementById("overviewWeryeDot");
-  const overviewWeryeMetricText = document.getElementById("overviewWeryeMetricText");
-  const overviewWeryeSub = document.getElementById("overviewWeryeSub");
   const overviewSmallGroupDot = document.getElementById("overviewSmallGroupDot");
   const overviewSmallGroupMetricText = document.getElementById("overviewSmallGroupMetricText");
   const overviewSmallGroupSub = document.getElementById("overviewSmallGroupSub");
@@ -131,14 +123,11 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
 
   const myNoteQtView = document.getElementById("myNoteQtView");
   const myNoteKrvView = document.getElementById("myNoteKrvView");
-  const myNoteWeryeView = document.getElementById("myNoteWeryeView");
   const myNoteSmallGroupView = document.getElementById("myNoteSmallGroupView");
   const myNoteProfileView = document.getElementById("myNoteProfileView");
   const myNoteKrvList = document.getElementById("myNoteKrvList");
-  const myNoteWeryeList = document.getElementById("myNoteWeryeList");
   const myNoteSmallGroupList = document.getElementById("myNoteSmallGroupList");
   const myNoteProfileRoot = document.getElementById("myNoteProfileRoot");
-  const openWeryeGuideFromNotesBtn = document.getElementById("openWeryeGuideFromNotesBtn");
   const openSmallGroupFromNotesBtn = document.getElementById("openSmallGroupFromNotesBtn");
 
   const notesSummaryGrid = document.getElementById("notesSummaryGrid");
@@ -155,21 +144,8 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
   const notesMonthProgressPct = document.getElementById("notesMonthProgressPct");
   const notesMonthProgressFill = document.getElementById("notesMonthProgressFill");
 
-  let activeNoteSection = "menu"; // "menu" | "profile" | "qt" | "krv" | "werye" | "smallgroup"
+  let activeNoteSection = "menu"; // "menu" | "profile" | "qt" | "krv" | "smallgroup"
   let notesViewMode = "calendar"; // "calendar" | "list"
-  let loadingWeryeForNotes = false;
-
-  function getWeryeEntry(programId) {
-    const map = state.weryeProgress || {};
-    const raw = map[programId];
-    if (!raw || typeof raw !== "object") {
-      return { joined: false, checkedDates: [] };
-    }
-    return {
-      joined: Boolean(raw.joined),
-      checkedDates: Array.isArray(raw.checkedDates) ? [...raw.checkedDates] : []
-    };
-  }
 
   function getActiveKrvProgress() {
     const custom = (state.customPlans || []).find((p) => p.id === state.activePlanId);
@@ -280,37 +256,13 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       overviewKrvProgressFill.style.width = `${Math.min(100, Math.max(0, krv.pct))}%`;
     }
 
-    // 3. WE례교회
-    const todayIso = getTodayLocalIso();
-    const progressMap = state.weryeProgress || {};
-    const joinedEntries = Object.values(progressMap).filter((item) => item && item.joined);
-    const joinedCount = joinedEntries.length;
-    const todayDoneCount = joinedEntries.filter(
-      (item) => Array.isArray(item.checkedDates) && item.checkedDates.includes(todayIso)
-    ).length;
-
-    if (joinedCount === 0) {
-      setStatusDotState(overviewWeryeDot, "is-idle");
-      if (overviewWeryeMetricText) overviewWeryeMetricText.textContent = "참여 전";
-      if (overviewWeryeSub) overviewWeryeSub.textContent = "교회 성경읽기 프로그램";
-    } else if (todayDoneCount >= joinedCount) {
-      setStatusDotState(overviewWeryeDot, "is-done");
-      if (overviewWeryeMetricText) overviewWeryeMetricText.textContent = "오늘 완료";
-      if (overviewWeryeSub) overviewWeryeSub.textContent = `참여 중 ${joinedCount}개 · 오늘 읽기 완료`;
-    } else {
-      const remaining = Math.max(1, joinedCount - todayDoneCount);
-      setStatusDotState(overviewWeryeDot, "is-pending");
-      if (overviewWeryeMetricText) overviewWeryeMetricText.textContent = `오늘 ${remaining}/${joinedCount} 미체크`;
-      if (overviewWeryeSub) overviewWeryeSub.textContent = `참여 중 ${joinedCount}개 · 오늘 체크하기`;
-    }
-
-    // 3-1. 소모임
+    // 3. 소모임
     const sg = getSmallGroupMeta();
     const joinedSgCount = (sg.darakbangRoom ? 1 : 0) + (sg.prayerRoom ? 1 : 0);
     if (joinedSgCount === 0) {
       setStatusDotState(overviewSmallGroupDot, "is-idle");
       if (overviewSmallGroupMetricText) overviewSmallGroupMetricText.textContent = "참여 전";
-      if (overviewSmallGroupSub) overviewSmallGroupSub.textContent = "다락방 · 기도의 삼겹줄";
+      if (overviewSmallGroupSub) overviewSmallGroupSub.textContent = "다락방 · 기도 모임";
     } else if (joinedSgCount === 1) {
       setStatusDotState(overviewSmallGroupDot, "is-active");
       if (overviewSmallGroupMetricText) overviewSmallGroupMetricText.textContent = "1개 참여 중";
@@ -364,7 +316,6 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     if (myNoteProfileView) myNoteProfileView.hidden = activeNoteSection !== "profile";
     if (myNoteQtView) myNoteQtView.hidden = activeNoteSection !== "qt";
     if (myNoteKrvView) myNoteKrvView.hidden = activeNoteSection !== "krv";
-    if (myNoteWeryeView) myNoteWeryeView.hidden = activeNoteSection !== "werye";
     if (myNoteSmallGroupView) myNoteSmallGroupView.hidden = activeNoteSection !== "smallgroup";
   }
 
@@ -374,7 +325,6 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       section !== "profile" &&
       section !== "qt" &&
       section !== "krv" &&
-      section !== "werye" &&
       section !== "smallgroup"
     ) {
       return;
@@ -389,8 +339,6 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       renderQtView();
     } else if (activeNoteSection === "krv") {
       renderKrvView();
-    } else if (activeNoteSection === "werye") {
-      renderWeryeView();
     } else if (activeNoteSection === "smallgroup") {
       renderMyNoteSmallGroup();
     }
@@ -708,135 +656,6 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     });
   }
 
-  function persistWeryeEntry(programId, nextEntry) {
-    if (!state.weryeProgress || typeof state.weryeProgress !== "object") {
-      state.weryeProgress = {};
-    }
-    state.weryeProgress[programId] = nextEntry;
-    saveWeryeProgress(state.weryeProgress);
-
-    if (state.currentUser) {
-      upsertWeryeProgressInDb(state.currentUser.id, programId, nextEntry);
-    }
-    renderOverviewCards();
-    renderWeryeView();
-  }
-
-  function renderWeryeView() {
-    if (!myNoteWeryeList) return;
-    const programs = typeof getWeryePrograms === "function" ? getWeryePrograms() : [];
-
-    if (!programs.length) {
-      if (!loadingWeryeForNotes && typeof ensureWeryeProgramsLoaded === "function") {
-        loadingWeryeForNotes = true;
-        myNoteWeryeList.innerHTML = `
-          <article class="paper-card">
-            <p class="card-body" style="margin:0;">WE례교회 성경읽기 과정을 불러오고 있습니다...</p>
-          </article>
-        `;
-        ensureWeryeProgramsLoaded().finally(() => {
-          loadingWeryeForNotes = false;
-          renderOverviewCards();
-          renderWeryeView();
-        });
-        return;
-      }
-      myNoteWeryeList.innerHTML = `
-        <article class="paper-card">
-          <p class="card-body" style="margin:0;">WE례교회 성경읽기 과정 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
-        </article>
-      `;
-      return;
-    }
-
-    const todayIso = getTodayLocalIso();
-
-    myNoteWeryeList.innerHTML = programs
-      .map((p) => {
-        const isOpen = Boolean(p.is_open);
-        const entry = getWeryeEntry(p.id);
-        const isJoined = entry.joined;
-        const checkedToday = entry.checkedDates.includes(todayIso);
-        const totalChecked = entry.checkedDates.length;
-
-        const isRtb = p.id === "rtb-ot" || p.id === "rtb-nt";
-        const displayTitle = isRtb && p.subtitle ? `${p.title} · ${p.subtitle}` : (p.title || "");
-        const displaySub = p.current_book || p.subtitle || "";
-
-        return `
-          <article class="paper-card mynote-werye-card${isJoined ? " is-joined" : ""}">
-            <div class="mynote-werye-head">
-              <span class="werye-status-badge ${isOpen ? "is-open" : "is-closed"}">
-                ${isOpen ? '<span class="werye-status-dot" aria-hidden="true"></span><span>신청 중</span>' : "<span>신청 기간 아님</span>"}
-              </span>
-              <button
-                type="button"
-                class="mynote-join-toggle-btn${isJoined ? " is-joined" : ""}"
-                data-werye-join="${escapeHtml(p.id)}"
-                aria-pressed="${isJoined}"
-              >
-                ${isJoined ? "참여 중 ✓" : "참여하기"}
-              </button>
-            </div>
-
-            <div class="mynote-werye-info">
-              <h3 class="mynote-werye-title">${escapeHtml(displayTitle)}</h3>
-              ${displaySub ? `<p class="mynote-werye-sub">${escapeHtml(displaySub)}</p>` : ""}
-            </div>
-
-            ${isJoined ? `
-              <div class="mynote-werye-check-row">
-                <span class="mynote-werye-total">총 <strong>${totalChecked}일</strong> 읽음</span>
-                <button
-                  type="button"
-                  class="mynote-today-check-btn${checkedToday ? " is-checked" : ""}"
-                  data-werye-check="${escapeHtml(p.id)}"
-                  aria-pressed="${checkedToday}"
-                >
-                  ${checkedToday ? "오늘 읽음 ✓" : "오늘 읽음 체크"}
-                </button>
-              </div>
-            ` : ""}
-          </article>
-        `;
-      })
-      .join("");
-
-    myNoteWeryeList.querySelectorAll("[data-werye-join]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const pid = btn.dataset.weryeJoin;
-        const cur = getWeryeEntry(pid);
-        const nextJoined = !cur.joined;
-        persistWeryeEntry(pid, {
-          joined: nextJoined,
-          checkedDates: cur.checkedDates
-        });
-        showToast(nextJoined ? "참여 중인 과정에 추가했습니다." : "참여 표시를 해제했습니다.");
-      });
-    });
-
-    myNoteWeryeList.querySelectorAll("[data-werye-check]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const pid = btn.dataset.weryeCheck;
-        const cur = getWeryeEntry(pid);
-        const set = new Set(cur.checkedDates);
-        let nextChecked = false;
-        if (set.has(todayIso)) {
-          set.delete(todayIso);
-          nextChecked = false;
-        } else {
-          set.add(todayIso);
-          nextChecked = true;
-        }
-        persistWeryeEntry(pid, {
-          joined: true,
-          checkedDates: [...set].sort()
-        });
-        showToast(nextChecked ? "오늘의 성경읽기를 완료했습니다!" : "오늘 읽음 체크를 취소했습니다.");
-      });
-    });
-  }
-
   async function subscribeWebPush(reminderTime) {
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
       return { ok: false, reason: "unsupported" };
@@ -1114,7 +933,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     const darakbangCardHtml = `
       <article class="paper-card mynote-smallgroup-card is-darakbang">
         <div class="mynote-smallgroup-head">
-          <h3 class="mynote-smallgroup-title">위례교회 다락방</h3>
+          <h3 class="mynote-smallgroup-title">다락방</h3>
           ${
             sg.darakbangRoom
               ? `<span class="mynote-smallgroup-status is-active"><i class="mynote-status-dot is-active" aria-hidden="true"></i>참여 중</span>`
@@ -1146,7 +965,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     const prayerCardHtml = `
       <article class="paper-card mynote-smallgroup-card is-prayer-group">
         <div class="mynote-smallgroup-head">
-          <h3 class="mynote-smallgroup-title">기도의 삼겹줄</h3>
+          <h3 class="mynote-smallgroup-title">기도 모임</h3>
           ${
             sg.prayerRoom
               ? `<span class="mynote-smallgroup-status is-active"><i class="mynote-status-dot is-active" aria-hidden="true"></i>참여 중</span>`
@@ -1168,7 +987,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
             : `
               <p class="mynote-smallgroup-sub">2027 BUILD UP 기도 모임</p>
               <button type="button" class="mynote-smallgroup-open-btn is-prayer-group" data-open-smallgroup="prayer_group">
-                기도의 삼겹줄 보기 →
+                기도 모임 보기 →
               </button>
             `
         }
@@ -1185,8 +1004,6 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       renderQtView();
     } else if (activeNoteSection === "krv") {
       renderKrvView();
-    } else if (activeNoteSection === "werye") {
-      renderWeryeView();
     } else if (activeNoteSection === "smallgroup") {
       renderMyNoteSmallGroup();
     } else if (activeNoteSection === "profile") {
@@ -1205,14 +1022,6 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       setActiveSection("menu", { scrollTop: true });
     });
   });
-
-  if (openWeryeGuideFromNotesBtn) {
-    openWeryeGuideFromNotesBtn.addEventListener("click", () => {
-      if (typeof onOpenWeryePrograms === "function") {
-        onOpenWeryePrograms();
-      }
-    });
-  }
 
   if (myNoteSmallGroupList) {
     myNoteSmallGroupList.addEventListener("click", (e) => {

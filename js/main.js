@@ -1,4 +1,4 @@
-import { getTodayLocalIso } from "./utils.js?v=41";
+import { getTodayLocalIso } from "./utils.js?v=42";
 import {
   STORAGE_KEYS,
   readStorage,
@@ -9,13 +9,13 @@ import {
   loadWeryeProgress,
   loadQtReminder,
   saveQtReminder
-} from "./storage.js?v=41";
-import { createQtModule } from "./qt.js?v=41";
-import { createNotesModule } from "./notes.js?v=41";
-import { createBibleModule } from "./bible.js?v=41";
-import { createAuthModule } from "./auth.js?v=41";
-import { createDarakbangModule } from "./darakbang.js?v=41";
-import { fetchUserAllData, fetchUserReminderSetting } from "./supabaseSync.js?v=41";
+} from "./storage.js?v=42";
+import { createQtModule } from "./qt.js?v=42";
+import { createNotesModule } from "./notes.js?v=42";
+import { createBibleModule } from "./bible.js?v=42";
+import { createAuthModule } from "./auth.js?v=42";
+import { createDarakbangModule } from "./darakbang.js?v=42";
+import { fetchUserAllData, fetchUserReminderSetting } from "./supabaseSync.js?v=42";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];

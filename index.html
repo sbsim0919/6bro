@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=41" />
+  <link rel="stylesheet" href="styles.css?v=42" />
 </head>
 <body>
   <div class="app-shell">
@@ -53,16 +53,6 @@
 
       <nav class="top-nav" role="tablist" aria-label="주요 메뉴">
         <div class="top-nav-track">
-          <button type="button" id="tab-notes" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-notes" data-tab="notes">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-            <span>나의노트</span>
-          </button>
-
           <button type="button" id="tab-qt" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="panel-qt" data-tab="qt">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
@@ -87,6 +77,16 @@
               <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
             </svg>
             <span>소모임</span>
+          </button>
+
+          <button type="button" id="tab-notes" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-notes" data-tab="notes">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>나의노트</span>
           </button>
         </div>
       </nav>
@@ -178,7 +178,7 @@
           <div id="bibleMenuSection" class="bible-menu-stack" aria-label="성경읽기 메뉴 선택">
             <button type="button" id="heroBibleKrvBtn" class="bible-menu-card is-krv" data-bible-view="krv">
               <div class="bible-menu-media">
-                <img src="assets/bible-hero-krv.jpg?v=41" alt="" class="bible-menu-banner-img" loading="lazy" decoding="async" />
+                <img src="assets/bible-hero-krv.jpg?v=42" alt="" class="bible-menu-banner-img" loading="lazy" decoding="async" />
               </div>
               <div class="bible-menu-body">
                 <h2 class="bible-menu-title">성경통독 · 개역한글판</h2>
@@ -186,7 +186,6 @@
                 <div class="bible-menu-chips">
                   <span class="bible-menu-chip">365일 통독표</span>
                   <span class="bible-menu-chip">맞춤 계획 만들기</span>
-                  <span class="bible-menu-chip">66권 바로 찾기</span>
                 </div>
                 <span class="bible-menu-cta">성경통독 시작하기 →</span>
               </div>
@@ -194,15 +193,13 @@
 
             <button type="button" id="heroBibleWeryeBtn" class="bible-menu-card is-werye" data-bible-view="werye">
               <div class="bible-menu-media">
-                <img src="assets/bible-hero-werye.jpg?v=41" alt="" class="bible-menu-banner-img" loading="lazy" decoding="async" />
+                <img src="assets/bible-hero-werye.jpg?v=42" alt="" class="bible-menu-banner-img" loading="lazy" decoding="async" />
               </div>
               <div class="bible-menu-body">
                 <h2 class="bible-menu-title">성경읽기 · WE례교회</h2>
                 <p class="bible-menu-subtitle">WE례교회 성도들과 함께하는 말씀 읽기</p>
                 <div class="bible-menu-chips">
-                  <span class="bible-menu-chip">90일·1년 통독</span>
-                  <span class="bible-menu-chip">매일 함께 읽기</span>
-                  <span class="bible-menu-chip">참여 신청 안내</span>
+                  <span class="bible-menu-chip">참여 신청 사이트</span>
                 </div>
                 <span class="bible-menu-cta">교회 프로그램 보기 →</span>
               </div>
@@ -293,7 +290,7 @@
       <!-- 탭 3: 나의노트 (모던·미니멀 화이트 허브) -->
       <section id="panel-notes" class="tab-panel" role="tabpanel" aria-labelledby="tab-notes" hidden>
         <div class="notes-stack">
-          <!-- 1단계: 나의노트 5카드 선택 화면 -->
+          <!-- 1단계: 나의노트 4카드 선택 화면 -->
           <div id="myNoteMenuSection" class="mynote-menu-stack" aria-label="나의노트 메뉴 선택">
             <p class="mynote-group-label">나의 말씀 활동</p>
 
@@ -346,32 +343,6 @@
               </span>
             </button>
 
-            <button type="button" id="myNoteTabWerye" class="mynote-hub-card is-werye" data-note-section="werye">
-              <span class="mynote-hub-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
-              </span>
-              <span class="mynote-hub-main">
-                <span class="mynote-hub-top">
-                  <span class="mynote-hub-title">WE례교회</span>
-                  <span id="overviewWeryeMetric" class="mynote-hub-metric is-dot">
-                    <i id="overviewWeryeDot" class="mynote-status-dot is-idle" aria-hidden="true"></i>
-                    <span id="overviewWeryeMetricText">참여 전</span>
-                  </span>
-                </span>
-                <p id="overviewWeryeSub" class="mynote-hub-sub">교회 성경읽기 프로그램</p>
-              </span>
-              <span class="mynote-hub-chevron" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </span>
-            </button>
-
             <button type="button" id="myNoteTabSmallGroup" class="mynote-hub-card is-smallgroup" data-note-section="smallgroup">
               <span class="mynote-hub-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -389,7 +360,7 @@
                     <span id="overviewSmallGroupMetricText">참여 전</span>
                   </span>
                 </span>
-                <p id="overviewSmallGroupSub" class="mynote-hub-sub">다락방 · 기도의 삼겹줄</p>
+                <p id="overviewSmallGroupSub" class="mynote-hub-sub">다락방 · 기도 모임</p>
               </span>
               <span class="mynote-hub-chevron" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -511,19 +482,7 @@
             <div id="myNoteKrvList" class="mynote-krv-stack"></div>
           </div>
 
-          <!-- 2단계 상세 뷰 4: WE례교회 성경읽기 -->
-          <div id="myNoteWeryeView" class="mynote-detail-section" hidden>
-            <div class="bible-subview-bar">
-              <button type="button" class="bible-back-btn" data-notes-back="menu">← 나의노트 메뉴로</button>
-              <span class="bible-subview-label">WE례교회</span>
-            </div>
-            <div id="myNoteWeryeList" class="mynote-werye-stack"></div>
-            <button type="button" id="openWeryeGuideFromNotesBtn" class="mynote-werye-guide-btn">
-              WE례교회 프로그램 안내 보기 →
-            </button>
-          </div>
-
-          <!-- 2단계 상세 뷰 5: 소모임 -->
+          <!-- 2단계 상세 뷰 4: 소모임 -->
           <div id="myNoteSmallGroupView" class="mynote-detail-section" hidden>
             <div class="bible-subview-bar">
               <button type="button" class="bible-back-btn" data-notes-back="menu">← 나의노트 메뉴로</button>
@@ -785,6 +744,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=41"></script>
+  <script type="module" src="js/main.js?v=42"></script>
 </body>
 </html>
