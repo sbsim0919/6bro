@@ -1,4 +1,4 @@
-import { getTodayLocalIso } from "./utils.js?v=43";
+import { getTodayLocalIso } from "./utils.js?v=44";
 import {
   STORAGE_KEYS,
   readStorage,
@@ -9,13 +9,13 @@ import {
   loadWeryeProgress,
   loadQtReminder,
   saveQtReminder
-} from "./storage.js?v=43";
-import { createQtModule } from "./qt.js?v=43";
-import { createNotesModule } from "./notes.js?v=43";
-import { createBibleModule } from "./bible.js?v=43";
-import { createAuthModule } from "./auth.js?v=43";
-import { createDarakbangModule } from "./darakbang.js?v=43";
-import { fetchUserAllData, fetchUserReminderSetting } from "./supabaseSync.js?v=43";
+} from "./storage.js?v=44";
+import { createQtModule } from "./qt.js?v=44";
+import { createNotesModule } from "./notes.js?v=44";
+import { createBibleModule } from "./bible.js?v=44";
+import { createAuthModule } from "./auth.js?v=44";
+import { createDarakbangModule } from "./darakbang.js?v=44";
+import { fetchUserAllData, fetchUserReminderSetting } from "./supabaseSync.js?v=44";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -84,12 +84,6 @@ const notesModule = createNotesModule(
       applyTab("bible");
       bibleModule.openKrvPlan(planId);
     },
-    onOpenWeryePrograms() {
-      applyTab("bible");
-      bibleModule.openWeryeView();
-    },
-    getWeryePrograms: () => bibleModule.getWeryePrograms(),
-    ensureWeryeProgramsLoaded: () => bibleModule.ensureWeryeProgramsLoaded(),
     onOpenAuth(mode = "login") {
       authModule.openAuthOverlay(mode);
     },

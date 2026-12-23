@@ -6,9 +6,9 @@ import {
   signOutUser,
   translateAuthError,
   disablePushSubscriptionInDb
-} from "./supabaseSync.js?v=43";
-import { STORAGE_KEYS, writeStorage } from "./storage.js?v=43";
-import { showToast } from "./utils.js?v=43";
+} from "./supabaseSync.js?v=44";
+import { STORAGE_KEYS, writeStorage } from "./storage.js?v=44";
+import { showToast } from "./utils.js?v=44";
 
 export function createAuthModule(state, callbacks) {
   const authOverlay = document.getElementById("authScreenOverlay");

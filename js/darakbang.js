@@ -1,4 +1,4 @@
-import { escapeHtml, showToast } from "./utils.js?v=43";
+import { escapeHtml, showToast } from "./utils.js?v=44";
 import {
   getUserDisplayName,
   fetchMySmallGroups,
@@ -14,7 +14,7 @@ import {
   togglePostPrayReaction,
   addPostComment,
   deletePostComment
-} from "./supabaseSync.js?v=43";
+} from "./supabaseSync.js?v=44";
 
 const PRAYER_GROUP_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSfRG_-drLKFAGJDs0uTczoHQVcTGZI0vXKD7PU2Mc2T2twh9w/viewform";
@@ -357,9 +357,11 @@ export function createDarakbangModule(state, callbacks = {}) {
         >
           <div class="bible-menu-media">
             <img
-              src="./assets/smallgroup-hero-darakbang.jpg?v=43"
+              src="./assets/smallgroup-hero-darakbang.jpg?v=44"
               alt=""
               class="bible-menu-banner-img"
+              width="960"
+              height="540"
               loading="lazy"
               decoding="async"
             />
@@ -387,9 +389,11 @@ export function createDarakbangModule(state, callbacks = {}) {
         >
           <div class="bible-menu-media">
             <img
-              src="./assets/smallgroup-hero-prayer.jpg?v=43"
+              src="./assets/smallgroup-hero-prayer.jpg?v=44"
               alt=""
               class="bible-menu-banner-img"
+              width="960"
+              height="540"
               loading="lazy"
               decoding="async"
             />

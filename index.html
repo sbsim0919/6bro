@@ -11,7 +11,9 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=43" />
+  <link rel="stylesheet" href="styles.css?v=44" />
+  <link rel="modulepreload" href="js/main.js?v=44" />
+  <link rel="preload" href="data/qt_data.json?v=23" as="fetch" crossorigin />
 </head>
 <body>
   <div class="app-shell">
@@ -178,7 +180,7 @@
           <div id="bibleMenuSection" class="bible-menu-stack" aria-label="성경읽기 메뉴 선택">
             <button type="button" id="heroBibleKrvBtn" class="bible-menu-card is-krv" data-bible-view="krv">
               <div class="bible-menu-media">
-                <img src="assets/bible-hero-krv.jpg?v=43" alt="" class="bible-menu-banner-img" loading="lazy" decoding="async" />
+                <img src="assets/bible-hero-krv.jpg?v=44" alt="" class="bible-menu-banner-img" width="960" height="540" loading="lazy" decoding="async" />
               </div>
               <div class="bible-menu-body">
                 <h2 class="bible-menu-title">성경통독 · 개역한글판</h2>
@@ -193,7 +195,7 @@
 
             <button type="button" id="heroBibleWeryeBtn" class="bible-menu-card is-werye" data-bible-view="werye">
               <div class="bible-menu-media">
-                <img src="assets/bible-hero-werye.jpg?v=43" alt="" class="bible-menu-banner-img" loading="lazy" decoding="async" />
+                <img src="assets/bible-hero-werye.jpg?v=44" alt="" class="bible-menu-banner-img" width="960" height="540" loading="lazy" decoding="async" />
               </div>
               <div class="bible-menu-body">
                 <h2 class="bible-menu-title">성경읽기 · 신청</h2>
@@ -744,6 +746,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=43"></script>
+  <script type="module" src="js/main.js?v=44"></script>
 </body>
 </html>
