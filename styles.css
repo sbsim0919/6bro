@@ -3103,6 +3103,13 @@ html[data-theme="dark"] .darakbang-comment-submit-btn {
   text-align: center;
 }
 
+.qt-share-group-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 .qt-share-darakbang-row {
   display: flex;
   align-items: center;
@@ -3117,9 +3124,23 @@ html[data-theme="dark"] .darakbang-comment-submit-btn {
   user-select: none;
 }
 
+.qt-share-group-stack > .qt-share-darakbang-row {
+  margin-top: 0;
+}
+
 html[data-theme="dark"] .qt-share-darakbang-row {
   background-color: rgba(199, 139, 184, 0.12);
   border-color: rgba(199, 139, 184, 0.32);
+}
+
+.qt-share-darakbang-row.is-prayer-group {
+  background-color: rgba(138, 87, 0, 0.08);
+  border-color: rgba(138, 87, 0, 0.26);
+}
+
+html[data-theme="dark"] .qt-share-darakbang-row.is-prayer-group {
+  background-color: rgba(230, 184, 106, 0.12);
+  border-color: rgba(230, 184, 106, 0.34);
 }
 
 .qt-share-checkbox {
@@ -3128,6 +3149,14 @@ html[data-theme="dark"] .qt-share-darakbang-row {
   accent-color: #8B4F7D;
   cursor: pointer;
   flex-shrink: 0;
+}
+
+.qt-share-darakbang-row.is-prayer-group .qt-share-checkbox {
+  accent-color: #8A5700;
+}
+
+html[data-theme="dark"] .qt-share-darakbang-row.is-prayer-group .qt-share-checkbox {
+  accent-color: #E6B86A;
 }
 
 .qt-share-label {

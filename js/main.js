@@ -1,4 +1,4 @@
-import { getTodayLocalIso } from "./utils.js?v=42";
+import { getTodayLocalIso } from "./utils.js?v=43";
 import {
   STORAGE_KEYS,
   readStorage,
@@ -9,13 +9,13 @@ import {
   loadWeryeProgress,
   loadQtReminder,
   saveQtReminder
-} from "./storage.js?v=42";
-import { createQtModule } from "./qt.js?v=42";
-import { createNotesModule } from "./notes.js?v=42";
-import { createBibleModule } from "./bible.js?v=42";
-import { createAuthModule } from "./auth.js?v=42";
-import { createDarakbangModule } from "./darakbang.js?v=42";
-import { fetchUserAllData, fetchUserReminderSetting } from "./supabaseSync.js?v=42";
+} from "./storage.js?v=43";
+import { createQtModule } from "./qt.js?v=43";
+import { createNotesModule } from "./notes.js?v=43";
+import { createBibleModule } from "./bible.js?v=43";
+import { createAuthModule } from "./auth.js?v=43";
+import { createDarakbangModule } from "./darakbang.js?v=43";
+import { fetchUserAllData, fetchUserReminderSetting } from "./supabaseSync.js?v=43";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -43,6 +43,7 @@ const state = {
   darakbang: null,
   prayerGroup: null,
   sharedQtDates: new Set(),
+  sharedPrayerQtDates: new Set(),
   qtEntries: [],
   currentDateIndex: 0,
   qtRecords: loadAllRecords(),
@@ -413,6 +414,7 @@ const authModule = createAuthModule(state, {
     state.darakbang = null;
     state.prayerGroup = null;
     state.sharedQtDates = new Set();
+    state.sharedPrayerQtDates = new Set();
     qtModule.renderCurrentQt();
     notesModule.renderNotesTab();
     bibleModule.populateBibleSelectors();

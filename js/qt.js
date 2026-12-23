@@ -1,11 +1,11 @@
-import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js?v=42";
-import { getRecord, updateRecord } from "./storage.js?v=42";
+import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js?v=43";
+import { getRecord, updateRecord } from "./storage.js?v=43";
 import {
   scheduleQtUpsert,
   getUserDisplayName,
   upsertDarakbangQtPost,
   deleteDarakbangQtPost
-} from "./supabaseSync.js?v=42";
+} from "./supabaseSync.js?v=43";
 
 export function createQtModule(state, onOpenPassage) {
   const prevDateBtn = document.getElementById("prevDateBtn");
@@ -24,15 +24,31 @@ export function createQtModule(state, onOpenPassage) {
   let showBlankHints = true;
 
   function renderDarakbangShareToggleHtml(dateStr) {
-    if (!state.currentUser || !state.darakbang || !state.darakbang.room) return "";
-    const roomName = state.darakbang.room.name || "내 다락방";
-    const isShared = state.sharedQtDates instanceof Set && state.sharedQtDates.has(dateStr);
-    return `
-      <label class="qt-share-darakbang-row" for="qtShareDarakbangChk">
-        <input type="checkbox" id="qtShareDarakbangChk" class="qt-share-checkbox"${isShared ? " checked" : ""} />
-        <span class="qt-share-label"><strong>${escapeHtml(roomName)}</strong>에도 함께 나누기</span>
-      </label>
-    `;
+    if (!state.currentUser) return "";
+    const rows = [];
+    if (state.darakbang && state.darakbang.room) {
+      const roomName = state.darakbang.room.name || "내 다락방";
+      const isShared = state.sharedQtDates instanceof Set && state.sharedQtDates.has(dateStr);
+      rows.push(`
+        <label class="qt-share-darakbang-row" for="qtShareDarakbangChk">
+          <input type="checkbox" id="qtShareDarakbangChk" class="qt-share-checkbox"${isShared ? " checked" : ""} />
+          <span class="qt-share-label"><strong>${escapeHtml(roomName)}</strong>에도 함께 나누기</span>
+        </label>
+      `);
+    }
+    if (state.prayerGroup && state.prayerGroup.room) {
+      const prayerName = state.prayerGroup.room.name || "기도 모임";
+      const isPrayerShared =
+        state.sharedPrayerQtDates instanceof Set && state.sharedPrayerQtDates.has(dateStr);
+      rows.push(`
+        <label class="qt-share-darakbang-row is-prayer-group" for="qtSharePrayerGroupChk">
+          <input type="checkbox" id="qtSharePrayerGroupChk" class="qt-share-checkbox"${isPrayerShared ? " checked" : ""} />
+          <span class="qt-share-label"><strong>${escapeHtml(prayerName)}</strong>에도 함께 나누기</span>
+        </label>
+      `);
+    }
+    if (!rows.length) return "";
+    return `<div class="qt-share-group-stack">${rows.join("")}</div>`;
   }
 
   function renderWeeklyStrip(currentEntry) {
@@ -489,26 +505,48 @@ export function createQtModule(state, onOpenPassage) {
     }
 
     function scheduleDarakbangShareSync(immediate = false) {
-      const shareChk = document.getElementById("qtShareDarakbangChk");
-      if (!shareChk || !shareChk.checked) return;
-      if (!state.currentUser || !state.darakbang || !state.darakbang.room) return;
+      if (!state.currentUser) return;
+      const targets = [];
+      const shareDarakbangChkEl = document.getElementById("qtShareDarakbangChk");
+      if (
+        shareDarakbangChkEl &&
+        shareDarakbangChkEl.checked &&
+        state.darakbang &&
+        state.darakbang.room
+      ) {
+        targets.push({ roomId: state.darakbang.room.id, stateKey: "sharedQtDates" });
+      }
+      const sharePrayerChkEl = document.getElementById("qtSharePrayerGroupChk");
+      if (
+        sharePrayerChkEl &&
+        sharePrayerChkEl.checked &&
+        state.prayerGroup &&
+        state.prayerGroup.room
+      ) {
+        targets.push({ roomId: state.prayerGroup.room.id, stateKey: "sharedPrayerQtDates" });
+      }
+      if (!targets.length) return;
       const content = getShareableNoteText();
       if (!content) return;
 
       const run = async () => {
-        const ok = await upsertDarakbangQtPost({
-          darakbangId: state.darakbang.room.id,
-          userId: state.currentUser.id,
-          authorName: getUserDisplayName(state.currentUser),
-          qtDate: dateStr,
-          verseRef: entry.key_verse_ref || entry.passage_ref || "",
-          verseText: entry.key_verse || "",
-          content
-        });
-        if (ok) {
-          if (!(state.sharedQtDates instanceof Set)) state.sharedQtDates = new Set();
-          state.sharedQtDates.add(dateStr);
-        }
+        await Promise.all(
+          targets.map(async ({ roomId, stateKey }) => {
+            const ok = await upsertDarakbangQtPost({
+              darakbangId: roomId,
+              userId: state.currentUser.id,
+              authorName: getUserDisplayName(state.currentUser),
+              qtDate: dateStr,
+              verseRef: entry.key_verse_ref || entry.passage_ref || "",
+              verseText: entry.key_verse || "",
+              content
+            });
+            if (ok) {
+              if (!(state[stateKey] instanceof Set)) state[stateKey] = new Set();
+              state[stateKey].add(dateStr);
+            }
+          })
+        );
       };
 
       if (darakbangShareTimer) clearTimeout(darakbangShareTimer);
@@ -573,6 +611,44 @@ export function createQtModule(state, onOpenPassage) {
           });
           if (state.sharedQtDates instanceof Set) state.sharedQtDates.delete(dateStr);
           showToast("다락방 공유를 해제했습니다.");
+        }
+      });
+    }
+
+    const sharePrayerGroupChk = document.getElementById("qtSharePrayerGroupChk");
+    if (sharePrayerGroupChk && state.currentUser && state.prayerGroup && state.prayerGroup.room) {
+      sharePrayerGroupChk.addEventListener("change", async () => {
+        if (sharePrayerGroupChk.checked) {
+          const content = getShareableNoteText();
+          if (!content) {
+            showToast("묵상 내용을 적으시면 우리 기도 모임에 자동으로 함께 나눠집니다!");
+            return;
+          }
+          const ok = await upsertDarakbangQtPost({
+            darakbangId: state.prayerGroup.room.id,
+            userId: state.currentUser.id,
+            authorName: getUserDisplayName(state.currentUser),
+            qtDate: dateStr,
+            verseRef: entry.key_verse_ref || entry.passage_ref || "",
+            verseText: entry.key_verse || "",
+            content
+          });
+          if (ok) {
+            if (!(state.sharedPrayerQtDates instanceof Set)) state.sharedPrayerQtDates = new Set();
+            state.sharedPrayerQtDates.add(dateStr);
+            showToast(`'${state.prayerGroup.room.name}' 기도 모임에 묵상이 공유되었습니다!`);
+          } else {
+            sharePrayerGroupChk.checked = false;
+            showToast("기도 모임 공유 중 오류가 발생했습니다.");
+          }
+        } else {
+          await deleteDarakbangQtPost({
+            darakbangId: state.prayerGroup.room.id,
+            userId: state.currentUser.id,
+            qtDate: dateStr
+          });
+          if (state.sharedPrayerQtDates instanceof Set) state.sharedPrayerQtDates.delete(dateStr);
+          showToast("기도 모임 공유를 해제했습니다.");
         }
       });
     }

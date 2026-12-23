@@ -1,4 +1,4 @@
-import { showToast } from "./utils.js?v=42";
+import { showToast } from "./utils.js?v=43";
 
 export const STORAGE_KEYS = {
   theme: "qt_app_theme",

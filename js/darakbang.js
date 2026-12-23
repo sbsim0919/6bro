@@ -1,4 +1,4 @@
-import { escapeHtml, showToast } from "./utils.js?v=42";
+import { escapeHtml, showToast } from "./utils.js?v=43";
 import {
   getUserDisplayName,
   fetchMySmallGroups,
@@ -14,7 +14,7 @@ import {
   togglePostPrayReaction,
   addPostComment,
   deletePostComment
-} from "./supabaseSync.js?v=42";
+} from "./supabaseSync.js?v=43";
 
 const PRAYER_GROUP_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSfRG_-drLKFAGJDs0uTczoHQVcTGZI0vXKD7PU2Mc2T2twh9w/viewform";
@@ -52,6 +52,7 @@ export function createDarakbangModule(state, callbacks = {}) {
 
   let activeView = "menu"; // "menu" | "darakbang" | "prayer_group"
   let activeSubTab = "qt"; // "qt" | "prayer"
+  let hasExplicitSubTab = false;
   let modalRoomType = "darakbang"; // "darakbang" | "prayer_group"
   let postModalType = "prayer"; // "prayer" | "sharing"
   let feedPosts = [];
@@ -202,6 +203,7 @@ export function createDarakbangModule(state, callbacks = {}) {
 
   function showSmallGroupMenu({ scrollTop = true } = {}) {
     activeView = "menu";
+    hasExplicitSubTab = false;
     isEditingNotice = false;
     isNoticeExpanded = false;
     isMembersOpen = false;
@@ -218,7 +220,8 @@ export function createDarakbangModule(state, callbacks = {}) {
     }
     if (viewName !== "darakbang" && viewName !== "prayer_group") return;
     activeView = viewName;
-    activeSubTab = "qt";
+    activeSubTab = viewName === "prayer_group" ? "prayer" : "qt";
+    hasExplicitSubTab = false;
     isEditingNotice = false;
     isNoticeExpanded = false;
     isMembersOpen = false;
@@ -259,6 +262,7 @@ export function createDarakbangModule(state, callbacks = {}) {
       state.darakbang = null;
       state.prayerGroup = null;
       state.sharedQtDates = new Set();
+      state.sharedPrayerQtDates = new Set();
       feedPosts = [];
       isEditingNotice = false;
       isNoticeExpanded = false;
@@ -274,10 +278,18 @@ export function createDarakbangModule(state, callbacks = {}) {
       const groups = await fetchMySmallGroups(state.currentUser.id);
       state.darakbang = groups.darakbang || null;
       state.prayerGroup = groups.prayerGroup || null;
-      if (state.darakbang && state.darakbang.room) {
-        state.sharedQtDates = await fetchSharedQtDates(state.darakbang.room.id, state.currentUser.id);
-      } else {
-        state.sharedQtDates = new Set();
+      const [darakbangShared, prayerShared] = await Promise.all([
+        state.darakbang && state.darakbang.room
+          ? fetchSharedQtDates(state.darakbang.room.id, state.currentUser.id)
+          : Promise.resolve(new Set()),
+        state.prayerGroup && state.prayerGroup.room
+          ? fetchSharedQtDates(state.prayerGroup.room.id, state.currentUser.id)
+          : Promise.resolve(new Set())
+      ]);
+      state.sharedQtDates = darakbangShared;
+      state.sharedPrayerQtDates = prayerShared;
+      if (activeView === "prayer_group" && !hasExplicitSubTab) {
+        activeSubTab = "prayer";
       }
     } finally {
       isLoadingRoom = false;
@@ -345,7 +357,7 @@ export function createDarakbangModule(state, callbacks = {}) {
         >
           <div class="bible-menu-media">
             <img
-              src="./assets/smallgroup-hero-darakbang.jpg?v=42"
+              src="./assets/smallgroup-hero-darakbang.jpg?v=43"
               alt=""
               class="bible-menu-banner-img"
               loading="lazy"
@@ -375,7 +387,7 @@ export function createDarakbangModule(state, callbacks = {}) {
         >
           <div class="bible-menu-media">
             <img
-              src="./assets/smallgroup-hero-prayer.jpg?v=42"
+              src="./assets/smallgroup-hero-prayer.jpg?v=43"
               alt=""
               class="bible-menu-banner-img"
               loading="lazy"
@@ -741,8 +753,17 @@ export function createDarakbangModule(state, callbacks = {}) {
           </div>
 
           <div class="bible-mode-switch" role="group" aria-label="${escapeHtml(room.name)} 게시판 선택">
-            <button type="button" id="darakbangTabQtBtn" class="bible-mode-btn${activeSubTab === "qt" ? " is-active" : ""}" aria-pressed="${activeSubTab === "qt"}">${firstTabLabel}</button>
-            <button type="button" id="darakbangTabPrayerBtn" class="bible-mode-btn${activeSubTab === "prayer" ? " is-active" : ""}" aria-pressed="${activeSubTab === "prayer"}">기도제목</button>
+            ${
+              isPrayer
+                ? `
+                  <button type="button" id="darakbangTabPrayerBtn" class="bible-mode-btn${activeSubTab === "prayer" ? " is-active" : ""}" aria-pressed="${activeSubTab === "prayer"}">기도제목</button>
+                  <button type="button" id="darakbangTabQtBtn" class="bible-mode-btn${activeSubTab === "qt" ? " is-active" : ""}" aria-pressed="${activeSubTab === "qt"}">${firstTabLabel}</button>
+                `
+                : `
+                  <button type="button" id="darakbangTabQtBtn" class="bible-mode-btn${activeSubTab === "qt" ? " is-active" : ""}" aria-pressed="${activeSubTab === "qt"}">${firstTabLabel}</button>
+                  <button type="button" id="darakbangTabPrayerBtn" class="bible-mode-btn${activeSubTab === "prayer" ? " is-active" : ""}" aria-pressed="${activeSubTab === "prayer"}">기도제목</button>
+                `
+            }
           </div>
         </article>
 
@@ -763,7 +784,7 @@ export function createDarakbangModule(state, callbacks = {}) {
             isPrayer ? `
               <div class="paper-card darakbang-empty-card">
                 <p class="darakbang-empty-title">아직 올라온 말씀·감사 나눔이 없어요</p>
-                <p class="darakbang-empty-desc">위의 <strong>+ 새 나눔 올리기</strong> 버튼을 눌러 오늘 받은 은혜와 감사를 나눠보세요.</p>
+                <p class="darakbang-empty-desc">위의 <strong>+ 새 나눔 올리기</strong> 버튼을 눌러 은혜와 감사를 나누거나, <strong>한구절 묵상</strong> 탭에서 <strong>[${escapeHtml(room.name)}에도 함께 나누기]</strong>를 켜면 이곳에 자동으로 올라옵니다.</p>
               </div>
             ` : `
               <div class="paper-card darakbang-empty-card">
@@ -911,6 +932,11 @@ export function createDarakbangModule(state, callbacks = {}) {
         const ok = await leaveDarakbang(activeInfo.room.id, state.currentUser.id);
         if (ok) {
           showToast(`${typeText}에서 나왔습니다.`);
+          if (isPrayerGroupView()) {
+            state.sharedPrayerQtDates = new Set();
+          } else {
+            state.sharedQtDates = new Set();
+          }
           isMembersOpen = false;
           isEditingNotice = false;
           await loadUserDarakbang();
@@ -925,6 +951,7 @@ export function createDarakbangModule(state, callbacks = {}) {
       tabQtBtn.addEventListener("click", () => {
         if (activeSubTab === "qt") return;
         activeSubTab = "qt";
+        hasExplicitSubTab = true;
         refreshFeed();
       });
     }
@@ -934,6 +961,7 @@ export function createDarakbangModule(state, callbacks = {}) {
       tabPrayerBtn.addEventListener("click", () => {
         if (activeSubTab === "prayer") return;
         activeSubTab = "prayer";
+        hasExplicitSubTab = true;
         refreshFeed();
       });
     }
@@ -1047,7 +1075,10 @@ export function createDarakbangModule(state, callbacks = {}) {
         const ok = await deleteDarakbangPost(postId);
         if (ok) {
           showToast("글이 삭제되었습니다.");
-          if (!isPrayerGroupView() && state.darakbang && state.darakbang.room && state.currentUser) {
+          if (isPrayerGroupView() && state.prayerGroup && state.prayerGroup.room && state.currentUser) {
+            state.sharedPrayerQtDates = await fetchSharedQtDates(state.prayerGroup.room.id, state.currentUser.id);
+            if (callbacks.onDarakbangChanged) callbacks.onDarakbangChanged();
+          } else if (!isPrayerGroupView() && state.darakbang && state.darakbang.room && state.currentUser) {
             state.sharedQtDates = await fetchSharedQtDates(state.darakbang.room.id, state.currentUser.id);
             if (callbacks.onDarakbangChanged) callbacks.onDarakbangChanged();
           }
@@ -1127,7 +1158,8 @@ export function createDarakbangModule(state, callbacks = {}) {
         closeCreateModal();
         showToast(`'${room.name}' ${typeText}이 만들어졌습니다! (초대코드: ${room.invite_code})`);
         activeView = modalRoomType;
-        activeSubTab = "qt";
+        activeSubTab = modalRoomType === "prayer_group" ? "prayer" : "qt";
+        hasExplicitSubTab = false;
         await loadUserDarakbang();
       } catch {
         setModalError(createErrorEl, `${typeText} 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.`);
@@ -1164,7 +1196,8 @@ export function createDarakbangModule(state, callbacks = {}) {
         closeJoinModal();
         showToast(`'${room.name}' ${typeText}에 입장했습니다!`);
         activeView = modalRoomType;
-        activeSubTab = "qt";
+        activeSubTab = modalRoomType === "prayer_group" ? "prayer" : "qt";
+        hasExplicitSubTab = false;
         await loadUserDarakbang();
       } catch (err) {
         const msg = String((err && err.message) || "");
@@ -1227,6 +1260,7 @@ export function createDarakbangModule(state, callbacks = {}) {
         if (res && res.error) throw res.error;
         closePrayerModal();
         activeSubTab = isSharing ? "qt" : "prayer";
+        hasExplicitSubTab = true;
         showToast(isSharing ? "말씀·감사 나눔이 올라갔습니다." : "기도제목이 올라갔습니다.");
         await refreshFeed();
       } catch {

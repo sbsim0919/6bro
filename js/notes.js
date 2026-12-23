@@ -1,17 +1,17 @@
-import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js?v=42";
+import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js?v=43";
 import {
   getRecord,
   hasAnyRecordActivity,
   persistRecords,
   saveQtReminder
-} from "./storage.js?v=42";
+} from "./storage.js?v=43";
 import {
   deleteQtRecordFromDb,
   getUserDisplayName,
   upsertPushSubscriptionInDb,
   updateReminderTimeInDb
-} from "./supabaseSync.js?v=42";
-import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=42";
+} from "./supabaseSync.js?v=43";
+import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=43";
 
 const AVAILABLE_MONTHS = ["2026-11", "2026-12"];
 
