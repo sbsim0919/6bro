@@ -8,7 +8,7 @@
   </p>
 
   <p>
-    <a href="https://sbsim0919.github.io/hihi/"><strong>앱 바로 열기 →</strong></a>
+    <a href="https://sbsim0919.github.io/6bro/"><strong>앱 바로 열기 →</strong></a>
   </p>
 
   <p>
@@ -48,12 +48,12 @@
 ## 휴대폰 홈 화면에 추가하기
 
 ### Android (Chrome)
-1. [위례교회 한구절 묵상 앱](https://sbsim0919.github.io/hihi/)을 **Chrome**으로 엽니다.
+1. [위례교회 한구절 묵상 앱](https://sbsim0919.github.io/6bro/)을 **Chrome**으로 엽니다.
 2. 오른쪽 상단 **메뉴(`⋮`)**를 누릅니다.
 3. **`홈 화면에 추가`**(또는 **`앱 설치`**)를 선택하면 아이콘이 생성됩니다.
 
 ### iPhone / iPad (Safari)
-1. [위례교회 한구절 묵상 앱](https://sbsim0919.github.io/hihi/)을 **Safari**로 엽니다.
+1. [위례교회 한구절 묵상 앱](https://sbsim0919.github.io/6bro/)을 **Safari**로 엽니다.
 2. 화면 하단 **공유 버튼(`□↑`)**을 누릅니다.
 3. **`홈 화면에 추가`** → **`추가`**를 누르면 완료됩니다.
 
