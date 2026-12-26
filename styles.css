@@ -7274,3 +7274,33 @@ html[data-theme="dark"] .bro-checkin-chip {
 html[data-theme="dark"] .member-leader-dot {
   color: var(--accent-gold);
 }
+
+/* 3버튼 필터 바(기도나눔 · 우리 사진첩) 한 줄 정렬 */
+#prayerRoot .bible-mode-switch,
+#myNoteAlbumRoot .bible-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 0;
+}
+
+#prayerRoot .bible-mode-btn,
+#myNoteAlbumRoot .bible-mode-btn {
+  padding: 0 6px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#prayerRoot .bible-mode-btn.is-active,
+#myNoteAlbumRoot .bible-mode-btn.is-active {
+  background-color: var(--bg-surface);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] #prayerRoot .bible-mode-btn.is-active,
+html[data-theme="dark"] #myNoteAlbumRoot .bible-mode-btn.is-active {
+  background-color: var(--accent);
+  color: #131720;
+}
