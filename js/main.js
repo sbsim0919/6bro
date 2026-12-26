@@ -1,4 +1,4 @@
-import { getTodayLocalIso } from "./utils.js?v=1";
+import { getTodayLocalIso } from "./utils.js?v=2";
 import {
   STORAGE_KEYS,
   readStorage,
@@ -6,19 +6,19 @@ import {
   loadAllRecords,
   loadQtReminder,
   saveQtReminder
-} from "./storage.js?v=1";
-import { createQtModule } from "./qt.js?v=1";
-import { createGraceModule } from "./grace.js?v=1";
-import { createPrayerModule } from "./prayer.js?v=1";
-import { createAlbumModule, createLightboxController } from "./album.js?v=1";
-import { createNotesModule } from "./notes.js?v=1";
-import { createAuthModule } from "./auth.js?v=1";
+} from "./storage.js?v=2";
+import { createQtModule } from "./qt.js?v=2";
+import { createGraceModule } from "./grace.js?v=2";
+import { createPrayerModule } from "./prayer.js?v=2";
+import { createAlbumModule, createLightboxController } from "./album.js?v=2";
+import { createNotesModule } from "./notes.js?v=2";
+import { createAuthModule } from "./auth.js?v=2";
 import {
   fetchUserQtRecords,
   fetchSharedQtDates,
   fetchAllMembers,
   fetchUserReminderSetting
-} from "./supabaseSync.js?v=1";
+} from "./supabaseSync.js?v=2";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];

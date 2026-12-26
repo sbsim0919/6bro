@@ -1,5 +1,5 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=1";
-import { showToast } from "./utils.js?v=1";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=2";
+import { showToast } from "./utils.js?v=2";
 
 export const MEDIA_BUCKET = "sixbro-media";
 export const MAX_VIDEO_BYTES = 40 * 1024 * 1024; // 40MB
@@ -64,8 +64,12 @@ export function translateAuthError(error) {
   if (msg.includes("password should be at least")) {
     return "비밀번호는 6자 이상으로 입력해 주세요.";
   }
-  if (msg.includes("invalid email") || msg.includes("unable to validate email")) {
-    return "올바른 이메일 주소 형식으로 입력해 주세요.";
+  if (
+    msg.includes("invalid email") ||
+    msg.includes("unable to validate email") ||
+    (msg.includes("email address") && msg.includes("invalid"))
+  ) {
+    return "올바른 이메일 주소 형식으로 입력해 주세요. (실제 사용 가능한 이메일)";
   }
   if (
     msg.includes("for security purposes") ||

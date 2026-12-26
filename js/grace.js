@@ -7,7 +7,7 @@ import {
   formatFileSize,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=1";
+} from "./utils.js?v=2";
 import {
   getUserDisplayName,
   fetchGracePosts,
@@ -19,7 +19,7 @@ import {
   uploadMediaFile,
   createSignedMediaUrls,
   MAX_VIDEO_BYTES
-} from "./supabaseSync.js?v=1";
+} from "./supabaseSync.js?v=2";
 
 const GRACE_CATEGORIES = [
   { key: "all", label: "전체" },

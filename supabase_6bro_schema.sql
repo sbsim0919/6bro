@@ -230,7 +230,7 @@ AS $$
   );
 $$;
 
-REVOKE ALL ON FUNCTION public.is_6bro_member() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.is_6bro_member() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.is_6bro_member() TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.verify_invite_code(p_code TEXT)
@@ -310,7 +310,7 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.join_6bro_with_code(TEXT, TEXT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.join_6bro_with_code(TEXT, TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.join_6bro_with_code(TEXT, TEXT) TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.update_my_display_name(p_display_name TEXT)
@@ -358,7 +358,7 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.update_my_display_name(TEXT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.update_my_display_name(TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.update_my_display_name(TEXT) TO authenticated;
 
 -- ============================================================================
