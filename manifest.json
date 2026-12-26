@@ -1,12 +1,12 @@
 {
-  "name": "위례교회 한구절 묵상 & 365 성경통독",
-  "short_name": "한구절 묵상",
-  "description": "위례교회 매일 한 구절 묵상, 필사, 빈칸 채우기 및 365일 성경통독 웹 앱",
+  "name": "6bro · 26년 남자반 제자훈련",
+  "short_name": "6bro",
+  "description": "26년 남자반 제자훈련 한구절 묵상, 은혜 나눔, 기도나눔, 공지 및 우리 사진첩",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#FAF7F0",
-  "theme_color": "#FAF7F0",
+  "background_color": "#F8F6F1",
+  "theme_color": "#1B2A4A",
   "lang": "ko",
   "icons": [
     {

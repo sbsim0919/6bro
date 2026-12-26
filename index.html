@@ -3,34 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FAF7F0" />
+  <meta name="theme-color" content="#1B2A4A" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="한구절 묵상" />
-  <title>한구절 묵상 &amp; 성경읽기</title>
+  <meta name="apple-mobile-web-app-title" content="6bro" />
+  <title>6bro · 26년 남자반 제자훈련</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=44" />
-  <link rel="modulepreload" href="js/main.js?v=44" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+  <link rel="modulepreload" href="js/main.js?v=1" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- 상단 바: 1줄(위례교회 로고 + 유튜브 + 글씨 크기 + 다크모드) / 2줄(4탭 메뉴) -->
+    <!-- 상단 바: 1줄(6bro 로고 + 글씨 크기 + 다크모드) / 2줄(4탭 메뉴) -->
     <header class="top-bar" role="banner">
       <div class="top-bar-inner">
         <div class="top-brand-group">
-          <button type="button" id="brandHomeBtn" class="brand-home-btn" aria-label="위례교회 한구절 묵상 첫 화면으로 이동" title="한구절 묵상으로 이동">
-            <img src="assets/werye-logo-light.png" alt="대한예수교장로회 위례교회" class="brand-logo logo-light" />
-            <img src="assets/werye-logo-dark.png" alt="대한예수교장로회 위례교회" class="brand-logo logo-dark" />
+          <button type="button" id="brandHomeBtn" class="brand-home-btn" aria-label="6bro 첫 화면으로 이동" title="한구절 묵상으로 이동">
+            <img src="assets/6bro-logo-light.png?v=1" alt="6bro" class="brand-logo logo-light" />
+            <img src="assets/6bro-logo-dark.png?v=1" alt="6bro" class="brand-logo logo-dark" />
           </button>
-
-          <a id="youtubeChannelLink" href="https://www.youtube.com/@_we506" target="_blank" rel="noopener noreferrer" class="youtube-link-btn" aria-label="위례교회 유튜브 채널로 이동" title="위례교회 유튜브 채널">
-            <svg viewBox="0 0 24 18" width="24" height="17" aria-hidden="true">
-              <rect x="0" y="0" width="24" height="18" rx="5" fill="#FF0000"></rect>
-              <polygon points="9.5,5 16.5,9 9.5,13" fill="#FFFFFF"></polygon>
-            </svg>
-          </a>
         </div>
 
         <div class="top-controls" aria-label="화면 보기 설정">
@@ -62,22 +55,18 @@
             <span>한구절 묵상</span>
           </button>
 
-          <button type="button" id="tab-bible" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-bible" data-tab="bible">
+          <button type="button" id="tab-grace" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-grace" data-tab="grace">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              <path d="M12 3l1.9 5.2L19 10l-5.1 1.8L12 17l-1.9-5.2L5 10l5.1-1.8L12 3z"></path>
             </svg>
-            <span>성경읽기</span>
+            <span>은혜 나눔</span>
           </button>
 
-          <button type="button" id="tab-darakbang" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-darakbang" data-tab="darakbang">
+          <button type="button" id="tab-prayer" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-prayer" data-tab="prayer">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
             </svg>
-            <span>소모임</span>
+            <span>기도나눔</span>
           </button>
 
           <button type="button" id="tab-notes" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-notes" data-tab="notes">
@@ -87,23 +76,17 @@
               <line x1="8" y1="2" x2="8" y2="6"></line>
               <line x1="3" y1="10" x2="21" y2="10"></line>
             </svg>
-            <span>나의노트</span>
+            <span>우리의 노트</span>
           </button>
         </div>
       </nav>
     </header>
 
-    <!-- 스크롤 시 자연스럽게 올라가는 상단 보조 바 (앱 설치 안내) -->
+    <!-- 앱 설치 안내 배너 -->
     <div class="top-utility-strip">
       <div id="installGuideBanner" class="install-banner" role="region" aria-label="앱 설치 안내" hidden>
         <div class="install-banner-main">
-          <span class="install-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-            </svg>
-            안내
-          </span>
+          <span class="install-badge" aria-hidden="true">안내</span>
           <span class="install-banner-text"><strong>홈 화면에 추가</strong>하면 매일 앱처럼 열 수 있어요</span>
         </div>
         <div class="install-banner-actions">
@@ -117,10 +100,10 @@
 
     <!-- 메인 본문 영역 -->
     <main class="main-content" id="mainContent">
-      <!-- 탭 1: 오늘의 큐티 -->
+      <!-- 탭 1: 한구절 묵상 -->
       <section id="panel-qt" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-qt">
         <div class="qt-top-hub-card">
-          <div class="date-nav-row" aria-label="큐티 날짜 이동">
+          <div class="date-nav-row" aria-label="묵상 날짜 이동">
             <button type="button" id="prevDateBtn" class="date-arrow-btn" aria-label="이전 날짜">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="15 18 9 12 15 6"></polyline>
@@ -172,179 +155,86 @@
         </div>
       </section>
 
-      <!-- 탭 2: 성경읽기 -->
-      <section id="panel-bible" class="tab-panel" role="tabpanel" aria-labelledby="tab-bible" hidden>
-        <div class="bible-stack">
-          <!-- 1단계: 성경읽기 2카드 선택 화면 -->
-          <div id="bibleMenuSection" class="bible-menu-stack" aria-label="성경읽기 메뉴 선택">
-            <button type="button" id="heroBibleKrvBtn" class="bible-menu-card is-krv" data-bible-view="krv">
-              <div class="bible-menu-media">
-                <img src="assets/bible-hero-krv.jpg?v=44" alt="" class="bible-menu-banner-img" width="960" height="540" loading="lazy" decoding="async" />
-              </div>
-              <div class="bible-menu-body">
-                <h2 class="bible-menu-title">성경통독 · 개역한글판</h2>
-                <p class="bible-menu-subtitle">매일 한 걸음씩, 나만의 성경 통독 여정</p>
-                <div class="bible-menu-chips">
-                  <span class="bible-menu-chip">365일 통독표</span>
-                  <span class="bible-menu-chip">맞춤 계획 만들기</span>
-                </div>
-                <span class="bible-menu-cta">성경통독 시작하기 →</span>
-              </div>
-            </button>
-
-            <button type="button" id="heroBibleWeryeBtn" class="bible-menu-card is-werye" data-bible-view="werye">
-              <div class="bible-menu-media">
-                <img src="assets/bible-hero-werye.jpg?v=44" alt="" class="bible-menu-banner-img" width="960" height="540" loading="lazy" decoding="async" />
-              </div>
-              <div class="bible-menu-body">
-                <h2 class="bible-menu-title">성경읽기 · 신청</h2>
-                <p class="bible-menu-subtitle">WE례교회 성도들과 함께하는 말씀 읽기</p>
-                <div class="bible-menu-chips">
-                  <span class="bible-menu-chip">참여 신청 사이트</span>
-                </div>
-                <span class="bible-menu-cta">교회 프로그램 보기 →</span>
-              </div>
-            </button>
-          </div>
-
-          <!-- 2단계 하위 뷰 1: 성경통독 · 개역한글판 -->
-          <div id="bibleKrvSection" class="bible-subview-section" hidden>
-            <div class="bible-subview-bar">
-              <button type="button" class="bible-back-btn" data-bible-back="menu">← 성경읽기 메뉴로</button>
-              <span class="bible-subview-label">성경통독 · 개역한글판</span>
-            </div>
-            <!-- 상단 통독률 + 모드 전환 -->
-            <article class="paper-card bible-progress-card">
-              <div class="card-header-row">
-                <p class="card-eyebrow">성경통독 · 개역한글판</p>
-                <div class="bible-card-top-actions">
-                  <button type="button" id="openNewPlanBtn" class="bible-new-plan-btn">+ 새 통독</button>
-                  <button type="button" id="bibleResetBtn" class="bible-reset-btn" disabled>초기화</button>
-                </div>
-              </div>
-              <div id="biblePlanSelectRow" class="bible-plan-select-row">
-                <select id="biblePlanSelect" class="bible-select" aria-label="성경읽기표 선택"></select>
-                <button type="button" id="deleteCustomPlanBtn" class="bible-delete-plan-btn" hidden>삭제</button>
-              </div>
-              <div class="bible-progress-summary">
-                <span id="bibleProgressCount" class="bible-progress-count">0 / 365일 완료</span>
-                <span id="bibleProgressPct" class="bible-progress-pct">0.0%</span>
-              </div>
-              <div class="progress-track" aria-hidden="true">
-                <div id="bibleProgressFill" class="progress-fill" style="width: 0%;"></div>
-              </div>
-
-              <div class="bible-mode-switch" role="group" aria-label="성경 읽기 방식">
-                <button type="button" id="bibleModePlanBtn" class="bible-mode-btn is-active" aria-pressed="true">통독표 읽기</button>
-                <button type="button" id="bibleModeBrowseBtn" class="bible-mode-btn" aria-pressed="false">성경 바로 찾기</button>
-              </div>
-            </article>
-
-            <!-- 365일 통독표 일차 이동 바 -->
-            <div id="biblePlanControls" class="date-nav-bar" aria-label="통독 일차 이동">
-              <button type="button" id="prevBibleDayBtn" class="date-arrow-btn" aria-label="이전 일차">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="15 18 9 12 15 6"></polyline>
-                </svg>
-              </button>
-
-              <div class="bible-select-wrap">
-                <select id="bibleDaySelect" class="bible-select" aria-label="통독 일차 선택"></select>
-              </div>
-
-              <button type="button" id="nextBibleDayBtn" class="date-arrow-btn" aria-label="다음 일차">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </button>
-            </div>
-
-            <!-- 성경 바로 찾기(66권·장) 선택 바 -->
-            <div id="bibleBrowseControls" class="bible-browse-bar" hidden>
-              <select id="bibleBookSelect" class="bible-select" aria-label="성경 권 선택"></select>
-              <select id="bibleChapSelect" class="bible-select is-chap" aria-label="장 선택"></select>
-            </div>
-
-            <!-- 성경 본문 카드 영역 -->
-            <div id="bibleContentArea" class="qt-cards-stack">
-              <div class="paper-card">
-                <p class="card-body">성경 말씀을 불러오고 있습니다...</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2단계 하위 뷰 2: 성경읽기 · 신청 -->
-          <div id="bibleWeryeSection" class="bible-subview-section" hidden>
-            <div class="bible-subview-bar">
-              <button type="button" class="bible-back-btn" data-bible-back="menu">← 성경읽기 메뉴로</button>
-              <span class="bible-subview-label">성경읽기 · 신청</span>
-            </div>
-            <div id="weryeProgramsRoot" class="werye-programs-stack">
-              <div class="paper-card">
-                <p class="card-body">위례교회 성경읽기 프로그램을 불러오고 있습니다...</p>
-              </div>
-            </div>
-          </div>
-        </div>
+      <!-- 탭 2: 은혜 나눔 -->
+      <section id="panel-grace" class="tab-panel" role="tabpanel" aria-labelledby="tab-grace" hidden>
+        <div id="graceRoot" class="sixbro-tab-stack"></div>
       </section>
 
-      <!-- 탭 3: 나의노트 (모던·미니멀 화이트 허브) -->
+      <!-- 탭 3: 기도나눔 -->
+      <section id="panel-prayer" class="tab-panel" role="tabpanel" aria-labelledby="tab-prayer" hidden>
+        <div id="prayerRoot" class="sixbro-tab-stack"></div>
+      </section>
+
+      <!-- 탭 4: 우리의 노트 (공동 달력 · 공지 · 우리 사진첩 · 내 정보/멤버) -->
       <section id="panel-notes" class="tab-panel" role="tabpanel" aria-labelledby="tab-notes" hidden>
         <div class="notes-stack">
-          <!-- 1단계: 나의노트 4카드 선택 화면 -->
-          <div id="myNoteMenuSection" class="mynote-menu-stack" aria-label="나의노트 메뉴 선택">
-            <p class="mynote-group-label">나의 말씀 활동</p>
+          <!-- 1단계 허브 메뉴 -->
+          <div id="myNoteMenuSection" class="mynote-menu-stack" aria-label="우리의 노트 메뉴 선택">
+            <p class="mynote-group-label">26년 남자반 함께 보기</p>
 
-            <button type="button" id="myNoteTabQt" class="mynote-hub-card is-qt" data-note-section="qt">
+            <button type="button" class="mynote-hub-card is-qt" data-note-section="calendar">
               <span class="mynote-hub-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                  <path d="M13 2v7l2.5-1.7L18 9V2"></path>
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
                 </svg>
               </span>
               <span class="mynote-hub-main">
                 <span class="mynote-hub-top">
-                  <span class="mynote-hub-title">한구절 묵상</span>
-                  <span id="overviewQtMetric" class="mynote-hub-metric">연속 0일</span>
+                  <span class="mynote-hub-title">함께 보는 묵상 달력</span>
+                  <span id="overviewCalMetric" class="mynote-hub-metric">연속 0일</span>
                 </span>
-                <p id="overviewQtSub" class="mynote-hub-sub">오늘 첫 묵상을 시작해 보세요</p>
+                <p id="overviewCalSub" class="mynote-hub-sub">형제님들의 묵상 기록을 함께 확인해요</p>
                 <div class="mynote-hub-progress" aria-hidden="true">
-                  <span id="overviewQtProgressFill" class="mynote-hub-progress-fill" style="width: 0%;"></span>
+                  <span id="overviewCalProgressFill" class="mynote-hub-progress-fill" style="width: 0%;"></span>
                 </div>
               </span>
-              <span class="mynote-hub-chevron" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </span>
+              <span class="mynote-hub-chevron" aria-hidden="true">›</span>
             </button>
 
-            <button type="button" id="myNoteTabKrv" class="mynote-hub-card is-krv" data-note-section="krv">
+            <button type="button" class="mynote-hub-card is-notices" data-note-section="notices">
               <span class="mynote-hub-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                 </svg>
               </span>
               <span class="mynote-hub-main">
                 <span class="mynote-hub-top">
-                  <span class="mynote-hub-title">성경통독</span>
-                  <span id="overviewKrvMetric" class="mynote-hub-metric">0%</span>
+                  <span class="mynote-hub-title">공지 · 안내사항</span>
+                  <span id="overviewNoticeMetric" class="mynote-hub-metric">0건</span>
                 </span>
-                <p id="overviewKrvSub" class="mynote-hub-sub">365일 통독표 · 0 / 365일 완료</p>
-                <div class="mynote-hub-progress" aria-hidden="true">
-                  <span id="overviewKrvProgressFill" class="mynote-hub-progress-fill" style="width: 0%;"></span>
-                </div>
+                <p id="overviewNoticeSub" class="mynote-hub-sub">모임 일정과 안내사항을 올려보세요</p>
               </span>
-              <span class="mynote-hub-chevron" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </span>
+              <span class="mynote-hub-chevron" aria-hidden="true">›</span>
             </button>
 
-            <button type="button" id="myNoteTabSmallGroup" class="mynote-hub-card is-smallgroup" data-note-section="smallgroup">
+            <button type="button" class="mynote-hub-card is-album" data-note-section="album">
+              <span class="mynote-hub-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+              </span>
+              <span class="mynote-hub-main">
+                <span class="mynote-hub-top">
+                  <span class="mynote-hub-title">우리 사진첩</span>
+                  <span id="overviewAlbumMetric" class="mynote-hub-metric">0개</span>
+                </span>
+                <p id="overviewAlbumSub" class="mynote-hub-sub">함께 나눈 사진과 동영상을 모아봐요</p>
+                <div id="overviewAlbumThumbs" class="hub-mini-thumbs" hidden></div>
+              </span>
+              <span class="mynote-hub-chevron" aria-hidden="true">›</span>
+            </button>
+
+            <div class="mynote-group-divider">
+              <p class="mynote-group-label">멤버 및 설정</p>
+            </div>
+
+            <button type="button" class="mynote-hub-card is-profile" data-note-section="profile">
               <span class="mynote-hub-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -355,73 +245,29 @@
               </span>
               <span class="mynote-hub-main">
                 <span class="mynote-hub-top">
-                  <span class="mynote-hub-title">소모임</span>
-                  <span id="overviewSmallGroupMetric" class="mynote-hub-metric is-dot">
-                    <i id="overviewSmallGroupDot" class="mynote-status-dot is-idle" aria-hidden="true"></i>
-                    <span id="overviewSmallGroupMetricText">참여 전</span>
-                  </span>
+                  <span class="mynote-hub-title">내 정보 · 6bro 멤버</span>
+                  <span id="overviewProfileMetric" class="mynote-hub-metric">알림 꺼짐</span>
                 </span>
-                <p id="overviewSmallGroupSub" class="mynote-hub-sub">다락방 · 기도 모임</p>
+                <p id="overviewProfileSub" class="mynote-hub-sub">프로필 · 멤버 명단 · 알림 설정</p>
               </span>
-              <span class="mynote-hub-chevron" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </span>
-            </button>
-
-            <div class="mynote-group-divider">
-              <p class="mynote-group-label">계정 및 알림</p>
-            </div>
-
-            <button type="button" id="myNoteTabProfile" class="mynote-hub-card is-profile" data-note-section="profile">
-              <span class="mynote-hub-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-              </span>
-              <span class="mynote-hub-main">
-                <span class="mynote-hub-top">
-                  <span class="mynote-hub-title">내 정보</span>
-                  <span id="overviewProfileMetric" class="mynote-hub-metric is-dot">
-                    <i id="overviewProfileDot" class="mynote-status-dot is-idle" aria-hidden="true"></i>
-                    <span id="overviewProfileMetricText">알림 꺼짐</span>
-                  </span>
-                </span>
-                <p id="overviewProfileSub" class="mynote-hub-sub">둘러보기 중 · 로그인하고 기록 보관하기</p>
-              </span>
-              <span class="mynote-hub-chevron" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </span>
+              <span class="mynote-hub-chevron" aria-hidden="true">›</span>
             </button>
           </div>
 
-          <!-- 2단계 상세 뷰 1: 내 정보 & 묵상 알림 -->
-          <div id="myNoteProfileView" class="mynote-detail-section" hidden>
-            <div class="bible-subview-bar">
-              <button type="button" class="bible-back-btn" data-notes-back="menu">← 나의노트 메뉴로</button>
-              <span class="bible-subview-label">내 정보</span>
-            </div>
-            <div id="myNoteProfileRoot" class="mynote-profile-stack"></div>
-          </div>
-
-          <!-- 2단계 상세 뷰 2: 한구절 묵상 -->
+          <!-- 상세 1: 함께 보는 묵상 달력 -->
           <div id="myNoteQtView" class="mynote-detail-section" hidden>
             <div class="bible-subview-bar">
-              <button type="button" class="bible-back-btn" data-notes-back="menu">← 나의노트 메뉴로</button>
-              <span class="bible-subview-label">한구절 묵상</span>
+              <button type="button" class="bible-back-btn" data-notes-back="menu">← 우리의 노트로</button>
+              <span class="bible-subview-label">함께 보는 묵상 달력</span>
             </div>
             <article id="notesSummaryCard" class="paper-card notes-summary-card">
               <div class="card-header-row">
-                <p class="card-eyebrow">한구절 묵상 기록</p>
+                <p class="card-eyebrow">묵상 달력</p>
                 <span id="notesStreakBadge" class="streak-pill">오늘 묵상 시작 🌱</span>
               </div>
               <div id="notesMonthProgressWrap" class="notes-month-progress is-compact">
                 <div class="notes-month-progress-top">
-                  <span id="notesMonthProgressLabel" class="notes-month-progress-label">12월 묵상 달성률</span>
+                  <span id="notesMonthProgressLabel" class="notes-month-progress-label">12월 내 묵상 달성률</span>
                   <strong id="notesMonthProgressPct" class="notes-month-progress-pct">0%</strong>
                 </div>
                 <div class="progress-track" aria-hidden="true">
@@ -429,10 +275,9 @@
                 </div>
               </div>
               <div id="notesSummaryGrid" class="notes-summary-inline"></div>
-
-              <div class="bible-mode-switch" role="group" aria-label="묵상 보관함 보기 방식">
-                <button type="button" id="notesViewCalBtn" class="bible-mode-btn is-active" aria-pressed="true">달력 보기</button>
-                <button type="button" id="notesViewListBtn" class="bible-mode-btn" aria-pressed="false">묵상 보관함</button>
+              <div class="bible-mode-switch" role="group" aria-label="달력 보기 방식">
+                <button type="button" id="notesViewCalBtn" class="bible-mode-btn is-active" aria-pressed="true">공동 달력 보기</button>
+                <button type="button" id="notesViewListBtn" class="bible-mode-btn" aria-pressed="false">내 묵상 보관함</button>
               </div>
             </article>
 
@@ -452,142 +297,86 @@
                   </svg>
                 </button>
               </div>
-
               <div class="calendar-weekdays" aria-hidden="true">
-                <span class="is-sun">일</span>
-                <span>월</span>
-                <span>화</span>
-                <span>수</span>
-                <span>목</span>
-                <span>금</span>
-                <span class="is-sat">토</span>
+                <span class="is-sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="is-sat">토</span>
               </div>
-
-              <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="묵상 달력"></div>
-
+              <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="공동 묵상 달력"></div>
               <div class="calendar-legend">
-                <span class="legend-item"><i class="legend-dot is-completed"></i>묵상 완료</span>
-                <span class="legend-item"><i class="legend-dot is-activity"></i>필사·노트 기록</span>
+                <span class="legend-item"><i class="legend-dot is-completed"></i>내 묵상 완료</span>
+                <span class="legend-item"><i class="legend-dot is-bro"></i>함께 묵상한 인원</span>
               </div>
             </article>
 
             <article id="notesDetailCard" class="paper-card"></article>
           </div>
 
-          <!-- 2단계 상세 뷰 3: 성경통독 · 개역한글판 -->
-          <div id="myNoteKrvView" class="mynote-detail-section" hidden>
+          <!-- 상세 2: 공지 · 안내사항 -->
+          <div id="myNoteNoticesView" class="mynote-detail-section" hidden>
             <div class="bible-subview-bar">
-              <button type="button" class="bible-back-btn" data-notes-back="menu">← 나의노트 메뉴로</button>
-              <span class="bible-subview-label">성경통독</span>
+              <button type="button" class="bible-back-btn" data-notes-back="menu">← 우리의 노트로</button>
+              <span class="bible-subview-label">공지 · 안내사항</span>
             </div>
-            <div id="myNoteKrvList" class="mynote-krv-stack"></div>
+            <div id="myNoteNoticesRoot" class="sixbro-tab-stack"></div>
           </div>
 
-          <!-- 2단계 상세 뷰 4: 소모임 -->
-          <div id="myNoteSmallGroupView" class="mynote-detail-section" hidden>
+          <!-- 상세 3: 우리 사진첩 -->
+          <div id="myNoteAlbumView" class="mynote-detail-section" hidden>
             <div class="bible-subview-bar">
-              <button type="button" class="bible-back-btn" data-notes-back="menu">← 나의노트 메뉴로</button>
-              <span class="bible-subview-label">소모임</span>
+              <button type="button" class="bible-back-btn" data-notes-back="menu">← 우리의 노트로</button>
+              <span class="bible-subview-label">우리 사진첩</span>
             </div>
-            <div id="myNoteSmallGroupList" class="mynote-smallgroup-stack"></div>
-            <button type="button" id="openSmallGroupFromNotesBtn" class="mynote-smallgroup-guide-btn">
-              소모임 전체 보기 →
-            </button>
+            <div id="myNoteAlbumRoot" class="sixbro-tab-stack"></div>
+          </div>
+
+          <!-- 상세 4: 내 정보 · 6bro 멤버 -->
+          <div id="myNoteProfileView" class="mynote-detail-section" hidden>
+            <div class="bible-subview-bar">
+              <button type="button" class="bible-back-btn" data-notes-back="menu">← 우리의 노트로</button>
+              <span class="bible-subview-label">내 정보 · 6bro 멤버</span>
+            </div>
+            <div id="myNoteProfileRoot" class="mynote-profile-stack"></div>
           </div>
         </div>
-      </section>
-
-      <!-- 탭 4: 소모임 (다락방 & 기도모임) -->
-      <section id="panel-darakbang" class="tab-panel" role="tabpanel" aria-labelledby="tab-darakbang" hidden>
-        <div id="darakbangRoot" class="darakbang-stack"></div>
       </section>
     </main>
   </div>
 
-  <!-- 성경읽기 초기화 확인 모달 -->
-  <div id="confirmResetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle" aria-describedby="resetModalDesc" hidden>
-    <div class="modal-card">
-      <h2 id="resetModalTitle" class="modal-title">성경읽기 기록을 초기화할까요?</h2>
-      <p id="resetModalDesc" class="modal-desc"></p>
-      <div class="modal-actions">
-        <button type="button" id="cancelResetBtn" class="modal-btn modal-btn-cancel">취소</button>
-        <button type="button" id="confirmResetBtn" class="modal-btn modal-btn-danger">초기화하기</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 새 성경읽기 만들기 모달 -->
-  <div id="newPlanModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="newPlanModalTitle" hidden>
-    <div class="modal-card new-plan-modal-card">
-      <h2 id="newPlanModalTitle" class="modal-title">새 성경읽기 만들기</h2>
-
-      <div class="new-plan-field">
-        <label class="new-plan-label" for="newPlanScopeSelect">읽을 범위</label>
-        <select id="newPlanScopeSelect" class="bible-select">
-          <option value="all">성경 전체 (66권 · 1,189장)</option>
-          <option value="ot">구약 전체 (39권 · 929장)</option>
-          <option value="nt">신약 전체 (27권 · 260장)</option>
-          <option value="gospels">복음서 (마태~요한 · 89장)</option>
-          <option value="psalms_proverbs">시편·잠언 (181장)</option>
-        </select>
-      </div>
-
-      <div class="new-plan-field">
-        <span class="new-plan-label">목표 기간 (일수)</span>
-        <div class="plan-days-presets" role="group" aria-label="목표 기간 빠른 선택">
-          <button type="button" class="plan-day-preset-btn" data-days="30">30일</button>
-          <button type="button" class="plan-day-preset-btn" data-days="60">60일</button>
-          <button type="button" class="plan-day-preset-btn is-active" data-days="90">90일</button>
-          <button type="button" class="plan-day-preset-btn" data-days="180">180일</button>
-          <button type="button" class="plan-day-preset-btn" data-days="365">365일</button>
-        </div>
-        <div class="plan-days-custom-row">
-          <input type="number" id="newPlanDaysInput" class="plan-days-input" min="1" max="365" value="90" aria-label="목표 일수 직접 입력" />
-          <span class="plan-days-unit">일 동안 읽기</span>
-        </div>
-      </div>
-
-      <div id="newPlanPreviewBox" class="new-plan-preview">총 1,189장 · 하루 약 13.2장씩</div>
-
-      <div class="new-plan-field">
-        <label class="new-plan-label" for="newPlanTitleInput">통독표 이름</label>
-        <input type="text" id="newPlanTitleInput" class="plan-title-input" maxlength="40" placeholder="예: 성경 전체 90일 통독" />
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" id="cancelNewPlanBtn" class="modal-btn modal-btn-cancel">취소</button>
-        <button type="button" id="createNewPlanBtn" class="modal-btn modal-btn-primary">통독 시작하기</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 회원가입 / 로그인 화면 -->
+  <!-- 로그인 / 초대코드 회원가입 오버레이 (6bro 멤버 전용) -->
   <div id="authScreenOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="authScreenTitle" hidden>
     <div class="auth-card">
       <div class="auth-brand-wrap">
-        <img src="assets/werye-logo-light.png" alt="대한예수교장로회 위례교회" class="auth-logo logo-light" />
-        <img src="assets/werye-logo-dark.png" alt="대한예수교장로회 위례교회" class="auth-logo logo-dark" />
-        <h2 id="authScreenTitle" class="auth-title">한구절 묵상 &amp; 성경읽기</h2>
-        <p class="auth-subtitle auth-verse">"주의 말씀은 내 발에 등이요 내 길에 빛이니이다"<span class="auth-verse-ref">시편 119:105</span></p>
+        <img src="assets/6bro-logo-light.png?v=1" alt="6bro" class="auth-logo logo-light" />
+        <img src="assets/6bro-logo-dark.png?v=1" alt="6bro" class="auth-logo logo-dark" />
+        <h2 id="authScreenTitle" class="auth-title">26년 남자반 제자훈련</h2>
+        <p class="auth-subtitle auth-verse">"철이 철을 날카롭게 하는 것 같이 사람이 그 친구의 얼굴을 빛나게 하느니라"<span class="auth-verse-ref">잠언 27:17</span></p>
       </div>
 
-      <div class="auth-mode-tabs" role="group" aria-label="로그인 또는 회원가입 선택">
+      <div id="authModeTabs" class="auth-mode-tabs" role="group" aria-label="로그인 또는 회원가입 선택">
         <button type="button" id="authTabLoginBtn" class="auth-tab-btn is-active" aria-pressed="true">로그인</button>
         <button type="button" id="authTabSignupBtn" class="auth-tab-btn" aria-pressed="false">회원가입</button>
       </div>
 
+      <p id="authInviteNotice" class="auth-invite-notice" hidden>
+        26년 남자반 초대코드를 한 번만 입력하시면 바로 입장할 수 있어요.
+      </p>
+
       <form id="authForm" class="auth-form" novalidate>
         <div id="authNameField" class="new-plan-field" hidden>
-          <label class="new-plan-label" for="authNameInput">이름 (성도명)</label>
-          <input type="text" id="authNameInput" class="plan-title-input" placeholder="예: 홍길동" autocomplete="name" />
+          <label class="new-plan-label" for="authNameInput">이름 (성함 또는 닉네임)</label>
+          <input type="text" id="authNameInput" class="plan-title-input" maxlength="30" placeholder="예: 홍길동" autocomplete="name" />
         </div>
 
-        <div class="new-plan-field">
+        <div id="authInviteField" class="new-plan-field" hidden>
+          <label class="new-plan-label" for="authInviteInput">우리 반 초대코드</label>
+          <input type="text" id="authInviteInput" class="plan-title-input darakbang-code-input" maxlength="20" placeholder="예: 6BRO26" autocomplete="off" />
+        </div>
+
+        <div id="authEmailField" class="new-plan-field">
           <label class="new-plan-label" for="authEmailInput">이메일</label>
           <input type="email" id="authEmailInput" class="plan-title-input" placeholder="example@email.com" autocomplete="email" required />
         </div>
 
-        <div class="new-plan-field">
+        <div id="authPasswordField" class="new-plan-field">
           <label class="new-plan-label" for="authPasswordInput">비밀번호 (6자 이상)</label>
           <input type="password" id="authPasswordInput" class="plan-title-input" placeholder="비밀번호를 입력해 주세요" autocomplete="current-password" minlength="6" required />
         </div>
@@ -597,72 +386,207 @@
         <button type="submit" id="authSubmitBtn" class="auth-submit-btn">로그인하기</button>
       </form>
 
-      <button type="button" id="guestContinueBtn" class="auth-guest-btn">로그인 없이 먼저 둘러보기</button>
+      <button type="button" id="authLogoutOnlyBtn" class="auth-guest-btn" hidden>다른 계정으로 로그인</button>
     </div>
   </div>
 
-  <!-- 소모임 만들기 모달 (순장님/리더용) -->
-  <div id="darakbangCreateModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="darakbangCreateTitle" hidden>
-    <div class="modal-card new-plan-modal-card">
-      <h2 id="darakbangCreateTitle" class="modal-title">다락방 만들기 (순장님용)</h2>
-      <p id="darakbangCreateDesc" class="modal-desc">다락방 이름을 입력하시면 순원들이 입장할 수 있는 6자리 초대코드가 자동으로 발급됩니다.</p>
+  <!-- 은혜 나눔 작성 모달 -->
+  <div id="graceWriteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="graceWriteTitle" hidden>
+    <div class="modal-card new-plan-modal-card modal-scroll-card">
+      <h2 id="graceWriteTitle" class="modal-title">은혜 나누기</h2>
+      <p class="modal-desc">오늘 말씀이나 일상에서 받은 은혜와 감사를 편하게 올려주세요.</p>
 
       <div class="new-plan-field">
-        <label id="darakbangNameLabel" class="new-plan-label" for="darakbangNameInput">다락방 이름</label>
-        <input type="text" id="darakbangNameInput" class="plan-title-input" maxlength="30" placeholder="예: 사랑 다락방" />
+        <span class="new-plan-label">카테고리</span>
+        <div id="graceModalCatChips" class="sixbro-chip-grid"></div>
       </div>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="darakbangNoticeInput">공지사항 (선택)</label>
-        <textarea id="darakbangNoticeInput" class="qt-textarea" rows="3" placeholder="예: 매주 모임 시간이나 함께 나눌 공지사항을 자유롭게 적어주세요"></textarea>
+        <span class="new-plan-label">오늘의 마음 (선택)</span>
+        <div id="graceModalMoodChips" class="sixbro-chip-grid"></div>
       </div>
 
-      <div id="darakbangCreateError" class="auth-error-box" role="alert" hidden></div>
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="graceContentInput">나눔 내용</label>
+        <textarea id="graceContentInput" class="qt-textarea" rows="5" maxlength="2000" placeholder="예: 오늘 하루 감사했던 일, 말씀에서 붙든 한 문장을 나눠보세요."></textarea>
+      </div>
+
+      <div class="new-plan-field">
+        <span class="new-plan-label">사진 · 동영상 첨부 (선택)</span>
+        <div class="media-picker-row">
+          <label class="media-picker-btn" for="gracePhotoInput">
+            📷 사진 (최대 4장)
+            <input type="file" id="gracePhotoInput" accept="image/*" multiple hidden />
+          </label>
+          <label class="media-picker-btn" for="graceVideoInput">
+            🎬 짧은 동영상 (40MB 이하)
+            <input type="file" id="graceVideoInput" accept="video/mp4,video/quicktime,video/webm" hidden />
+          </label>
+        </div>
+        <input type="url" id="graceYoutubeInput" class="plan-title-input" style="margin-top:8px;" placeholder="긴 영상은 유튜브 링크 붙여넣기 (선택)" />
+        <div id="graceMediaPreview" class="draft-media-preview" hidden></div>
+      </div>
+
+      <div id="graceWriteError" class="auth-error-box" role="alert" hidden></div>
 
       <div class="modal-actions">
-        <button type="button" id="darakbangCreateCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
-        <button type="button" id="darakbangCreateSubmitBtn" class="modal-btn modal-btn-primary">방 만들기</button>
+        <button type="button" id="graceWriteCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="graceWriteSubmitBtn" class="modal-btn modal-btn-primary">은혜 올리기</button>
       </div>
     </div>
   </div>
 
-  <!-- 소모임 입장하기 모달 (순원/참여자용) -->
-  <div id="darakbangJoinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="darakbangJoinTitle" hidden>
+  <!-- 기도제목 작성 모달 -->
+  <div id="prayerWriteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="prayerWriteTitle" hidden>
     <div class="modal-card new-plan-modal-card">
-      <h2 id="darakbangJoinTitle" class="modal-title">다락방 입장하기 (순원용)</h2>
-      <p id="darakbangJoinDesc" class="modal-desc">순장님께 받은 영문·숫자 6자리 초대코드를 입력해 주세요.</p>
+      <h2 id="prayerWriteTitle" class="modal-title">새 기도제목 나누기</h2>
+      <p class="modal-desc">26년 남자반 형제들과 함께 기도할 제목을 나눠주세요.</p>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="darakbangJoinCodeInput">초대코드 (6자리)</label>
-        <input type="text" id="darakbangJoinCodeInput" class="plan-title-input darakbang-code-input" maxlength="10" placeholder="예: AB12CD" autocomplete="off" />
+        <label class="new-plan-label" for="prayerContentInput">기도제목</label>
+        <textarea id="prayerContentInput" class="qt-textarea" rows="5" maxlength="1000" placeholder="예: 이번 주 가정과 직장, 제자훈련의 은혜를 위해 함께 기도해 주세요."></textarea>
       </div>
 
-      <div id="darakbangJoinError" class="auth-error-box" role="alert" hidden></div>
+      <label class="qt-share-darakbang-row" for="prayerUrgentChk" style="margin-top:0;">
+        <input type="checkbox" id="prayerUrgentChk" class="qt-share-checkbox" />
+        <span class="qt-share-label"><strong>🔥 긴급기도</strong>로 상단에 강조 표시하기</span>
+      </label>
+
+      <div id="prayerWriteError" class="auth-error-box" role="alert" hidden></div>
 
       <div class="modal-actions">
-        <button type="button" id="darakbangJoinCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
-        <button type="button" id="darakbangJoinSubmitBtn" class="modal-btn modal-btn-primary">입장하기</button>
+        <button type="button" id="prayerWriteCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="prayerWriteSubmitBtn" class="modal-btn modal-btn-primary">기도제목 올리기</button>
       </div>
     </div>
   </div>
 
-  <!-- 새 기도제목 / 나눔 작성 모달 -->
-  <div id="darakbangPrayerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="darakbangPrayerTitle" hidden>
+  <!-- 기도 응답 간증 기록 모달 -->
+  <div id="prayerAnswerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="prayerAnswerTitle" hidden>
     <div class="modal-card new-plan-modal-card">
-      <h2 id="darakbangPrayerTitle" class="modal-title">새 기도제목 나누기</h2>
-      <p id="darakbangPrayerDesc" class="modal-desc">우리 다락방 순원들과 함께 기도할 제목을 나눠주세요.</p>
+      <h2 id="prayerAnswerTitle" class="modal-title">🎉 응답 간증 기록하기</h2>
+      <p class="modal-desc">하나님께서 어떻게 응답하셨는지 형제들과 함께 기쁨으로 나눠보세요.</p>
 
       <div class="new-plan-field">
-        <label id="darakbangPrayerLabel" class="new-plan-label" for="darakbangPrayerInput">기도제목</label>
-        <textarea id="darakbangPrayerInput" class="qt-textarea" rows="4" maxlength="500" placeholder="예: 이번 주 가족의 건강과 평안을 위해 함께 기도해 주세요."></textarea>
+        <label class="new-plan-label" for="prayerAnswerNoteInput">응답 간증 (선택)</label>
+        <textarea id="prayerAnswerNoteInput" class="qt-textarea" rows="4" maxlength="1000" placeholder="예: 기도해 주신 덕분에 잘 해결되었습니다. 감사합니다!"></textarea>
       </div>
 
-      <div id="darakbangPrayerError" class="auth-error-box" role="alert" hidden></div>
+      <div id="prayerAnswerError" class="auth-error-box" role="alert" hidden></div>
+
+      <div class="modal-actions" style="flex-wrap:wrap;">
+        <button type="button" id="prayerAnswerRevertBtn" class="modal-btn modal-btn-cancel" hidden>기도중으로 되돌리기</button>
+        <button type="button" id="prayerAnswerCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="prayerAnswerSubmitBtn" class="modal-btn modal-btn-primary">응답됨 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 공지 작성/수정 모달 -->
+  <div id="noticeWriteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="noticeModalTitle" hidden>
+    <div class="modal-card new-plan-modal-card">
+      <h2 id="noticeModalTitle" class="modal-title">공지·안내사항 올리기</h2>
+
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="noticeTitleInput">제목</label>
+        <input type="text" id="noticeTitleInput" class="plan-title-input" maxlength="60" placeholder="예: 12월 남자반 모임 일정 안내" />
+      </div>
+
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="noticeDateInput">모임 날짜 (선택 · D-day 표시)</label>
+        <input type="date" id="noticeDateInput" class="plan-title-input" />
+      </div>
+
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="noticeContentInput">내용</label>
+        <textarea id="noticeContentInput" class="qt-textarea" rows="5" maxlength="1500" placeholder="시간, 장소, 준비물 등 안내 내용을 자유롭게 적어주세요."></textarea>
+      </div>
+
+      <label class="qt-share-darakbang-row" for="noticePinnedChk" style="margin-top:0;">
+        <input type="checkbox" id="noticePinnedChk" class="qt-share-checkbox" />
+        <span class="qt-share-label"><strong>📌 상단에 고정</strong>하기</span>
+      </label>
+
+      <div id="noticeWriteError" class="auth-error-box" role="alert" hidden></div>
 
       <div class="modal-actions">
-        <button type="button" id="darakbangPrayerCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
-        <button type="button" id="darakbangPrayerSubmitBtn" class="modal-btn modal-btn-primary">기도제목 올리기</button>
+        <button type="button" id="noticeWriteCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="noticeWriteSubmitBtn" class="modal-btn modal-btn-primary">저장하기</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 우리 사진첩 업로드 모달 -->
+  <div id="albumUploadModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="albumUploadTitle" hidden>
+    <div class="modal-card new-plan-modal-card modal-scroll-card">
+      <h2 id="albumUploadTitle" class="modal-title">사진 · 동영상 올리기</h2>
+      <p class="modal-desc">함께 나눌 추억 사진(자동 용량 최적화), 짧은 영상, 유튜브 링크를 올려보세요.</p>
+
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="albumTitleInput">제목 (선택)</label>
+        <input type="text" id="albumTitleInput" class="plan-title-input" maxlength="50" placeholder="예: 제자훈련 12주차 식사 교제" />
+      </div>
+
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="albumDateInput">촬영 날짜</label>
+        <input type="date" id="albumDateInput" class="plan-title-input" />
+      </div>
+
+      <div class="new-plan-field">
+        <span class="new-plan-label">앨범 태그</span>
+        <div id="albumModalTagChips" class="sixbro-chip-grid"></div>
+      </div>
+
+      <div class="new-plan-field">
+        <span class="new-plan-label">사진 · 동영상 첨부</span>
+        <div class="media-picker-row">
+          <label class="media-picker-btn" for="albumPhotoInput">
+            📷 사진 (최대 6장)
+            <input type="file" id="albumPhotoInput" accept="image/*" multiple hidden />
+          </label>
+          <label class="media-picker-btn" for="albumVideoInput">
+            🎬 짧은 동영상 (40MB 이하)
+            <input type="file" id="albumVideoInput" accept="video/mp4,video/quicktime,video/webm" hidden />
+          </label>
+        </div>
+        <input type="url" id="albumYoutubeInput" class="plan-title-input" style="margin-top:8px;" placeholder="긴 영상은 유튜브 링크 붙여넣기 (선택)" />
+        <div id="albumMediaPreview" class="draft-media-preview" hidden></div>
+      </div>
+
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="albumCaptionInput">한 줄 설명 (선택)</label>
+        <textarea id="albumCaptionInput" class="qt-textarea" rows="3" maxlength="500" placeholder="그날의 기억을 짧게 남겨보세요."></textarea>
+      </div>
+
+      <div id="albumUploadError" class="auth-error-box" role="alert" hidden></div>
+
+      <div class="modal-actions">
+        <button type="button" id="albumUploadCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="albumUploadSubmitBtn" class="modal-btn modal-btn-primary">업로드하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 사진/동영상 전체화면 라이트박스 모달 -->
+  <div id="mediaLightboxModal" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="사진·영상 크게 보기" hidden>
+    <div class="lightbox-top-bar">
+      <span id="lightboxCounter" class="lightbox-counter" hidden>1 / 1</span>
+      <div class="lightbox-top-actions">
+        <a id="lightboxDownloadBtn" class="lightbox-icon-btn" href="#" target="_blank" rel="noopener noreferrer" download hidden>저장</a>
+        <button type="button" id="lightboxDeleteBtn" class="lightbox-icon-btn is-danger" hidden>삭제</button>
+        <button type="button" id="lightboxCloseBtn" class="lightbox-icon-btn" aria-label="닫기">✕</button>
+      </div>
+    </div>
+
+    <div class="lightbox-stage-wrap">
+      <button type="button" id="lightboxPrevBtn" class="lightbox-nav-btn is-prev" aria-label="이전" hidden>‹</button>
+      <div id="lightboxStage" class="lightbox-stage"></div>
+      <button type="button" id="lightboxNextBtn" class="lightbox-nav-btn is-next" aria-label="다음" hidden>›</button>
+    </div>
+
+    <div class="lightbox-bottom-panel">
+      <div id="lightboxMeta" class="lightbox-meta"></div>
+      <div id="lightboxCommentsWrap" hidden></div>
     </div>
   </div>
 
@@ -671,26 +595,12 @@
     <div class="modal-card install-guide-modal-card">
       <div class="install-guide-header">
         <h2 id="installGuideModalTitle" class="modal-title install-guide-title">홈 화면에 추가하는 방법</h2>
-        <p class="install-guide-subtitle">바탕화면에 꺼내두면 매일 앱처럼 바로 열고 알림도 안정적으로 받아요.</p>
+        <p class="install-guide-subtitle">바탕화면에 꺼내두면 매일 6bro 앱처럼 바로 열 수 있어요.</p>
       </div>
 
       <div class="install-os-tabs" role="tablist" aria-label="기기 선택">
-        <button
-          type="button"
-          id="installOsAndroidBtn"
-          class="install-os-tab is-active"
-          role="tab"
-          aria-selected="true"
-          aria-controls="installOsAndroidPanel"
-        >안드로이드 (갤럭시)</button>
-        <button
-          type="button"
-          id="installOsIosBtn"
-          class="install-os-tab"
-          role="tab"
-          aria-selected="false"
-          aria-controls="installOsIosPanel"
-        >아이폰 (iOS)</button>
+        <button type="button" id="installOsAndroidBtn" class="install-os-tab is-active" role="tab" aria-selected="true" aria-controls="installOsAndroidPanel">안드로이드 (갤럭시)</button>
+        <button type="button" id="installOsIosBtn" class="install-os-tab" role="tab" aria-selected="false" aria-controls="installOsIosPanel">아이폰 (iOS)</button>
       </div>
 
       <div class="install-kakao-tip" role="note">
@@ -699,43 +609,19 @@
 
       <div id="installOsAndroidPanel" class="install-os-panel" role="tabpanel" aria-labelledby="installOsAndroidBtn">
         <ol class="install-steps-list">
-          <li class="install-step-item">
-            <span class="install-step-num" aria-hidden="true">1</span>
-            <p class="install-step-text"><strong>Chrome / 삼성 인터넷</strong> 브라우저로 이 화면을 열어주세요.</p>
-          </li>
-          <li class="install-step-item">
-            <span class="install-step-num" aria-hidden="true">2</span>
-            <p class="install-step-text">화면 오른쪽 위 <strong>⋮ (메뉴)</strong> 버튼을 눌러주세요. <span class="install-step-sub">(삼성 인터넷은 오른쪽 아래 ≡ 메뉴)</span></p>
-          </li>
-          <li class="install-step-item">
-            <span class="install-step-num" aria-hidden="true">3</span>
-            <p class="install-step-text">메뉴에서 <strong>홈 화면에 추가 (또는 앱 설치)</strong>를 눌러주세요.</p>
-          </li>
-          <li class="install-step-item">
-            <span class="install-step-num" aria-hidden="true">4</span>
-            <p class="install-step-text">안내 창이 뜨면 <strong>추가</strong> 버튼을 눌러 바탕화면에 꺼내두세요.</p>
-          </li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">1</span><p class="install-step-text"><strong>Chrome / 삼성 인터넷</strong> 브라우저로 이 화면을 열어주세요.</p></li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">2</span><p class="install-step-text">오른쪽 위 <strong>⋮ (메뉴)</strong> 버튼을 눌러주세요.</p></li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">3</span><p class="install-step-text"><strong>홈 화면에 추가 (또는 앱 설치)</strong>를 눌러주세요.</p></li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">4</span><p class="install-step-text"><strong>추가</strong> 버튼을 누르면 바탕화면에 6bro 아이콘이 생겨요.</p></li>
         </ol>
       </div>
 
       <div id="installOsIosPanel" class="install-os-panel" role="tabpanel" aria-labelledby="installOsIosBtn" hidden>
         <ol class="install-steps-list">
-          <li class="install-step-item">
-            <span class="install-step-num" aria-hidden="true">1</span>
-            <p class="install-step-text">아이폰 기본 브라우저인 <strong>Safari(사파리)</strong>로 이 화면을 열어주세요.</p>
-          </li>
-          <li class="install-step-item">
-            <span class="install-step-num" aria-hidden="true">2</span>
-            <p class="install-step-text">화면 <strong>맨 아래 가운데 공유 버튼 (□↑)</strong>을 눌러주세요.</p>
-          </li>
-          <li class="install-step-item">
-            <span class="install-step-num" aria-hidden="true">3</span>
-            <p class="install-step-text">메뉴를 아래로 내려 <strong>홈 화면에 추가</strong>를 눌러주세요.</p>
-          </li>
-          <li class="install-step-item">
-            <span class="install-step-num" aria-hidden="true">4</span>
-            <p class="install-step-text"><strong>오른쪽 위 추가</strong> 버튼을 누르면 바탕화면에 바로 아이콘이 생겨요.</p>
-          </li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">1</span><p class="install-step-text"><strong>Safari(사파리)</strong>로 이 화면을 열어주세요.</p></li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">2</span><p class="install-step-text">화면 아래 가운데 <strong>공유 버튼 (□↑)</strong>을 눌러주세요.</p></li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">3</span><p class="install-step-text"><strong>홈 화면에 추가</strong>를 눌러주세요.</p></li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">4</span><p class="install-step-text">오른쪽 위 <strong>추가</strong> 버튼을 누르면 완료됩니다.</p></li>
         </ol>
       </div>
 
@@ -745,6 +631,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=44"></script>
+  <script type="module" src="js/main.js?v=1"></script>
 </body>
 </html>

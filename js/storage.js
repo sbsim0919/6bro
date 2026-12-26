@@ -1,17 +1,12 @@
-import { showToast } from "./utils.js?v=44";
+import { showToast } from "./utils.js?v=1";
 
 export const STORAGE_KEYS = {
-  theme: "qt_app_theme",
-  fontSize: "qt_app_font_size",
-  activeTab: "qt_app_active_tab",
-  records: "qt_app_records_v1",
-  bibleDone: "qt_app_bible_done_v1",
-  customPlans: "qt_app_custom_plans_v1",
-  activePlanId: "qt_app_active_plan_id",
-  hideInstallBanner: "qt_app_hide_install_banner",
-  guestMode: "qt_app_guest_mode",
-  weryeProgress: "qt_app_werye_progress_v1",
-  qtReminder: "qt_app_qt_reminder_v1"
+  theme: "sixbro_theme",
+  fontSize: "sixbro_font_size",
+  activeTab: "sixbro_active_tab",
+  records: "sixbro_records_v1",
+  hideInstallBanner: "sixbro_hide_install_banner",
+  qtReminder: "sixbro_qt_reminder_v1"
 };
 
 let warnedStorageError = false;
@@ -77,107 +72,38 @@ export function updateRecord(records, dateStr, patch) {
   return next;
 }
 
-export function loadBibleDoneSet() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.bibleDone);
-    if (!raw) return new Set();
-    const arr = JSON.parse(raw);
-    return Array.isArray(arr) ? new Set(arr.map(Number)) : new Set();
-  } catch {
-    return new Set();
-  }
-}
-
-export function saveBibleDoneSet(bibleDoneSet) {
-  return writeStorage(
-    STORAGE_KEYS.bibleDone,
-    JSON.stringify([...bibleDoneSet].sort((a, b) => a - b))
-  );
-}
-
-export function loadCustomPlans() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.customPlans);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveCustomPlans(plans) {
-  return writeStorage(STORAGE_KEYS.customPlans, JSON.stringify(plans));
-}
-
-export function loadWeryeProgress() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.weryeProgress);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-    const clean = {};
-    Object.keys(parsed).forEach((pid) => {
-      const item = parsed[pid];
-      if (!item || typeof item !== "object") return;
-      clean[pid] = {
-        joined: Boolean(item.joined),
-        checkedDates: Array.isArray(item.checkedDates)
-          ? [...new Set(item.checkedDates.map(String).filter(Boolean))].sort()
-          : []
-      };
-    });
-    return clean;
-  } catch {
-    return {};
-  }
-}
-
-export function saveWeryeProgress(progressMap) {
-  return writeStorage(STORAGE_KEYS.weryeProgress, JSON.stringify(progressMap || {}));
+export function hasAnyRecordActivity(rec) {
+  if (!rec) return false;
+  if (rec.completed || rec.copyDone) return true;
+  if (typeof rec.copyText === "string" && rec.copyText.trim()) return true;
+  if (typeof rec.noteText === "string" && rec.noteText.trim()) return true;
+  if (typeof rec.sermonNoteText === "string" && rec.sermonNoteText.trim()) return true;
+  if (Array.isArray(rec.blanks) && rec.blanks.some((b) => String(b || "").trim())) return true;
+  return false;
 }
 
 export function loadQtReminder() {
-  const fallback = { enabled: false, time: "06:00" };
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.qtReminder);
-    if (!raw) return fallback;
+    if (!raw) return { enabled: false, time: "07:00" };
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return fallback;
-    const timeStr = typeof parsed.time === "string" && /^\d{2}:\d{2}$/.test(parsed.time)
-      ? parsed.time
-      : "06:00";
     return {
-      enabled: Boolean(parsed.enabled),
-      time: timeStr
+      enabled: Boolean(parsed && parsed.enabled),
+      time: parsed && typeof parsed.time === "string" && /^\d{2}:\d{2}$/.test(parsed.time)
+        ? parsed.time
+        : "07:00"
     };
   } catch {
-    return fallback;
+    return { enabled: false, time: "07:00" };
   }
 }
 
-export function saveQtReminder({ enabled, time }) {
-  const safeTime = typeof time === "string" && /^\d{2}:\d{2}$/.test(time) ? time : "06:00";
-  return writeStorage(
-    STORAGE_KEYS.qtReminder,
-    JSON.stringify({
-      enabled: Boolean(enabled),
-      time: safeTime
-    })
-  );
-}
-
-export function hasAnyRecordActivity(rec) {
-  if (!rec) return false;
-  const hasBlanks =
-    Array.isArray(rec.blanks) &&
-    rec.blanks.some((b) => String(b || "").trim().length > 0);
-  return Boolean(
-    rec.completed ||
-      rec.copyDone ||
-      (rec.copyText && rec.copyText.trim()) ||
-      (rec.noteText && rec.noteText.trim()) ||
-      (rec.sermonNoteText && rec.sermonNoteText.trim()) ||
-      hasBlanks
-  );
+export function saveQtReminder(reminder) {
+  const safe = {
+    enabled: Boolean(reminder && reminder.enabled),
+    time: reminder && typeof reminder.time === "string" && /^\d{2}:\d{2}$/.test(reminder.time)
+      ? reminder.time
+      : "07:00"
+  };
+  return writeStorage(STORAGE_KEYS.qtReminder, JSON.stringify(safe));
 }

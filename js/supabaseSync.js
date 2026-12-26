@@ -1,9 +1,15 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=44";
-import { showToast } from "./utils.js?v=44";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=1";
+import { showToast } from "./utils.js?v=1";
+
+export const MEDIA_BUCKET = "sixbro-media";
+export const MAX_VIDEO_BYTES = 40 * 1024 * 1024; // 40MB
 
 let supabaseClient = null;
 let initPromise = null;
 const qtSaveTimers = new Map();
+const signedUrlCache = new Map(); // path -> { url, exp }
+const SIGNED_URL_TTL_SEC = 3600;
+const SIGNED_URL_CACHE_MS = 50 * 60 * 1000;
 
 export async function getSupabase() {
   if (supabaseClient) return supabaseClient;
@@ -29,17 +35,23 @@ export async function getSupabase() {
   return initPromise;
 }
 
-export function getUserDisplayName(user) {
+export function getUserDisplayName(user, member) {
+  if (member && member.display_name && String(member.display_name).trim()) {
+    return String(member.display_name).trim();
+  }
   if (!user) return "";
   const metaName = user.user_metadata && user.user_metadata.full_name;
   if (metaName && String(metaName).trim()) return String(metaName).trim();
   if (user.email) return user.email.split("@")[0];
-  return "성도";
+  return "형제";
 }
 
 export function translateAuthError(error) {
   const raw = String((error && error.message) || "").trim();
   const msg = raw.toLowerCase();
+  if (raw.includes("INVALID_INVITE_CODE")) {
+    return "초대코드가 올바르지 않습니다. 26년 남자반 초대코드를 다시 확인해 주세요.";
+  }
   if (msg.includes("invalid login credentials")) {
     return "이메일 또는 비밀번호가 올바르지 않습니다.";
   }
@@ -68,7 +80,63 @@ export function translateAuthError(error) {
   if (msg.includes("failed to fetch") || msg.includes("network") || raw.includes("인터넷 연결")) {
     return "서버에 연결할 수 없습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.";
   }
-  return "요청 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+  return raw || "요청 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+}
+
+// ---------- Auth & Membership ----------
+
+export async function verifyInviteCode(code) {
+  const sb = await getSupabase();
+  if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
+  const { data, error } = await sb.rpc("verify_invite_code", {
+    p_code: String(code || "").trim()
+  });
+  if (error) throw error;
+  return Boolean(data);
+}
+
+export async function joinSixBroWithCode(code, displayName) {
+  const sb = await getSupabase();
+  if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
+  const { data, error } = await sb.rpc("join_6bro_with_code", {
+    p_code: String(code || "").trim(),
+    p_display_name: String(displayName || "").trim() || "형제"
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchMyMembership(userId) {
+  const sb = await getSupabase();
+  if (!sb || !userId) return null;
+  const { data, error } = await sb
+    .from("group_members")
+    .select("*")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) return null;
+  return data || null;
+}
+
+export async function fetchAllMembers() {
+  const sb = await getSupabase();
+  if (!sb) return [];
+  const { data, error } = await sb
+    .from("group_members")
+    .select("*")
+    .order("joined_at", { ascending: true });
+  if (error || !Array.isArray(data)) return [];
+  return data;
+}
+
+export async function updateMyDisplayName(displayName) {
+  const sb = await getSupabase();
+  if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
+  const { data, error } = await sb.rpc("update_my_display_name", {
+    p_display_name: String(displayName || "").trim()
+  });
+  if (error) throw error;
+  return data;
 }
 
 export async function signUpWithEmail({ name, email, password }) {
@@ -77,9 +145,7 @@ export async function signUpWithEmail({ name, email, password }) {
   const { data, error } = await sb.auth.signUp({
     email,
     password,
-    options: {
-      data: { full_name: name }
-    }
+    options: { data: { full_name: name } }
   });
   if (error) throw error;
   return data;
@@ -99,23 +165,18 @@ export async function signOutUser() {
   await sb.auth.signOut();
 }
 
-export async function fetchUserAllData(userId) {
+// ---------- QT Records & Shared Daily Check-ins ----------
+
+export async function fetchUserQtRecords(userId) {
   const sb = await getSupabase();
-  if (!sb || !userId) return null;
-
-  const [qtRes, bibleRes, plansRes, weryeRes] = await Promise.all([
-    sb.from("qt_records").select("*").eq("user_id", userId),
-    sb.from("bible_reading_logs").select("*").eq("user_id", userId).eq("is_completed", true),
-    sb.from("custom_reading_plans").select("*").eq("user_id", userId).order("created_at", { ascending: true }),
-    sb.from("werye_program_progress").select("*").eq("user_id", userId)
-  ]);
-
-  if (qtRes.error || bibleRes.error || plansRes.error) {
-    return { error: qtRes.error || bibleRes.error || plansRes.error };
-  }
-
+  if (!sb || !userId) return { qtRecords: {} };
+  const { data, error } = await sb
+    .from("qt_records")
+    .select("*")
+    .eq("user_id", userId);
+  if (error) return { error };
   const qtRecords = {};
-  (qtRes.data || []).forEach((row) => {
+  (data || []).forEach((row) => {
     qtRecords[row.qt_date] = {
       copyText: row.verse_text || "",
       copyDone: Boolean(row.copy_done),
@@ -126,432 +187,375 @@ export async function fetchUserAllData(userId) {
       updatedAt: row.updated_at || row.created_at || null
     };
   });
-
-  const defaultDoneSet = new Set();
-  const planDoneMap = new Map();
-  (bibleRes.data || []).forEach((row) => {
-    const pid = row.plan_id || "default-365";
-    const dayNum = Number(row.day_num);
-    if (!dayNum) return;
-    if (pid === "default-365") {
-      defaultDoneSet.add(dayNum);
-    } else {
-      if (!planDoneMap.has(pid)) planDoneMap.set(pid, []);
-      planDoneMap.get(pid).push(dayNum);
-    }
-  });
-
-  const customPlans = (plansRes.data || []).map((row) => ({
-    id: row.plan_id,
-    title: row.title,
-    scope: row.scope,
-    totalDays: Number(row.total_days) || 90,
-    createdAt: row.created_at,
-    doneDays: (planDoneMap.get(row.plan_id) || []).sort((a, b) => a - b)
-  }));
-
-  const weryeProgress = {};
-  if (!weryeRes.error && Array.isArray(weryeRes.data)) {
-    weryeRes.data.forEach((row) => {
-      if (!row || !row.program_id) return;
-      weryeProgress[row.program_id] = {
-        joined: Boolean(row.is_joined),
-        checkedDates: Array.isArray(row.checked_dates)
-          ? [...new Set(row.checked_dates.map(String).filter(Boolean))].sort()
-          : []
-      };
-    });
-  }
-
-  return { qtRecords, defaultDoneSet, customPlans, weryeProgress };
-}
-
-export async function upsertWeryeProgressInDb(userId, programId, { joined, checkedDates }) {
-  if (!userId || !programId) return false;
-  const sb = await getSupabase();
-  if (!sb) return false;
-  const cleanDates = Array.isArray(checkedDates)
-    ? [...new Set(checkedDates.map(String).filter(Boolean))].sort()
-    : [];
-  const { error } = await sb.from("werye_program_progress").upsert(
-    {
-      user_id: userId,
-      program_id: programId,
-      is_joined: Boolean(joined),
-      checked_dates: cleanDates,
-      updated_at: new Date().toISOString()
-    },
-    { onConflict: "user_id,program_id" }
-  );
-  if (error) {
-    showToast("클라우드 저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
-    return false;
-  }
-  return true;
+  return { qtRecords };
 }
 
 export function scheduleQtUpsert(userId, dateStr, record) {
-  if (!userId || !dateStr) return;
-  if (qtSaveTimers.has(dateStr)) {
-    clearTimeout(qtSaveTimers.get(dateStr));
+  if (!userId || !dateStr || !record) return;
+  const key = `${userId}:${dateStr}`;
+  if (qtSaveTimers.has(key)) {
+    clearTimeout(qtSaveTimers.get(key));
   }
   const timer = setTimeout(async () => {
-    qtSaveTimers.delete(dateStr);
+    qtSaveTimers.delete(key);
     const sb = await getSupabase();
     if (!sb) return;
-    const payload = {
-      user_id: userId,
-      qt_date: dateStr,
-      verse_text: record.copyText || "",
-      reflection_text: record.noteText || "",
-      prayer_text: record.sermonNoteText || "",
-      copy_done: Boolean(record.copyDone),
-      blanks_json: Array.isArray(record.blanks) ? record.blanks : [],
-      is_completed: Boolean(record.completed),
-      updated_at: new Date().toISOString()
-    };
-    const { error } = await sb
-      .from("qt_records")
-      .upsert(payload, { onConflict: "user_id,qt_date" });
+    const { error } = await sb.from("qt_records").upsert(
+      {
+        user_id: userId,
+        qt_date: dateStr,
+        verse_text: record.copyText || "",
+        reflection_text: record.noteText || "",
+        prayer_text: record.sermonNoteText || "",
+        copy_done: Boolean(record.copyDone),
+        blanks_json: Array.isArray(record.blanks) ? record.blanks : [],
+        is_completed: Boolean(record.completed),
+        updated_at: new Date().toISOString()
+      },
+      { onConflict: "user_id,qt_date" }
+    );
     if (error) {
-      showToast("클라우드 저장 중 오류가 발생했습니다. SQL 테이블 설정을 확인해 주세요.");
+      showToast("묵상 기록 동기화에 잠시 실패했습니다. 인터넷 연결을 확인해 주세요.");
     }
-  }, 350);
-  qtSaveTimers.set(dateStr, timer);
+  }, 500);
+  qtSaveTimers.set(key, timer);
 }
 
 export async function deleteQtRecordFromDb(userId, dateStr) {
-  if (!userId || !dateStr) return true;
-  const sb = await getSupabase();
-  if (!sb) return false;
-  const { error } = await sb
-    .from("qt_records")
-    .delete()
-    .eq("user_id", userId)
-    .eq("qt_date", dateStr);
-  return !error;
-}
-
-export async function syncBibleDayInDb(userId, planId, dayNum, refInfo, isCompleted) {
-  if (!userId) return;
-  const sb = await getSupabase();
-  if (!sb) return;
-
-  if (isCompleted) {
-    await sb.from("bible_reading_logs").upsert(
-      {
-        user_id: userId,
-        plan_id: planId,
-        day_num: dayNum,
-        book_name: (refInfo && refInfo.bookName) || "",
-        chapter: Number((refInfo && refInfo.chapter) || 1),
-        is_completed: true,
-        updated_at: new Date().toISOString()
-      },
-      { onConflict: "user_id,plan_id,day_num" }
-    );
-  } else {
-    await sb
-      .from("bible_reading_logs")
-      .delete()
-      .eq("user_id", userId)
-      .eq("plan_id", planId)
-      .eq("day_num", dayNum);
-  }
-}
-
-export async function resetBiblePlanInDb(userId, planId) {
-  if (!userId) return;
-  const sb = await getSupabase();
-  if (!sb) return;
-  await sb
-    .from("bible_reading_logs")
-    .delete()
-    .eq("user_id", userId)
-    .eq("plan_id", planId);
-}
-
-export async function upsertCustomPlanInDb(userId, plan) {
-  if (!userId || !plan) return;
-  const sb = await getSupabase();
-  if (!sb) return;
-  await sb.from("custom_reading_plans").upsert(
-    {
-      user_id: userId,
-      plan_id: plan.id,
-      title: plan.title,
-      scope: plan.scope,
-      total_days: Number(plan.totalDays) || 90
-    },
-    { onConflict: "user_id,plan_id" }
-  );
-}
-
-export async function deleteCustomPlanInDb(userId, planId) {
-  if (!userId || !planId) return;
+  if (!userId || !dateStr) return;
   const sb = await getSupabase();
   if (!sb) return;
   await Promise.all([
-    sb.from("custom_reading_plans").delete().eq("user_id", userId).eq("plan_id", planId),
-    sb.from("bible_reading_logs").delete().eq("user_id", userId).eq("plan_id", planId)
+    sb.from("qt_records").delete().eq("user_id", userId).eq("qt_date", dateStr),
+    sb.from("qt_daily_checkins").delete().eq("user_id", userId).eq("qt_date", dateStr)
   ]);
 }
 
-/* ==========================================================================
-   다락방 (소그룹 묵상·기도 나눔) Supabase API
-   ========================================================================== */
-
-function sortSmallGroupMembers(members) {
-  if (!Array.isArray(members)) return [];
-  return [...members].sort((a, b) => {
-    const aIsLeader = a && a.role === "leader" ? 0 : 1;
-    const bIsLeader = b && b.role === "leader" ? 0 : 1;
-    if (aIsLeader !== bIsLeader) return aIsLeader - bIsLeader;
-    const aTime = a && a.joined_at ? Date.parse(a.joined_at) : 0;
-    const bTime = b && b.joined_at ? Date.parse(b.joined_at) : 0;
-    return aTime - bTime;
-  });
-}
-
-export async function fetchMySmallGroups(userId) {
-  const emptyResult = { darakbang: null, prayerGroup: null };
-  if (!userId) return emptyResult;
+export async function syncQtDailyCheckin(userId, qtDate, displayName, isCompleted) {
   const sb = await getSupabase();
-  if (!sb) return emptyResult;
-
-  const { data: memberships, error: memErr } = await sb
-    .from("darakbang_members")
-    .select("id, darakbang_id, user_id, display_name, role, joined_at")
-    .eq("user_id", userId)
-    .order("joined_at", { ascending: false });
-
-  if (memErr || !Array.isArray(memberships) || !memberships.length) {
-    return emptyResult;
+  if (!sb || !userId || !qtDate) return false;
+  if (isCompleted) {
+    const { error } = await sb.from("qt_daily_checkins").upsert(
+      {
+        user_id: userId,
+        qt_date: qtDate,
+        display_name: displayName || "형제",
+        completed_at: new Date().toISOString()
+      },
+      { onConflict: "user_id,qt_date" }
+    );
+    return !error;
   }
-
-  const roomIds = [...new Set(memberships.map((m) => m.darakbang_id).filter(Boolean))];
-  if (!roomIds.length) return emptyResult;
-
-  const [roomsRes, allMembersRes] = await Promise.all([
-    sb
-      .from("darakbangs")
-      .select("id, name, invite_code, notice, leader_id, room_type, created_at")
-      .in("id", roomIds),
-    sb
-      .from("darakbang_members")
-      .select("darakbang_id, user_id, display_name, role, joined_at")
-      .in("darakbang_id", roomIds)
-      .order("joined_at", { ascending: true })
-  ]);
-
-  if (roomsRes.error || !Array.isArray(roomsRes.data)) {
-    return emptyResult;
-  }
-
-  const roomMap = new Map(roomsRes.data.map((r) => [r.id, r]));
-  const membersByRoom = new Map();
-  (allMembersRes.data || []).forEach((m) => {
-    if (!membersByRoom.has(m.darakbang_id)) membersByRoom.set(m.darakbang_id, []);
-    membersByRoom.get(m.darakbang_id).push({
-      user_id: m.user_id,
-      display_name: m.display_name,
-      role: m.role,
-      joined_at: m.joined_at
-    });
-  });
-
-  const result = { darakbang: null, prayerGroup: null };
-  for (const membership of memberships) {
-    const room = roomMap.get(membership.darakbang_id);
-    if (!room) continue;
-    const type = room.room_type === "prayer_group" ? "prayer_group" : "darakbang";
-    const sortedMembers = sortSmallGroupMembers(membersByRoom.get(room.id) || []);
-    const info = {
-      room,
-      membership,
-      memberCount: sortedMembers.length || 1,
-      members: sortedMembers
-    };
-    if (type === "prayer_group") {
-      if (!result.prayerGroup) result.prayerGroup = info;
-    } else {
-      if (!result.darakbang) result.darakbang = info;
-    }
-    if (result.darakbang && result.prayerGroup) break;
-  }
-
-  return result;
-}
-
-export async function createDarakbangRoom({
-  name,
-  notice = "",
-  displayName = "순장",
-  roomType = "darakbang"
-}) {
-  const sb = await getSupabase();
-  if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
-
-  const { data, error } = await sb.rpc("create_darakbang_room", {
-    p_name: name,
-    p_notice: notice,
-    p_display_name: displayName,
-    p_room_type: roomType === "prayer_group" ? "prayer_group" : "darakbang"
-  });
-  if (error) throw error;
-  return Array.isArray(data) ? data[0] : data;
-}
-
-export async function joinDarakbangByCode({
-  inviteCode,
-  displayName = "성도",
-  expectedRoomType = null
-}) {
-  const sb = await getSupabase();
-  if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
-
-  const { data, error } = await sb.rpc("join_darakbang_by_code", {
-    p_invite_code: inviteCode,
-    p_display_name: displayName,
-    p_expected_room_type: expectedRoomType || null
-  });
-  if (error) throw error;
-  return Array.isArray(data) ? data[0] : data;
-}
-
-export async function updateDarakbangNotice(darakbangId, notice) {
-  const sb = await getSupabase();
-  if (!sb || !darakbangId) return false;
   const { error } = await sb
-    .from("darakbangs")
-    .update({ notice: String(notice || "").trim() })
-    .eq("id", darakbangId);
-  return !error;
-}
-
-export async function leaveDarakbang(darakbangId, userId) {
-  const sb = await getSupabase();
-  if (!sb || !darakbangId || !userId) return false;
-  const { error } = await sb
-    .from("darakbang_members")
+    .from("qt_daily_checkins")
     .delete()
-    .eq("darakbang_id", darakbangId)
-    .eq("user_id", userId);
+    .eq("user_id", userId)
+    .eq("qt_date", qtDate);
   return !error;
 }
 
-export async function fetchDarakbangFeed(darakbangId, postType, currentUserId) {
+export async function fetchMonthQtCheckins(yearMonth) {
   const sb = await getSupabase();
-  if (!sb || !darakbangId) return [];
-
-  const postsRes = await sb
-    .from("darakbang_posts")
+  if (!sb || !yearMonth) return [];
+  const [y, m] = yearMonth.split("-").map(Number);
+  const lastDay = new Date(y, m, 0).getDate();
+  const start = `${yearMonth}-01`;
+  const end = `${yearMonth}-${String(lastDay).padStart(2, "0")}`;
+  const { data, error } = await sb
+    .from("qt_daily_checkins")
     .select("*")
-    .eq("darakbang_id", darakbangId)
-    .eq("post_type", postType)
-    .order("created_at", { ascending: false })
-    .limit(60);
-
-  if (postsRes.error) return [];
-  const posts = postsRes.data || [];
-  if (!posts.length) return [];
-
-  const postIds = posts.map((p) => p.id).filter(Boolean);
-  if (!postIds.length) {
-    return posts.map((post) => ({
-      ...post,
-      prayCount: 0,
-      userPrayed: false,
-      comments: []
-    }));
-  }
-
-  const [reactionsRes, commentsRes] = await Promise.all([
-    sb
-      .from("post_reactions")
-      .select("id, post_id, user_id, reaction_type")
-      .eq("darakbang_id", darakbangId)
-      .eq("reaction_type", "pray")
-      .in("post_id", postIds),
-    sb
-      .from("post_comments")
-      .select("id, post_id, user_id, author_name, content, created_at")
-      .eq("darakbang_id", darakbangId)
-      .in("post_id", postIds)
-      .order("created_at", { ascending: true })
-  ]);
-
-  const reactions = reactionsRes.data || [];
-  const comments = commentsRes.data || [];
-
-  const reactionMap = new Map();
-  reactions.forEach((r) => {
-    if (!reactionMap.has(r.post_id)) {
-      reactionMap.set(r.post_id, { count: 0, userPrayed: false });
-    }
-    const entry = reactionMap.get(r.post_id);
-    entry.count += 1;
-    if (r.user_id === currentUserId) entry.userPrayed = true;
-  });
-
-  const commentMap = new Map();
-  comments.forEach((c) => {
-    if (!commentMap.has(c.post_id)) commentMap.set(c.post_id, []);
-    commentMap.get(c.post_id).push(c);
-  });
-
-  return posts.map((post) => {
-    const rx = reactionMap.get(post.id) || { count: 0, userPrayed: false };
-    return {
-      ...post,
-      prayCount: rx.count,
-      userPrayed: rx.userPrayed,
-      comments: commentMap.get(post.id) || []
-    };
-  });
+    .gte("qt_date", start)
+    .lte("qt_date", end)
+    .order("completed_at", { ascending: true });
+  if (error || !Array.isArray(data)) return [];
+  return data;
 }
 
-export async function fetchSharedQtDates(darakbangId, userId) {
+export async function fetchSharedQtDates(userId) {
   const sb = await getSupabase();
-  if (!sb || !darakbangId || !userId) return new Set();
+  if (!sb || !userId) return new Set();
   const { data, error } = await sb
-    .from("darakbang_posts")
+    .from("grace_posts")
     .select("qt_date")
-    .eq("darakbang_id", darakbangId)
     .eq("user_id", userId)
-    .eq("post_type", "qt");
-  if (error || !data) return new Set();
+    .eq("category", "qt")
+    .not("qt_date", "is", null);
+  if (error || !Array.isArray(data)) return new Set();
   return new Set(data.map((r) => r.qt_date).filter(Boolean));
 }
 
-export async function upsertDarakbangQtPost({
-  darakbangId,
+export async function fetchSharedQtPostsByDate(qtDate) {
+  const sb = await getSupabase();
+  if (!sb || !qtDate) return [];
+  const { data, error } = await sb
+    .from("grace_posts")
+    .select("*")
+    .eq("category", "qt")
+    .eq("qt_date", qtDate)
+    .order("created_at", { ascending: false });
+  if (error || !Array.isArray(data)) return [];
+  return data;
+}
+
+// ---------- Media Upload & Signed URL Cache (sixbro-media) ----------
+
+export async function compressImageFile(file, maxDim = 1600, quality = 0.82) {
+  if (!file || !file.type.startsWith("image/") || file.type === "image/gif") {
+    return file;
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        if (width >= height) {
+          height = Math.round((height * maxDim) / width);
+          width = maxDim;
+        } else {
+          width = Math.round((width * maxDim) / height);
+          height = maxDim;
+        }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (blob && blob.size > 0 && blob.size < file.size) {
+            resolve(blob);
+          } else if (blob && width !== img.naturalWidth) {
+            resolve(blob);
+          } else {
+            resolve(file);
+          }
+        },
+        "image/jpeg",
+        quality
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+    img.src = objectUrl;
+  });
+}
+
+function makeRandomToken() {
+  return Math.random().toString(36).slice(2, 10);
+}
+
+export async function uploadMediaFile(file, { section = "grace", userId }) {
+  const sb = await getSupabase();
+  if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
+  if (!userId) throw new Error("로그인이 필요합니다.");
+  if (!file) throw new Error("업로드할 파일이 없습니다.");
+
+  const isImage = file.type && file.type.startsWith("image/");
+  const isVideo = file.type && file.type.startsWith("video/");
+  if (!isImage && !isVideo) {
+    throw new Error("사진(JPG/PNG/WebP/GIF) 또는 동영상(MP4/MOV/WebM) 파일만 업로드할 수 있어요.");
+  }
+
+  let uploadBlob = file;
+  let contentType = file.type;
+  let ext = "jpg";
+
+  if (isImage) {
+    if (file.type === "image/gif") {
+      ext = "gif";
+    } else if (file.type === "image/png" && file.size < 350 * 1024) {
+      ext = "png";
+    } else {
+      uploadBlob = await compressImageFile(file, 1600, 0.82);
+      contentType = uploadBlob.type || "image/jpeg";
+      ext = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
+    }
+  } else {
+    if (file.size > MAX_VIDEO_BYTES) {
+      throw new Error("동영상은 40MB 이하만 직접 올릴 수 있어요. 긴 영상은 유튜브 링크로 첨부해 주세요!");
+    }
+    if (file.type === "video/quicktime") ext = "mov";
+    else if (file.type === "video/webm") ext = "webm";
+    else ext = "mp4";
+  }
+
+  const safeSection = section === "album" ? "album" : "grace";
+  const path = `${safeSection}/${userId}/${Date.now()}-${makeRandomToken()}.${ext}`;
+
+  const { error } = await sb.storage.from(MEDIA_BUCKET).upload(path, uploadBlob, {
+    contentType,
+    upsert: false
+  });
+  if (error) {
+    throw new Error(`파일 업로드 실패: ${error.message || "잠시 후 다시 시도해 주세요."}`);
+  }
+
+  return {
+    type: isVideo ? "video" : "image",
+    path,
+    name: file.name || `media.${ext}`,
+    size: uploadBlob.size || file.size || 0
+  };
+}
+
+export async function createSignedMediaUrls(paths) {
+  const result = {};
+  const unique = [...new Set((paths || []).filter((p) => typeof p === "string" && p.trim()))];
+  if (!unique.length) return result;
+
+  const now = Date.now();
+  const missing = [];
+  unique.forEach((p) => {
+    const cached = signedUrlCache.get(p);
+    if (cached && cached.exp > now) {
+      result[p] = cached.url;
+    } else {
+      missing.push(p);
+    }
+  });
+
+  if (!missing.length) return result;
+  const sb = await getSupabase();
+  if (!sb) return result;
+
+  const { data, error } = await sb.storage
+    .from(MEDIA_BUCKET)
+    .createSignedUrls(missing, SIGNED_URL_TTL_SEC);
+  if (error || !Array.isArray(data)) return result;
+
+  data.forEach((item) => {
+    if (item && item.path && item.signedUrl) {
+      result[item.path] = item.signedUrl;
+      signedUrlCache.set(item.path, {
+        url: item.signedUrl,
+        exp: now + SIGNED_URL_CACHE_MS
+      });
+    }
+  });
+  return result;
+}
+
+export async function deleteMediaFiles(paths) {
+  const clean = [...new Set((paths || []).filter((p) => typeof p === "string" && p.trim()))];
+  if (!clean.length) return;
+  const sb = await getSupabase();
+  if (!sb) return;
+  clean.forEach((p) => signedUrlCache.delete(p));
+  try {
+    await sb.storage.from(MEDIA_BUCKET).remove(clean);
+  } catch {
+    // Best-effort cleanup
+  }
+}
+
+// ---------- Grace Sharing (은혜 나눔) ----------
+
+export async function fetchGracePosts({ category = "all" } = {}) {
+  const sb = await getSupabase();
+  if (!sb) return [];
+
+  let q = sb
+    .from("grace_posts")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(120);
+  if (category && category !== "all") {
+    q = q.eq("category", category);
+  }
+  const { data: posts, error } = await q;
+  if (error || !Array.isArray(posts) || !posts.length) return [];
+
+  const postIds = posts.map((p) => p.id);
+  const [reactRes, commentRes] = await Promise.all([
+    sb.from("grace_reactions").select("*").in("post_id", postIds),
+    sb.from("grace_comments").select("*").in("post_id", postIds).order("created_at", { ascending: true })
+  ]);
+
+  const reactMap = new Map();
+  if (!reactRes.error && Array.isArray(reactRes.data)) {
+    reactRes.data.forEach((r) => {
+      if (!reactMap.has(r.post_id)) reactMap.set(r.post_id, []);
+      reactMap.get(r.post_id).push(r);
+    });
+  }
+
+  const commentMap = new Map();
+  if (!commentRes.error && Array.isArray(commentRes.data)) {
+    commentRes.data.forEach((c) => {
+      if (!commentMap.has(c.post_id)) commentMap.set(c.post_id, []);
+      commentMap.get(c.post_id).push(c);
+    });
+  }
+
+  return posts.map((p) => ({
+    ...p,
+    media_items: Array.isArray(p.media_items) ? p.media_items : [],
+    reactions: reactMap.get(p.id) || [],
+    comments: commentMap.get(p.id) || []
+  }));
+}
+
+export async function createGracePost({
+  userId,
+  authorName,
+  category = "grace",
+  mood = "",
+  content,
+  mediaItems = []
+}) {
+  const sb = await getSupabase();
+  if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
+  const { data, error } = await sb
+    .from("grace_posts")
+    .insert({
+      user_id: userId,
+      author_name: authorName || "형제",
+      category,
+      mood: mood || "",
+      content: String(content || "").trim(),
+      media_items: Array.isArray(mediaItems) ? mediaItems : []
+    })
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function upsertQtGracePost({
   userId,
   authorName,
   qtDate,
-  verseRef = "",
-  verseText = "",
-  content = ""
+  verseRef,
+  verseText,
+  content
 }) {
   const sb = await getSupabase();
-  if (!sb || !darakbangId || !userId || !qtDate) return false;
+  if (!sb || !userId || !qtDate) return false;
   const trimmed = String(content || "").trim();
   if (!trimmed) return false;
 
   const { data: existing } = await sb
-    .from("darakbang_posts")
+    .from("grace_posts")
     .select("id")
-    .eq("darakbang_id", darakbangId)
     .eq("user_id", userId)
-    .eq("post_type", "qt")
+    .eq("category", "qt")
     .eq("qt_date", qtDate)
     .maybeSingle();
 
   if (existing && existing.id) {
     const { error } = await sb
-      .from("darakbang_posts")
+      .from("grace_posts")
       .update({
-        author_name: authorName || "성도",
+        author_name: authorName || "형제",
         verse_ref: verseRef || "",
         verse_text: verseText || "",
         content: trimmed,
@@ -561,136 +565,401 @@ export async function upsertDarakbangQtPost({
     return !error;
   }
 
-  const { error } = await sb.from("darakbang_posts").insert({
-    darakbang_id: darakbangId,
+  const { error } = await sb.from("grace_posts").insert({
     user_id: userId,
-    author_name: authorName || "성도",
-    post_type: "qt",
+    author_name: authorName || "형제",
+    category: "qt",
+    mood: "",
     qt_date: qtDate,
     verse_ref: verseRef || "",
     verse_text: verseText || "",
-    content: trimmed
+    content: trimmed,
+    media_items: []
   });
   return !error;
 }
 
-export async function deleteDarakbangQtPost({ darakbangId, userId, qtDate }) {
+export async function deleteQtGracePost({ userId, qtDate }) {
   const sb = await getSupabase();
-  if (!sb || !darakbangId || !userId || !qtDate) return false;
+  if (!sb || !userId || !qtDate) return false;
   const { error } = await sb
-    .from("darakbang_posts")
+    .from("grace_posts")
     .delete()
-    .eq("darakbang_id", darakbangId)
     .eq("user_id", userId)
-    .eq("post_type", "qt")
+    .eq("category", "qt")
     .eq("qt_date", qtDate);
   return !error;
 }
 
-export async function createDarakbangPrayerPost({ darakbangId, userId, authorName, content }) {
-  const sb = await getSupabase();
-  if (!sb || !darakbangId || !userId) return { error: new Error("로그인이 필요합니다.") };
-  const trimmed = String(content || "").trim();
-  if (!trimmed) return { error: new Error("기도제목을 입력해 주세요.") };
-
-  return sb.from("darakbang_posts").insert({
-    darakbang_id: darakbangId,
-    user_id: userId,
-    author_name: authorName || "성도",
-    post_type: "prayer",
-    content: trimmed
-  });
-}
-
-export async function createSmallGroupSharingPost({ darakbangId, userId, authorName, content }) {
-  const sb = await getSupabase();
-  if (!sb || !darakbangId || !userId) return { error: new Error("로그인이 필요합니다.") };
-  const trimmed = String(content || "").trim();
-  if (!trimmed) return { error: new Error("나눔 내용을 입력해 주세요.") };
-
-  return sb.from("darakbang_posts").insert({
-    darakbang_id: darakbangId,
-    user_id: userId,
-    author_name: authorName || "성도",
-    post_type: "qt",
-    qt_date: null,
-    verse_ref: "",
-    verse_text: "",
-    content: trimmed
-  });
-}
-
-export async function deleteDarakbangPost(postId) {
+export async function deleteGracePost(postId, mediaItems = []) {
   const sb = await getSupabase();
   if (!sb || !postId) return false;
-  const { error } = await sb.from("darakbang_posts").delete().eq("id", postId);
-  return !error;
+  const { error } = await sb.from("grace_posts").delete().eq("id", postId);
+  if (error) return false;
+  const paths = (mediaItems || [])
+    .filter((m) => m && (m.type === "image" || m.type === "video") && m.path)
+    .map((m) => m.path);
+  if (paths.length) await deleteMediaFiles(paths);
+  return true;
 }
 
-export async function togglePostPrayReaction({ postId, darakbangId, userId, currentlyPrayed }) {
+export async function toggleGraceReaction({ postId, userId, userName, reactionType, hasReacted }) {
   const sb = await getSupabase();
-  if (!sb || !postId || !darakbangId || !userId) return false;
-
-  if (currentlyPrayed) {
+  if (!sb) return false;
+  if (hasReacted) {
     const { error } = await sb
-      .from("post_reactions")
+      .from("grace_reactions")
       .delete()
       .eq("post_id", postId)
       .eq("user_id", userId)
-      .eq("reaction_type", "pray");
+      .eq("reaction_type", reactionType);
     return !error;
   }
-
-  const { error } = await sb.from("post_reactions").insert({
+  const { error } = await sb.from("grace_reactions").insert({
     post_id: postId,
-    darakbang_id: darakbangId,
     user_id: userId,
-    reaction_type: "pray"
+    user_name: userName || "형제",
+    reaction_type: reactionType
   });
   return !error;
 }
 
-export async function addPostComment({ postId, darakbangId, userId, authorName, content }) {
+export async function addGraceComment({ postId, userId, authorName, content }) {
   const sb = await getSupabase();
-  if (!sb || !postId || !darakbangId || !userId) return { error: new Error("로그인이 필요합니다.") };
-  const trimmed = String(content || "").trim();
-  if (!trimmed) return { error: new Error("댓글 내용을 입력해 주세요.") };
-
-  return sb.from("post_comments").insert({
-    post_id: postId,
-    darakbang_id: darakbangId,
-    user_id: userId,
-    author_name: authorName || "성도",
-    content: trimmed
-  });
+  if (!sb) return null;
+  const { data, error } = await sb
+    .from("grace_comments")
+    .insert({
+      post_id: postId,
+      user_id: userId,
+      author_name: authorName || "형제",
+      content: String(content || "").trim()
+    })
+    .select("*")
+    .single();
+  if (error) return null;
+  return data;
 }
 
-export async function deletePostComment(commentId) {
+export async function deleteGraceComment(commentId) {
   const sb = await getSupabase();
   if (!sb || !commentId) return false;
-  const { error } = await sb.from("post_comments").delete().eq("id", commentId);
+  const { error } = await sb.from("grace_comments").delete().eq("id", commentId);
   return !error;
 }
 
-/* ==========================================================================
-   사용자 맞춤 한구절 묵상 Web Push 알림 구독 API
-   ========================================================================== */
+// ---------- Prayer Sharing (기도나눔) ----------
+
+export async function fetchPrayerRequests({ status = "all" } = {}) {
+  const sb = await getSupabase();
+  if (!sb) return [];
+
+  let q = sb
+    .from("prayer_requests")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(150);
+  if (status === "praying" || status === "answered") {
+    q = q.eq("status", status);
+  }
+  const { data: prayers, error } = await q;
+  if (error || !Array.isArray(prayers) || !prayers.length) return [];
+
+  const prayerIds = prayers.map((p) => p.id);
+  const [reactRes, commentRes] = await Promise.all([
+    sb.from("prayer_reactions").select("*").in("prayer_id", prayerIds),
+    sb.from("prayer_comments").select("*").in("prayer_id", prayerIds).order("created_at", { ascending: true })
+  ]);
+
+  const reactMap = new Map();
+  if (!reactRes.error && Array.isArray(reactRes.data)) {
+    reactRes.data.forEach((r) => {
+      if (!reactMap.has(r.prayer_id)) reactMap.set(r.prayer_id, []);
+      reactMap.get(r.prayer_id).push(r);
+    });
+  }
+
+  const commentMap = new Map();
+  if (!commentRes.error && Array.isArray(commentRes.data)) {
+    commentRes.data.forEach((c) => {
+      if (!commentMap.has(c.prayer_id)) commentMap.set(c.prayer_id, []);
+      commentMap.get(c.prayer_id).push(c);
+    });
+  }
+
+  return prayers.map((p) => ({
+    ...p,
+    reactions: reactMap.get(p.id) || [],
+    comments: commentMap.get(p.id) || []
+  }));
+}
+
+export async function createPrayerRequest({ userId, authorName, content, isUrgent = false }) {
+  const sb = await getSupabase();
+  if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
+  const { data, error } = await sb
+    .from("prayer_requests")
+    .insert({
+      user_id: userId,
+      author_name: authorName || "형제",
+      content: String(content || "").trim(),
+      is_urgent: Boolean(isUrgent),
+      status: "praying"
+    })
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function updatePrayerStatus(prayerId, { status, answerNote = "" }) {
+  const sb = await getSupabase();
+  if (!sb || !prayerId) return false;
+  const isAnswered = status === "answered";
+  const { error } = await sb
+    .from("prayer_requests")
+    .update({
+      status: isAnswered ? "answered" : "praying",
+      answer_note: isAnswered ? String(answerNote || "").trim() : "",
+      answered_at: isAnswered ? new Date().toISOString() : null,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", prayerId);
+  return !error;
+}
+
+export async function deletePrayerRequest(prayerId) {
+  const sb = await getSupabase();
+  if (!sb || !prayerId) return false;
+  const { error } = await sb.from("prayer_requests").delete().eq("id", prayerId);
+  return !error;
+}
+
+export async function togglePrayerReaction({ prayerId, userId, userName, hasReacted }) {
+  const sb = await getSupabase();
+  if (!sb) return false;
+  if (hasReacted) {
+    const { error } = await sb
+      .from("prayer_reactions")
+      .delete()
+      .eq("prayer_id", prayerId)
+      .eq("user_id", userId);
+    return !error;
+  }
+  const { error } = await sb.from("prayer_reactions").insert({
+    prayer_id: prayerId,
+    user_id: userId,
+    user_name: userName || "형제"
+  });
+  return !error;
+}
+
+export async function addPrayerComment({ prayerId, userId, authorName, content }) {
+  const sb = await getSupabase();
+  if (!sb) return null;
+  const { data, error } = await sb
+    .from("prayer_comments")
+    .insert({
+      prayer_id: prayerId,
+      user_id: userId,
+      author_name: authorName || "형제",
+      content: String(content || "").trim()
+    })
+    .select("*")
+    .single();
+  if (error) return null;
+  return data;
+}
+
+export async function deletePrayerComment(commentId) {
+  const sb = await getSupabase();
+  if (!sb || !commentId) return false;
+  const { error } = await sb.from("prayer_comments").delete().eq("id", commentId);
+  return !error;
+}
+
+// ---------- Notices (공지·안내사항) ----------
+
+export async function fetchGroupNotices() {
+  const sb = await getSupabase();
+  if (!sb) return [];
+  const { data, error } = await sb
+    .from("group_notices")
+    .select("*")
+    .order("is_pinned", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error || !Array.isArray(data)) return [];
+  return data;
+}
+
+export async function createGroupNotice({ userId, authorName, title, content, eventDate, isPinned }) {
+  const sb = await getSupabase();
+  if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
+  const { data, error } = await sb
+    .from("group_notices")
+    .insert({
+      user_id: userId,
+      author_name: authorName || "형제",
+      title: String(title || "").trim(),
+      content: String(content || "").trim(),
+      event_date: eventDate || null,
+      is_pinned: Boolean(isPinned)
+    })
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function updateGroupNotice(noticeId, patch) {
+  const sb = await getSupabase();
+  if (!sb || !noticeId) return false;
+  const payload = { updated_at: new Date().toISOString() };
+  if (typeof patch.title === "string") payload.title = patch.title.trim();
+  if (typeof patch.content === "string") payload.content = patch.content.trim();
+  if ("event_date" in patch) payload.event_date = patch.event_date || null;
+  if ("is_pinned" in patch) payload.is_pinned = Boolean(patch.is_pinned);
+  const { error } = await sb.from("group_notices").update(payload).eq("id", noticeId);
+  return !error;
+}
+
+export async function deleteGroupNotice(noticeId) {
+  const sb = await getSupabase();
+  if (!sb || !noticeId) return false;
+  const { error } = await sb.from("group_notices").delete().eq("id", noticeId);
+  return !error;
+}
+
+// ---------- Album (우리 사진첩) ----------
+
+export async function fetchAlbumItems() {
+  const sb = await getSupabase();
+  if (!sb) return [];
+  const { data: items, error } = await sb
+    .from("album_items")
+    .select("*")
+    .order("taken_date", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(120);
+  if (error || !Array.isArray(items) || !items.length) return [];
+
+  const ids = items.map((i) => i.id);
+  const { data: comments } = await sb
+    .from("album_comments")
+    .select("*")
+    .in("album_id", ids)
+    .order("created_at", { ascending: true });
+
+  const commentMap = new Map();
+  if (Array.isArray(comments)) {
+    comments.forEach((c) => {
+      if (!commentMap.has(c.album_id)) commentMap.set(c.album_id, []);
+      commentMap.get(c.album_id).push(c);
+    });
+  }
+
+  return items.map((i) => ({
+    ...i,
+    media_items: Array.isArray(i.media_items) ? i.media_items : [],
+    comments: commentMap.get(i.id) || []
+  }));
+}
+
+export async function createAlbumItem({
+  userId,
+  authorName,
+  title,
+  caption,
+  albumTag = "모임",
+  takenDate,
+  mediaItems = []
+}) {
+  const sb = await getSupabase();
+  if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
+  const { data, error } = await sb
+    .from("album_items")
+    .insert({
+      user_id: userId,
+      author_name: authorName || "형제",
+      title: String(title || "").trim(),
+      caption: String(caption || "").trim(),
+      album_tag: albumTag || "모임",
+      taken_date: takenDate || new Date().toISOString().slice(0, 10),
+      media_items: Array.isArray(mediaItems) ? mediaItems : []
+    })
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteAlbumItem(albumId, mediaItems = []) {
+  const sb = await getSupabase();
+  if (!sb || !albumId) return false;
+  const { error } = await sb.from("album_items").delete().eq("id", albumId);
+  if (error) return false;
+  const paths = (mediaItems || [])
+    .filter((m) => m && (m.type === "image" || m.type === "video") && m.path)
+    .map((m) => m.path);
+  if (paths.length) await deleteMediaFiles(paths);
+  return true;
+}
+
+export async function addAlbumComment({ albumId, userId, authorName, content }) {
+  const sb = await getSupabase();
+  if (!sb) return null;
+  const { data, error } = await sb
+    .from("album_comments")
+    .insert({
+      album_id: albumId,
+      user_id: userId,
+      author_name: authorName || "형제",
+      content: String(content || "").trim()
+    })
+    .select("*")
+    .single();
+  if (error) return null;
+  return data;
+}
+
+export async function deleteAlbumComment(commentId) {
+  const sb = await getSupabase();
+  if (!sb || !commentId) return false;
+  const { error } = await sb.from("album_comments").delete().eq("id", commentId);
+  return !error;
+}
+
+// ---------- Push Reminder Settings ----------
+
+export async function fetchUserReminderSetting(userId) {
+  const sb = await getSupabase();
+  if (!sb || !userId) return null;
+  const { data, error } = await sb
+    .from("push_subscriptions")
+    .select("reminder_time, is_enabled")
+    .eq("user_id", userId)
+    .order("updated_at", { ascending: false })
+    .limit(1);
+  if (error || !Array.isArray(data) || !data.length) return null;
+  return {
+    enabled: Boolean(data[0].is_enabled),
+    time: typeof data[0].reminder_time === "string" ? data[0].reminder_time : "07:00"
+  };
+}
 
 export async function upsertPushSubscriptionInDb(
   userId,
-  { endpoint, p256dh, authKey, reminderTime = "06:00", isEnabled = true }
+  { endpoint, p256dh, authKey, reminderTime, isEnabled }
 ) {
-  if (!userId || !endpoint || !p256dh || !authKey) return false;
   const sb = await getSupabase();
-  if (!sb) return false;
-
+  if (!sb || !userId || !endpoint) return false;
   const { error } = await sb.from("push_subscriptions").upsert(
     {
       user_id: userId,
-      endpoint: String(endpoint),
-      p256dh: String(p256dh),
-      auth_key: String(authKey),
-      reminder_time: String(reminderTime || "06:00"),
+      endpoint,
+      p256dh,
+      auth_key: authKey,
+      reminder_time: reminderTime || "07:00",
       timezone: "Asia/Seoul",
       is_enabled: Boolean(isEnabled),
       updated_at: new Date().toISOString()
@@ -701,67 +970,25 @@ export async function upsertPushSubscriptionInDb(
 }
 
 export async function updateReminderTimeInDb(userId, { reminderTime, isEnabled }) {
-  if (!userId) return false;
   const sb = await getSupabase();
-  if (!sb) return false;
-
-  const patch = {
-    updated_at: new Date().toISOString()
-  };
-  if (typeof reminderTime === "string" && /^\d{2}:\d{2}$/.test(reminderTime)) {
-    patch.reminder_time = reminderTime;
-  }
-  if (typeof isEnabled === "boolean") {
-    patch.is_enabled = isEnabled;
-  }
-
+  if (!sb || !userId) return false;
   const { error } = await sb
     .from("push_subscriptions")
-    .update(patch)
+    .update({
+      reminder_time: reminderTime || "07:00",
+      is_enabled: Boolean(isEnabled),
+      updated_at: new Date().toISOString()
+    })
     .eq("user_id", userId);
   return !error;
 }
 
 export async function disablePushSubscriptionInDb(userId, endpoint) {
-  if (!userId) return false;
   const sb = await getSupabase();
-  if (!sb) return false;
-
-  let query = sb
+  if (!sb || !userId || !endpoint) return;
+  await sb
     .from("push_subscriptions")
-    .update({
-      is_enabled: false,
-      updated_at: new Date().toISOString()
-    })
-    .eq("user_id", userId);
-
-  if (endpoint) {
-    query = query.eq("endpoint", String(endpoint));
-  }
-
-  const { error } = await query;
-  return !error;
-}
-
-export async function fetchUserReminderSetting(userId) {
-  if (!userId) return null;
-  const sb = await getSupabase();
-  if (!sb) return null;
-
-  const { data, error } = await sb
-    .from("push_subscriptions")
-    .select("reminder_time, is_enabled")
+    .update({ is_enabled: false, updated_at: new Date().toISOString() })
     .eq("user_id", userId)
-    .order("updated_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (error || !data) return null;
-  return {
-    enabled: Boolean(data.is_enabled),
-    time:
-      typeof data.reminder_time === "string" && /^\d{2}:\d{2}$/.test(data.reminder_time)
-        ? data.reminder_time
-        : "06:00"
-  };
+    .eq("endpoint", endpoint);
 }

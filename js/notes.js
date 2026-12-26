@@ -1,37 +1,38 @@
-import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js?v=44";
+import {
+  escapeHtml,
+  formatKoreanDate,
+  formatShortDate,
+  formatRelativeTime,
+  getDdayLabel,
+  getInitials,
+  getTodayLocalIso,
+  showToast,
+  calcStreakDays
+} from "./utils.js?v=1";
 import {
   getRecord,
   hasAnyRecordActivity,
   persistRecords,
   saveQtReminder
-} from "./storage.js?v=44";
+} from "./storage.js?v=1";
 import {
   deleteQtRecordFromDb,
   getUserDisplayName,
+  fetchMonthQtCheckins,
+  fetchSharedQtPostsByDate,
+  fetchGroupNotices,
+  createGroupNotice,
+  updateGroupNotice,
+  deleteGroupNotice,
+  updateMyDisplayName,
+  fetchAllMembers,
   upsertPushSubscriptionInDb,
   updateReminderTimeInDb
-} from "./supabaseSync.js?v=44";
-import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=44";
-
-const AVAILABLE_MONTHS = ["2026-11", "2026-12"];
-
-const SCOPE_LABELS = {
-  all: "성경 전체",
-  ot: "구약 전체",
-  nt: "신약 전체",
-  gospels: "복음서",
-  psalms_proverbs: "시편·잠언"
-};
-
-function formatShortPct(done, total) {
-  if (!total || done <= 0) return "0%";
-  const pct = (done / total) * 100;
-  if (pct < 1) return `${pct.toFixed(1)}%`;
-  return `${Math.round(pct)}%`;
-}
+} from "./supabaseSync.js?v=1";
+import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=1";
 
 function formatKoreanTimeOption(timeStr) {
-  const safe = typeof timeStr === "string" && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : "06:00";
+  const safe = typeof timeStr === "string" && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : "07:00";
   const [hStr, mStr] = safe.split(":");
   const h = Number(hStr);
   const period = h < 12 ? "오전" : "오후";
@@ -57,78 +58,40 @@ function urlBase64ToUint8Array(base64String) {
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
   const rawData = window.atob(base64);
   const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; i += 1) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
+  for (let i = 0; i < rawData.length; i += 1) outputArray[i] = rawData.charCodeAt(i);
   return outputArray;
-}
-
-function detectReminderEnv() {
-  const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
-  const isInApp = /KAKAOTALK|NAVER|FBAN|FBAV|Instagram|Line/i.test(ua);
-  const isIOS =
-    /iPad|iPhone|iPod/i.test(ua) ||
-    (typeof navigator !== "undefined" &&
-      navigator.platform === "MacIntel" &&
-      navigator.maxTouchPoints > 1);
-  const isStandalone =
-    (typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(display-mode: standalone)").matches) ||
-    (typeof window !== "undefined" && window.navigator && window.navigator.standalone === true);
-
-  if (isInApp) {
-    return {
-      type: "inapp",
-      message: "카카오톡 안에서는 알림이 지원되지 않아요. 우측 하단 ··· → 다른 브라우저로 열기 후 켜주세요."
-    };
-  }
-  if (isIOS && !isStandalone) {
-    return {
-      type: "ios-browser",
-      message: "아이폰은 Safari 하단 공유(□↑) → '홈 화면에 추가'로 설치한 앱에서 알림을 켤 수 있어요."
-    };
-  }
-  return {
-    type: "normal",
-    message: "홈 화면에 추가해 두시면 매일 설정한 시간에 더 안정적으로 알림이 울려요."
-  };
 }
 
 export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks = {}) {
   const {
-    onOpenKrvPlan = null,
-    onOpenAuth = null,
     onSignOut = null,
-    onOpenDarakbang = null,
-    onOpenSmallGroup = null,
-    onOpenInstallGuide = null
+    onOpenInstallGuide = null,
+    albumModule = null,
+    onMemberNameUpdated = null
   } = callbacks;
 
-  const myNoteMenuSection = document.getElementById("myNoteMenuSection");
+  const menuSection = document.getElementById("myNoteMenuSection");
   const menuCards = document.querySelectorAll(".mynote-hub-card[data-note-section]");
-  const notesBackBtns = document.querySelectorAll('[data-notes-back="menu"]');
-  const overviewQtMetric = document.getElementById("overviewQtMetric");
-  const overviewQtSub = document.getElementById("overviewQtSub");
-  const overviewQtProgressFill = document.getElementById("overviewQtProgressFill");
-  const overviewKrvMetric = document.getElementById("overviewKrvMetric");
-  const overviewKrvSub = document.getElementById("overviewKrvSub");
-  const overviewKrvProgressFill = document.getElementById("overviewKrvProgressFill");
-  const overviewSmallGroupDot = document.getElementById("overviewSmallGroupDot");
-  const overviewSmallGroupMetricText = document.getElementById("overviewSmallGroupMetricText");
-  const overviewSmallGroupSub = document.getElementById("overviewSmallGroupSub");
-  const overviewProfileDot = document.getElementById("overviewProfileDot");
-  const overviewProfileMetricText = document.getElementById("overviewProfileMetricText");
+  const backBtns = document.querySelectorAll('[data-notes-back="menu"]');
+
+  const overviewCalMetric = document.getElementById("overviewCalMetric");
+  const overviewCalSub = document.getElementById("overviewCalSub");
+  const overviewCalFill = document.getElementById("overviewCalProgressFill");
+  const overviewNoticeMetric = document.getElementById("overviewNoticeMetric");
+  const overviewNoticeSub = document.getElementById("overviewNoticeSub");
+  const overviewAlbumMetric = document.getElementById("overviewAlbumMetric");
+  const overviewAlbumSub = document.getElementById("overviewAlbumSub");
+  const overviewAlbumThumbs = document.getElementById("overviewAlbumThumbs");
+  const overviewProfileMetric = document.getElementById("overviewProfileMetric");
   const overviewProfileSub = document.getElementById("overviewProfileSub");
 
-  const myNoteQtView = document.getElementById("myNoteQtView");
-  const myNoteKrvView = document.getElementById("myNoteKrvView");
-  const myNoteSmallGroupView = document.getElementById("myNoteSmallGroupView");
-  const myNoteProfileView = document.getElementById("myNoteProfileView");
-  const myNoteKrvList = document.getElementById("myNoteKrvList");
-  const myNoteSmallGroupList = document.getElementById("myNoteSmallGroupList");
-  const myNoteProfileRoot = document.getElementById("myNoteProfileRoot");
-  const openSmallGroupFromNotesBtn = document.getElementById("openSmallGroupFromNotesBtn");
+  const calView = document.getElementById("myNoteQtView");
+  const noticesView = document.getElementById("myNoteNoticesView");
+  const albumView = document.getElementById("myNoteAlbumView");
+  const profileView = document.getElementById("myNoteProfileView");
+
+  const noticesRoot = document.getElementById("myNoteNoticesRoot");
+  const profileRoot = document.getElementById("myNoteProfileRoot");
 
   const notesSummaryGrid = document.getElementById("notesSummaryGrid");
   const prevMonthBtn = document.getElementById("prevMonthBtn");
@@ -144,30 +107,43 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
   const notesMonthProgressPct = document.getElementById("notesMonthProgressPct");
   const notesMonthProgressFill = document.getElementById("notesMonthProgressFill");
 
-  let activeNoteSection = "menu"; // "menu" | "profile" | "qt" | "krv" | "smallgroup"
-  let notesViewMode = "calendar"; // "calendar" | "list"
+  // Notice modal
+  const noticeModal = document.getElementById("noticeWriteModal");
+  const noticeModalTitle = document.getElementById("noticeModalTitle");
+  const noticeTitleInput = document.getElementById("noticeTitleInput");
+  const noticeDateInput = document.getElementById("noticeDateInput");
+  const noticeContentInput = document.getElementById("noticeContentInput");
+  const noticePinnedChk = document.getElementById("noticePinnedChk");
+  const noticeError = document.getElementById("noticeWriteError");
+  const noticeCancelBtn = document.getElementById("noticeWriteCancelBtn");
+  const noticeSubmitBtn = document.getElementById("noticeWriteSubmitBtn");
 
-  function getActiveKrvProgress() {
-    const custom = (state.customPlans || []).find((p) => p.id === state.activePlanId);
-    if (custom) {
-      const total = Math.max(1, Number(custom.totalDays) || 1);
-      const done = Array.isArray(custom.doneDays) ? custom.doneDays.length : 0;
-      const rawTitle = (custom.title || "맞춤 통독").trim();
-      const shortTitle = rawTitle.length > 14 ? `${rawTitle.slice(0, 14)}…` : rawTitle;
-      return { done, total, pct: Math.min(100, (done / total) * 100), shortTitle };
-    }
-    const total = (state.readingPlanDays && state.readingPlanDays.length) || 365;
-    const done = state.bibleDoneSet ? state.bibleDoneSet.size : 0;
-    return { done, total, pct: Math.min(100, (done / total) * 100), shortTitle: "365일 통독표" };
+  let activeSection = "menu"; // "menu" | "calendar" | "notices" | "album" | "profile"
+  let notesViewMode = "calendar"; // "calendar" | "list"
+  let monthCheckins = []; // [{user_id, qt_date, display_name}]
+  let selectedDateSharedPosts = [];
+  let notices = [];
+  let editingNoticeId = null;
+
+  function getAvailableMonths() {
+    const set = new Set(state.qtEntries.map((e) => String(e.date || "").slice(0, 7)).filter((x) => /^\d{4}-\d{2}$/.test(x)));
+    if (!set.size) return ["2026-11", "2026-12"];
+    return [...set].sort();
   }
 
-  function getCurrentMonthQtStats() {
-    const ym = AVAILABLE_MONTHS[state.calendarMonthIndex] || "2026-12";
+  function getCurrentYm() {
+    const months = getAvailableMonths();
+    if (state.calendarMonthIndex < 0) state.calendarMonthIndex = 0;
+    if (state.calendarMonthIndex >= months.length) state.calendarMonthIndex = months.length - 1;
+    return months[state.calendarMonthIndex];
+  }
+
+  function getMonthQtStats() {
+    const ym = getCurrentYm();
     const monthEntries = state.qtEntries.filter((e) => e.date.startsWith(ym));
     let completedCount = 0;
     let copyDoneCount = 0;
     let noteCount = 0;
-
     monthEntries.forEach((e) => {
       const rec = state.qtRecords[e.date];
       if (!rec) return;
@@ -177,173 +153,147 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
         noteCount += 1;
       }
     });
-
     const totalMonthDays = monthEntries.length || 1;
     const monthPct = Math.round((completedCount / totalMonthDays) * 100);
     return { ym, monthEntries, completedCount, copyDoneCount, noteCount, totalMonthDays, monthPct };
   }
 
-  function setStatusDotState(dotEl, stateClass) {
-    if (!dotEl) return;
-    dotEl.classList.remove("is-done", "is-active", "is-pending", "is-idle");
-    dotEl.classList.add(stateClass);
-  }
-
-  function getSmallGroupMeta() {
-    const user = state.currentUser;
-    const darakbangRoom = state.darakbang && state.darakbang.room ? state.darakbang.room : null;
-    const darakbangMembership =
-      state.darakbang && state.darakbang.membership ? state.darakbang.membership : null;
-    const darakbangCount = (state.darakbang && state.darakbang.memberCount) || 0;
-    const isDarakbangLeader = Boolean(
-      darakbangRoom &&
-        user &&
-        (darakbangRoom.leader_id === user.id ||
-          (darakbangMembership && darakbangMembership.role === "leader"))
-    );
-    const darakbangRole = isDarakbangLeader ? "순장" : "순원";
-
-    const prayerRoom = state.prayerGroup && state.prayerGroup.room ? state.prayerGroup.room : null;
-    const prayerMembership =
-      state.prayerGroup && state.prayerGroup.membership ? state.prayerGroup.membership : null;
-    const prayerCount = (state.prayerGroup && state.prayerGroup.memberCount) || 0;
-    const isPrayerLeader = Boolean(
-      prayerRoom &&
-        user &&
-        (prayerRoom.leader_id === user.id ||
-          (prayerMembership && prayerMembership.role === "leader"))
-    );
-    const prayerRole = isPrayerLeader ? "리더" : "참여자";
-
-    return {
-      darakbangRoom,
-      darakbangCount,
-      darakbangRole,
-      isDarakbangLeader,
-      prayerRoom,
-      prayerCount,
-      prayerRole,
-      isPrayerLeader
-    };
+  async function refreshHubData() {
+    if (!state.currentUser || !state.member) return;
+    const ym = getCurrentYm();
+    const [checkins, fetchedNotices, members] = await Promise.all([
+      fetchMonthQtCheckins(ym),
+      fetchGroupNotices(),
+      fetchAllMembers()
+    ]);
+    monthCheckins = checkins;
+    notices = fetchedNotices;
+    state.members = members;
+    if (albumModule) {
+      await albumModule.refreshSummaryOnly();
+    }
+    renderOverviewCards();
+    if (activeSection === "calendar") {
+      selectedDateSharedPosts = await fetchSharedQtPostsByDate(state.selectedCalendarDate);
+      renderCalendarView();
+    } else if (activeSection === "notices") {
+      renderNoticesView();
+    } else if (activeSection === "album" && albumModule) {
+      albumModule.render();
+    } else if (activeSection === "profile") {
+      renderProfileView();
+    }
   }
 
   function renderOverviewCards() {
-    // 1. 한구절 묵상
-    const { completedCount, monthPct } = getCurrentMonthQtStats();
+    const { completedCount, monthPct } = getMonthQtStats();
     const streakDays = calcStreakDays(state.qtRecords);
-    if (overviewQtMetric) {
-      overviewQtMetric.textContent = `연속 ${streakDays}일`;
-      overviewQtMetric.classList.toggle("is-highlight", streakDays >= 1);
+    const totalCheckinCount = monthCheckins.length;
+
+    if (overviewCalMetric) overviewCalMetric.textContent = `연속 ${streakDays}일`;
+    if (overviewCalSub) {
+      overviewCalSub.textContent = totalCheckinCount > 0
+        ? `우리 반 이번 달 ${totalCheckinCount}회 묵상 · 내 완료 ${completedCount}일`
+        : completedCount > 0
+          ? `내 이번 달 ${completedCount}일 묵상 완료`
+          : "함께 매일 한구절 묵상을 체크해 보세요";
     }
-    if (overviewQtSub) {
-      overviewQtSub.textContent =
-        completedCount > 0 ? `이번 달 ${completedCount}일 묵상 완료` : "오늘 첫 묵상을 시작해 보세요";
+    if (overviewCalFill) overviewCalFill.style.width = `${Math.min(100, Math.max(0, monthPct))}%`;
+
+    if (overviewNoticeMetric) {
+      overviewNoticeMetric.textContent = `${notices.length}건`;
     }
-    if (overviewQtProgressFill) {
-      overviewQtProgressFill.style.width = `${Math.min(100, Math.max(0, monthPct))}%`;
+    if (overviewNoticeSub) {
+      const top = notices[0];
+      overviewNoticeSub.textContent = top
+        ? `${top.is_pinned ? "📌 " : ""}${top.title}`
+        : "모임 일정과 안내사항을 올려보세요";
     }
 
-    // 2. 성경통독
-    const krv = getActiveKrvProgress();
-    if (overviewKrvMetric) {
-      overviewKrvMetric.textContent = formatShortPct(krv.done, krv.total);
-      overviewKrvMetric.classList.toggle("is-highlight", krv.done > 0);
+    const albumSum = albumModule ? albumModule.getCachedSummary() : { totalCount: 0, previewUrls: [] };
+    if (overviewAlbumMetric) overviewAlbumMetric.textContent = `${albumSum.totalCount}개`;
+    if (overviewAlbumSub) {
+      overviewAlbumSub.textContent = albumSum.totalCount > 0
+        ? "사진 · 동영상 · 은혜 나눔 모아보기"
+        : "첫 모임 사진을 함께 올려보세요";
     }
-    if (overviewKrvSub) {
-      overviewKrvSub.textContent = `${krv.shortTitle} · ${krv.done} / ${krv.total}일 완료`;
-    }
-    if (overviewKrvProgressFill) {
-      overviewKrvProgressFill.style.width = `${Math.min(100, Math.max(0, krv.pct))}%`;
-    }
-
-    // 3. 소모임
-    const sg = getSmallGroupMeta();
-    const joinedSgCount = (sg.darakbangRoom ? 1 : 0) + (sg.prayerRoom ? 1 : 0);
-    if (joinedSgCount === 0) {
-      setStatusDotState(overviewSmallGroupDot, "is-idle");
-      if (overviewSmallGroupMetricText) overviewSmallGroupMetricText.textContent = "참여 전";
-      if (overviewSmallGroupSub) overviewSmallGroupSub.textContent = "다락방 · 기도 모임";
-    } else if (joinedSgCount === 1) {
-      setStatusDotState(overviewSmallGroupDot, "is-active");
-      if (overviewSmallGroupMetricText) overviewSmallGroupMetricText.textContent = "1개 참여 중";
-      if (overviewSmallGroupSub) {
-        overviewSmallGroupSub.textContent = sg.darakbangRoom
-          ? `${sg.darakbangRoom.name} (${sg.darakbangRole}) · ${sg.darakbangCount}명`
-          : `${sg.prayerRoom.name} (${sg.prayerRole}) · ${sg.prayerCount}명`;
-      }
-    } else {
-      setStatusDotState(overviewSmallGroupDot, "is-active");
-      if (overviewSmallGroupMetricText) overviewSmallGroupMetricText.textContent = "2개 참여 중";
-      if (overviewSmallGroupSub) {
-        overviewSmallGroupSub.textContent = `${sg.darakbangRoom.name} · ${sg.prayerRoom.name}`;
-      }
-    }
-
-    // 4. 내 정보
-    const reminder = state.qtReminder || { enabled: false, time: "06:00" };
-    if (reminder.enabled) {
-      setStatusDotState(overviewProfileDot, "is-done");
-      if (overviewProfileMetricText) {
-        overviewProfileMetricText.textContent = `알림 ${formatKoreanTimeOption(reminder.time)}`;
-      }
-    } else {
-      setStatusDotState(overviewProfileDot, "is-idle");
-      if (overviewProfileMetricText) overviewProfileMetricText.textContent = "알림 꺼짐";
-    }
-
-    if (overviewProfileSub) {
-      if (state.currentUser) {
-        const displayName = getUserDisplayName(state.currentUser);
-        const room = state.darakbang && state.darakbang.room ? state.darakbang.room : null;
-        const prayerRoom = state.prayerGroup && state.prayerGroup.room ? state.prayerGroup.room : null;
-        const groupSummary =
-          room && room.name
-            ? room.name
-            : prayerRoom && prayerRoom.name
-              ? prayerRoom.name
-              : "";
-        overviewProfileSub.textContent = groupSummary
-          ? `${displayName}님 · ${groupSummary}`
-          : `${displayName}님 · 계정 및 알림 관리`;
+    if (overviewAlbumThumbs) {
+      if (albumSum.previewUrls.length) {
+        overviewAlbumThumbs.hidden = false;
+        overviewAlbumThumbs.innerHTML = albumSum.previewUrls
+          .map((u) => `<img src="${escapeHtml(u)}" alt="" class="hub-mini-thumb" loading="lazy" />`)
+          .join("");
       } else {
-        overviewProfileSub.textContent = "둘러보기 중 · 로그인하고 기록 보관하기";
+        overviewAlbumThumbs.hidden = true;
+        overviewAlbumThumbs.innerHTML = "";
       }
     }
-  }
 
-  function applyNoteSectionVisibility() {
-    if (myNoteMenuSection) myNoteMenuSection.hidden = activeNoteSection !== "menu";
-    if (myNoteProfileView) myNoteProfileView.hidden = activeNoteSection !== "profile";
-    if (myNoteQtView) myNoteQtView.hidden = activeNoteSection !== "qt";
-    if (myNoteKrvView) myNoteKrvView.hidden = activeNoteSection !== "krv";
-    if (myNoteSmallGroupView) myNoteSmallGroupView.hidden = activeNoteSection !== "smallgroup";
-  }
-
-  function setActiveSection(section, { scrollTop = true } = {}) {
-    if (
-      section !== "menu" &&
-      section !== "profile" &&
-      section !== "qt" &&
-      section !== "krv" &&
-      section !== "smallgroup"
-    ) {
-      return;
+    const reminder = state.qtReminder || { enabled: false, time: "07:00" };
+    const memberCount = (state.members || []).length;
+    if (overviewProfileMetric) {
+      overviewProfileMetric.textContent = reminder.enabled
+        ? `알림 ${formatKoreanTimeOption(reminder.time)}`
+        : memberCount > 0
+          ? `멤버 ${memberCount}명`
+          : "알림 꺼짐";
     }
-    activeNoteSection = section;
-    applyNoteSectionVisibility();
-    if (activeNoteSection === "menu") {
+    if (overviewProfileSub) {
+      const name = getUserDisplayName(state.currentUser, state.member);
+      overviewProfileSub.textContent = state.currentUser
+        ? `${name}님 · 6bro 26년 남자반 멤버 · 알림 관리`
+        : "로그인하고 함께 시작하기";
+    }
+  }
+
+  function applyVisibility() {
+    if (menuSection) menuSection.hidden = activeSection !== "menu";
+    if (calView) calView.hidden = activeSection !== "calendar";
+    if (noticesView) noticesView.hidden = activeSection !== "notices";
+    if (albumView) albumView.hidden = activeSection !== "album";
+    if (profileView) profileView.hidden = activeSection !== "profile";
+  }
+
+  async function setActiveSection(section, { scrollTop = true } = {}) {
+    if (!["menu", "calendar", "notices", "album", "profile"].includes(section)) return;
+    activeSection = section;
+    applyVisibility();
+    if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+
+    if (section === "menu") {
       renderOverviewCards();
-    } else if (activeNoteSection === "profile") {
+    } else if (section === "calendar") {
+      const ym = getCurrentYm();
+      const todayIso = getTodayLocalIso();
+      if (!state.selectedCalendarDate.startsWith(ym)) {
+        state.selectedCalendarDate = todayIso.startsWith(ym) ? todayIso : `${ym}-01`;
+      }
+      renderCalendarView();
+      if (state.currentUser && state.member) {
+        const [checkins, shared] = await Promise.all([
+          fetchMonthQtCheckins(ym),
+          fetchSharedQtPostsByDate(state.selectedCalendarDate)
+        ]);
+        monthCheckins = checkins;
+        selectedDateSharedPosts = shared;
+        renderCalendarView();
+      }
+    } else if (section === "notices") {
+      renderNoticesView();
+      if (state.currentUser && state.member) {
+        notices = await fetchGroupNotices();
+        renderNoticesView();
+        renderOverviewCards();
+      }
+    } else if (section === "album" && albumModule) {
+      await albumModule.refresh();
+    } else if (section === "profile") {
       renderProfileView();
-    } else if (activeNoteSection === "qt") {
-      renderQtView();
-    } else if (activeNoteSection === "krv") {
-      renderKrvView();
-    } else if (activeNoteSection === "smallgroup") {
-      renderMyNoteSmallGroup();
-    }
-    if (scrollTop) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (state.currentUser && state.member) {
+        state.members = await fetchAllMembers();
+        renderProfileView();
+        renderOverviewCards();
+      }
     }
   }
 
@@ -352,14 +302,15 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
   }
 
   async function handleDeleteQtRecord(dateStr) {
-    if (!window.confirm(`${dateStr} 날짜의 묵상 기록(필사·빈칸·묵상노트)을 삭제할까요?`)) {
-      return;
-    }
+    if (!window.confirm(`${dateStr} 날짜의 묵상 기록(필사·빈칸·묵상노트)을 삭제할까요?`)) return;
     delete state.qtRecords[dateStr];
     persistRecords(state.qtRecords);
     if (state.currentUser) {
       await deleteQtRecordFromDb(state.currentUser.id, dateStr);
     }
+    monthCheckins = monthCheckins.filter(
+      (c) => !(c.user_id === (state.currentUser && state.currentUser.id) && c.qt_date === dateStr)
+    );
     renderNotesTab();
     if (typeof onDataChanged === "function") onDataChanged();
     showToast("묵상 기록을 삭제했습니다.");
@@ -372,11 +323,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       .sort((a, b) => (a < b ? 1 : -1));
 
     if (!savedDates.length) {
-      notesArchiveListWrap.innerHTML = `
-        <article class="paper-card">
-          <p class="card-body" style="margin:0;">아직 저장된 묵상 기록이 없습니다. '한구절 묵상'에서 첫 묵상을 남겨보세요!</p>
-        </article>
-      `;
+      notesArchiveListWrap.innerHTML = `<article class="paper-card"><p class="card-body" style="margin:0;">아직 저장된 내 묵상 기록이 없어요.</p></article>`;
       return;
     }
 
@@ -398,7 +345,6 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
             </div>
             ${rec.noteText.trim() ? `<div class="detail-block"><p class="detail-block-label">묵상노트</p><p class="detail-block-text">${escapeHtml(rec.noteText)}</p></div>` : ""}
             ${rec.sermonNoteText.trim() ? `<div class="detail-block"><p class="detail-block-label">주일 말씀 노트</p><p class="detail-block-text">${escapeHtml(rec.sermonNoteText)}</p></div>` : ""}
-            ${rec.copyText.trim() ? `<div class="detail-block"><p class="detail-block-label">한 구절 필사</p><p class="detail-block-text">${escapeHtml(rec.copyText)}</p></div>` : ""}
             <div class="detail-actions-row">
               <button type="button" class="open-qt-btn archive-edit-btn" data-archive-date="${dateStr}">수정하기</button>
               <button type="button" class="delete-qt-record-btn archive-del-btn" data-archive-date="${dateStr}">삭제</button>
@@ -416,46 +362,32 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     });
   }
 
-  function renderQtView() {
+  function renderCalendarView() {
     if (!calendarGrid || !notesDetailCard) return;
 
-    const { ym, completedCount, copyDoneCount, noteCount, totalMonthDays, monthPct } = getCurrentMonthQtStats();
-    const [yearStr, monthStr] = ym.split("-");
-    const year = Number(yearStr);
-    const month = Number(monthStr);
+    const months = getAvailableMonths();
+    const { ym, completedCount, copyDoneCount, noteCount, totalMonthDays, monthPct } = getMonthQtStats();
+    const [year, month] = ym.split("-").map(Number);
 
-    if (calendarMonthTitle) {
-      calendarMonthTitle.textContent = `${year}년 ${month}월`;
-    }
+    if (calendarMonthTitle) calendarMonthTitle.textContent = `${year}년 ${month}월`;
     if (prevMonthBtn) prevMonthBtn.disabled = state.calendarMonthIndex <= 0;
-    if (nextMonthBtn) nextMonthBtn.disabled = state.calendarMonthIndex >= AVAILABLE_MONTHS.length - 1;
-
-    if (!state.selectedCalendarDate.startsWith(ym)) {
-      const todayIso = getTodayLocalIso();
-      state.selectedCalendarDate = todayIso.startsWith(ym) ? todayIso : `${ym}-01`;
-    }
+    if (nextMonthBtn) nextMonthBtn.disabled = state.calendarMonthIndex >= months.length - 1;
 
     const streakDays = calcStreakDays(state.qtRecords);
     const streakBadge = document.getElementById("notesStreakBadge");
     if (streakBadge) {
       streakBadge.textContent = streakDays > 0 ? `연속 묵상 🌱 ${streakDays}일째` : "오늘 묵상 시작 🌱";
     }
-
-    if (notesMonthProgressLabel) {
-      notesMonthProgressLabel.textContent = `${month}월 묵상 달성률 (${completedCount}/${totalMonthDays}일)`;
-    }
-    if (notesMonthProgressPct) {
-      notesMonthProgressPct.textContent = `${monthPct}%`;
-    }
-    if (notesMonthProgressFill) {
-      notesMonthProgressFill.style.width = `${Math.min(100, monthPct)}%`;
-    }
-
+    if (notesMonthProgressLabel) notesMonthProgressLabel.textContent = `${month}월 내 묵상 달성률 (${completedCount}/${totalMonthDays}일)`;
+    if (notesMonthProgressPct) notesMonthProgressPct.textContent = `${monthPct}%`;
+    if (notesMonthProgressFill) notesMonthProgressFill.style.width = `${Math.min(100, monthPct)}%`;
     if (notesSummaryGrid) {
       notesSummaryGrid.innerHTML = `
-        <span class="notes-inline-stat">한 구절 필사 <strong>${copyDoneCount}회</strong></span>
+        <span class="notes-inline-stat">우리 반 체크 <strong>${monthCheckins.length}회</strong></span>
         <span class="notes-inline-dot" aria-hidden="true">·</span>
-        <span class="notes-inline-stat">작성한 노트 <strong>${noteCount}개</strong></span>
+        <span class="notes-inline-stat">필사 <strong>${copyDoneCount}회</strong></span>
+        <span class="notes-inline-dot" aria-hidden="true">·</span>
+        <span class="notes-inline-stat">노트 <strong>${noteCount}개</strong></span>
       `;
     }
 
@@ -472,28 +404,34 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     if (notesDetailCard) notesDetailCard.hidden = !isCal;
     if (notesArchiveListWrap) notesArchiveListWrap.hidden = isCal;
 
-    const firstWeekday = new Date(year, month - 1, 1).getDay();
-    const daysInMonth = new Date(year, month, 0).getDate();
-    const todayIso = getTodayLocalIso();
     const entryMap = new Map(state.qtEntries.map((e) => [e.date, e]));
-
     if (!isCal) {
       renderArchiveList(entryMap);
       return;
     }
 
+    // Group check-ins by date
+    const checkinByDate = new Map();
+    monthCheckins.forEach((c) => {
+      if (!checkinByDate.has(c.qt_date)) checkinByDate.set(c.qt_date, []);
+      checkinByDate.get(c.qt_date).push(c);
+    });
+
+    const firstWeekday = new Date(year, month - 1, 1).getDay();
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const todayIso = getTodayLocalIso();
+
     let gridHtml = "";
     for (let i = 0; i < firstWeekday; i += 1) {
       gridHtml += `<div class="calendar-cell-empty" aria-hidden="true"></div>`;
     }
-
     for (let day = 1; day <= daysInMonth; day += 1) {
-      const dayStr = String(day).padStart(2, "0");
-      const dateStr = `${ym}-${dayStr}`;
+      const dateStr = `${ym}-${String(day).padStart(2, "0")}`;
       const hasEntry = entryMap.has(dateStr);
       const rec = state.qtRecords[dateStr];
       const isCompleted = Boolean(rec && rec.completed);
       const hasActivity = hasAnyRecordActivity(rec);
+      const dayCheckins = checkinByDate.get(dateStr) || [];
       const isSelected = dateStr === state.selectedCalendarDate;
       const isToday = dateStr === todayIso;
 
@@ -501,38 +439,36 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
         "calendar-day",
         isCompleted ? "is-completed" : "",
         !isCompleted && hasActivity ? "has-activity" : "",
+        dayCheckins.length ? "has-bro-checkins" : "",
         isSelected ? "is-selected" : "",
         isToday ? "is-today" : ""
       ].filter(Boolean).join(" ");
 
       gridHtml += `
-        <button type="button" class="${classes}" data-cal-date="${dateStr}" ${hasEntry ? "" : "disabled"} aria-label="${month}월 ${day}일${isCompleted ? " 묵상 완료" : hasActivity ? " 기록 있음" : ""}">
+        <button type="button" class="${classes}" data-cal-date="${dateStr}" ${hasEntry ? "" : "disabled"} aria-label="${month}월 ${day}일${dayCheckins.length ? ` ${dayCheckins.length}명 완료` : ""}">
           <span class="calendar-day-num">${day}</span>
-          <span class="calendar-day-dot" aria-hidden="true"></span>
+          ${dayCheckins.length ? `<span class="calendar-bro-count">${dayCheckins.length}명</span>` : `<span class="calendar-day-dot" aria-hidden="true"></span>`}
         </button>
       `;
     }
-
     calendarGrid.innerHTML = gridHtml;
     calendarGrid.querySelectorAll(".calendar-day[data-cal-date]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         state.selectedCalendarDate = btn.dataset.calDate;
-        renderQtView();
+        selectedDateSharedPosts = await fetchSharedQtPostsByDate(state.selectedCalendarDate);
+        renderCalendarView();
       });
     });
 
     const entry = entryMap.get(state.selectedCalendarDate);
     if (!entry) {
-      notesDetailCard.innerHTML = `<p class="card-body">선택한 날짜의 큐티 데이터를 찾을 수 없습니다.</p>`;
+      notesDetailCard.innerHTML = `<p class="card-body">선택한 날짜의 묵상 데이터를 찾을 수 없습니다.</p>`;
       return;
     }
 
+    const dayCheckins = checkinByDate.get(entry.date) || [];
     const rec = getRecord(state.qtRecords, entry.date);
-    const filledBlanks = rec.blanks
-      .map((b, i) => ({ word: String(b || "").trim(), idx: i + 1 }))
-      .filter((item) => item.word.length > 0);
-    const hasBlanks = filledBlanks.length > 0;
-    const hasNotes = Boolean(rec.noteText.trim() || rec.sermonNoteText.trim() || rec.copyText.trim() || hasBlanks);
+    const hasNotes = Boolean(rec.noteText.trim() || rec.sermonNoteText.trim() || rec.copyText.trim());
 
     notesDetailCard.innerHTML = `
       <div class="qt-hero-top">
@@ -541,125 +477,154 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       </div>
       <h3 class="card-title">${escapeHtml(entry.title || "")}</h3>
 
-      <div class="detail-badges-row">
-        <span class="detail-badge${rec.completed ? " is-done" : ""}">${rec.completed ? "묵상 완료 ✓" : "묵상 미완료"}</span>
-        ${!entry.is_sunday ? `<span class="detail-badge${rec.copyDone ? " is-done" : ""}">${rec.copyDone ? "필사 완료 ✓" : "필사 전"}</span>` : ""}
+      <div class="detail-block shared-checkin-block">
+        <p class="detail-block-label">함께 묵상한 형제들 (${dayCheckins.length}명)</p>
+        ${dayCheckins.length ? `
+          <div class="bro-checkin-chips">
+            ${dayCheckins
+              .map((c) => `<span class="bro-checkin-chip">✓ ${escapeHtml(c.display_name)}</span>`)
+              .join("")}
+          </div>` : `<p class="detail-muted-line">아직 이 날 완료한 형제가 없어요. 첫 완료자가 되어보세요!</p>`}
       </div>
 
-      ${rec.noteText.trim() ? `
+      ${selectedDateSharedPosts.length ? `
         <div class="detail-block">
-          <p class="detail-block-label">내가 적은 묵상노트</p>
-          <p class="detail-block-text">${escapeHtml(rec.noteText)}</p>
+          <p class="detail-block-label">이 날 공유된 묵상 은혜 (${selectedDateSharedPosts.length}건)</p>
+          <div class="shared-qt-mini-list">
+            ${selectedDateSharedPosts
+              .map((sp) => `
+                <div class="shared-qt-mini-card">
+                  <strong>${escapeHtml(sp.author_name)}</strong>
+                  <p>${escapeHtml(sp.content)}</p>
+                </div>`)
+              .join("")}
+          </div>
         </div>` : ""}
 
-      ${rec.sermonNoteText.trim() ? `
-        <div class="detail-block">
-          <p class="detail-block-label">주일 말씀 노트</p>
-          <p class="detail-block-text">${escapeHtml(rec.sermonNoteText)}</p>
-        </div>` : ""}
-
-      ${rec.copyText.trim() ? `
-        <div class="detail-block">
-          <p class="detail-block-label">한 구절 필사 기록</p>
-          <p class="detail-block-text">${escapeHtml(rec.copyText)}</p>
-        </div>` : ""}
-
-      ${hasBlanks ? `
-        <div class="detail-block">
-          <p class="detail-block-label">내가 채운 빈칸</p>
-          <p class="detail-block-text">${escapeHtml(filledBlanks.map((b) => `${b.idx}) ${b.word}`).join(" · "))}</p>
-        </div>` : ""}
-
-      ${!hasNotes ? `<p class="card-note">아직 이 날 작성한 필사나 묵상노트가 없습니다. 아래 버튼을 눌러 오늘의 말씀을 묵상해 보세요.</p>` : ""}
+      <div class="detail-block my-private-block">
+        <p class="detail-block-label">나의 묵상 기록 (나만 보기)</p>
+        <div class="detail-badges-row" style="margin-bottom:8px;">
+          <span class="detail-badge${rec.completed ? " is-done" : ""}">${rec.completed ? "묵상 완료 ✓" : "묵상 미완료"}</span>
+          ${!entry.is_sunday ? `<span class="detail-badge${rec.copyDone ? " is-done" : ""}">${rec.copyDone ? "필사 완료 ✓" : "필사 전"}</span>` : ""}
+        </div>
+        ${rec.noteText.trim() ? `<p class="detail-block-text">${escapeHtml(rec.noteText)}</p>` : `<p class="detail-muted-line">비공개 개인 메모가 아직 없어요.</p>`}
+      </div>
 
       <div class="detail-actions-row">
-        <button type="button" id="openQtDateBtn" class="open-qt-btn">${hasNotes || rec.completed ? "묵상 수정하기" : "이 날 묵상 열기"}</button>
+        <button type="button" id="openQtDateBtn" class="open-qt-btn">${hasNotes || rec.completed ? "내 묵상 수정하기" : "이 날 묵상 열기"}</button>
         ${hasNotes || rec.completed ? `<button type="button" id="deleteQtDateBtn" class="delete-qt-record-btn">삭제</button>` : ""}
       </div>
     `;
 
-    const openQtDateBtn = document.getElementById("openQtDateBtn");
-    if (openQtDateBtn) {
-      openQtDateBtn.addEventListener("click", () => {
-        onOpenQtDate(entry.date);
-      });
-    }
-
-    const deleteQtDateBtn = document.getElementById("deleteQtDateBtn");
-    if (deleteQtDateBtn) {
-      deleteQtDateBtn.addEventListener("click", () => {
-        handleDeleteQtRecord(entry.date);
-      });
-    }
+    const openBtn = document.getElementById("openQtDateBtn");
+    if (openBtn) openBtn.addEventListener("click", () => onOpenQtDate(entry.date));
+    const delBtn = document.getElementById("deleteQtDateBtn");
+    if (delBtn) delBtn.addEventListener("click", () => handleDeleteQtRecord(entry.date));
   }
 
-  function renderKrvView() {
-    if (!myNoteKrvList) return;
+  // ---------- Notices (공지·안내사항) ----------
 
-    const defaultTotal = (state.readingPlanDays && state.readingPlanDays.length) || 365;
-    const defaultDone = state.bibleDoneSet ? state.bibleDoneSet.size : 0;
+  function openNoticeModal(notice = null) {
+    if (!noticeModal) return;
+    editingNoticeId = notice ? notice.id : null;
+    if (noticeModalTitle) noticeModalTitle.textContent = notice ? "공지 수정하기" : "공지·안내사항 올리기";
+    if (noticeTitleInput) noticeTitleInput.value = notice ? notice.title : "";
+    if (noticeDateInput) noticeDateInput.value = notice && notice.event_date ? notice.event_date : "";
+    if (noticeContentInput) noticeContentInput.value = notice ? notice.content : "";
+    if (noticePinnedChk) noticePinnedChk.checked = Boolean(notice && notice.is_pinned);
+    if (noticeError) {
+      noticeError.textContent = "";
+      noticeError.hidden = true;
+    }
+    noticeModal.hidden = false;
+    if (noticeTitleInput) noticeTitleInput.focus();
+  }
 
-    const planCards = [
-      {
-        id: "default-365",
-        title: "기본 · 성경 전체 365일 통독",
-        subtitle: "개역한글판 · 성경 66권 전체",
-        done: defaultDone,
-        total: defaultTotal,
-        isActive: state.activePlanId === "default-365"
-      },
-      ...(state.customPlans || []).map((p) => ({
-        id: p.id,
-        title: p.title,
-        subtitle: `맞춤 통독 · ${SCOPE_LABELS[p.scope] || "성경"}`,
-        done: Array.isArray(p.doneDays) ? p.doneDays.length : 0,
-        total: Math.max(1, Number(p.totalDays) || 1),
-        isActive: state.activePlanId === p.id
-      }))
-    ];
+  function closeNoticeModal() {
+    editingNoticeId = null;
+    if (noticeModal) noticeModal.hidden = true;
+  }
 
-    myNoteKrvList.innerHTML = planCards
-      .map((plan) => {
-        const pctNum = Math.min(100, (plan.done / plan.total) * 100);
-        const pctLabel = formatShortPct(plan.done, plan.total);
-        return `
-          <article class="paper-card mynote-krv-card${plan.isActive ? " is-active-plan" : ""}">
-            <div class="mynote-krv-top">
-              <div class="mynote-krv-title-wrap">
-                <h3 class="mynote-krv-title">${escapeHtml(plan.title)}</h3>
-                <p class="mynote-krv-sub">${escapeHtml(plan.subtitle)}</p>
-              </div>
-              <strong class="mynote-krv-pct">${escapeHtml(pctLabel)}</strong>
-            </div>
+  function renderNoticesView() {
+    if (!noticesRoot) return;
+    const uid = state.currentUser && state.currentUser.id;
+    const isLeader = Boolean(state.member && state.member.role === "leader");
 
-            <div class="progress-track" aria-hidden="true">
-              <div class="progress-fill is-krv" style="width: ${pctNum}%;"></div>
-            </div>
-
-            <div class="mynote-krv-footer">
-              <span class="mynote-krv-count">${plan.done} / ${plan.total}일 완료</span>
-              <button type="button" class="mynote-krv-open-btn" data-open-krv-plan="${escapeHtml(plan.id)}">
-                이어서 읽기 →
-              </button>
-            </div>
-          </article>
+    const listHtml = notices.length
+      ? notices
+          .map((n) => {
+            const canEdit = uid && (n.user_id === uid || isLeader);
+            const dday = n.event_date ? getDdayLabel(n.event_date) : "";
+            return `
+              <article class="paper-card notice-item-card${n.is_pinned ? " is-pinned" : ""}">
+                <div class="notice-card-head">
+                  <div class="notice-badges">
+                    ${n.is_pinned ? `<span class="notice-pin-badge">📌 고정</span>` : ""}
+                    ${n.event_date ? `<span class="notice-date-badge">${escapeHtml(dday)} · ${escapeHtml(formatShortDate(n.event_date))}</span>` : ""}
+                  </div>
+                  <span class="feed-time">${escapeHtml(formatRelativeTime(n.created_at))}</span>
+                </div>
+                <h3 class="notice-card-title">${escapeHtml(n.title)}</h3>
+                <p class="feed-body-text">${escapeHtml(n.content)}</p>
+                <div class="notice-card-foot">
+                  <span class="notice-author">작성: ${escapeHtml(n.author_name)}</span>
+                  ${canEdit ? `
+                    <div class="notice-actions">
+                      <button type="button" class="feed-comment-del-btn" data-edit-notice="${escapeHtml(n.id)}">수정</button>
+                      <button type="button" class="feed-comment-del-btn is-danger" data-del-notice="${escapeHtml(n.id)}">삭제</button>
+                    </div>` : ""}
+                </div>
+              </article>
+            `;
+          })
+          .join("")
+      : `
+          <div class="paper-card sixbro-empty-card">
+            <p class="sixbro-empty-icon" aria-hidden="true">📢</p>
+            <p class="sixbro-empty-title">아직 등록된 공지사항이 없어요</p>
+            <p class="sixbro-empty-desc">모임 일정, 장소, 식사 안내 등을<br />형제님 누구나 편하게 올려주세요.</p>
+          </div>
         `;
-      })
-      .join("");
 
-    myNoteKrvList.querySelectorAll("[data-open-krv-plan]").forEach((btn) => {
+    noticesRoot.innerHTML = `
+      <div class="paper-card sixbro-tab-hero">
+        <div class="sixbro-tab-hero-text">
+          <p class="card-eyebrow" style="margin-bottom:4px;">공지 · 안내사항</p>
+          <p class="sixbro-tab-hero-sub">6bro 멤버 누구나 일정과 안내를 올릴 수 있어요</p>
+        </div>
+        <button type="button" id="openNoticeWriteBtn" class="sixbro-primary-btn">+ 공지 올리기</button>
+      </div>
+      <div class="sixbro-feed-stack">${listHtml}</div>
+    `;
+
+    const openBtn = document.getElementById("openNoticeWriteBtn");
+    if (openBtn) openBtn.addEventListener("click", () => openNoticeModal(null));
+
+    noticesRoot.querySelectorAll("[data-edit-notice]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (typeof onOpenKrvPlan === "function") {
-          onOpenKrvPlan(btn.dataset.openKrvPlan);
+        const n = notices.find((x) => x.id === btn.dataset.editNotice);
+        if (n) openNoticeModal(n);
+      });
+    });
+
+    noticesRoot.querySelectorAll("[data-del-notice]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!window.confirm("이 공지사항을 삭제할까요?")) return;
+        const ok = await deleteGroupNotice(btn.dataset.delNotice);
+        if (ok) {
+          notices = notices.filter((x) => x.id !== btn.dataset.delNotice);
+          renderNoticesView();
+          renderOverviewCards();
+          showToast("공지를 삭제했습니다.");
         }
       });
     });
   }
 
+  // ---------- Profile & Members & Reminder ----------
+
   async function subscribeWebPush(reminderTime) {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-      return { ok: false, reason: "unsupported" };
-    }
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return { ok: false, reason: "unsupported" };
     try {
       const reg = await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
@@ -673,183 +638,71 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       const endpoint = subJson && subJson.endpoint;
       const p256dh = subJson && subJson.keys && subJson.keys.p256dh;
       const authKey = subJson && subJson.keys && subJson.keys.auth;
-      if (!endpoint || !p256dh || !authKey) {
-        return { ok: false, reason: "invalid-subscription" };
-      }
+      if (!endpoint || !p256dh || !authKey) return { ok: false, reason: "invalid" };
       if (state.currentUser) {
         const saved = await upsertPushSubscriptionInDb(state.currentUser.id, {
-          endpoint,
-          p256dh,
-          authKey,
-          reminderTime,
-          isEnabled: true
+          endpoint, p256dh, authKey, reminderTime, isEnabled: true
         });
-        return { ok: saved, reason: saved ? "saved" : "db-error" };
+        return { ok: saved };
       }
-      return { ok: true, reason: "local-only" };
+      return { ok: true };
     } catch {
-      return { ok: false, reason: "subscribe-error" };
+      return { ok: false, reason: "error" };
     }
-  }
-
-  async function handleReminderToggle(nextEnabled, toggleInputEl) {
-    const curTime = (state.qtReminder && state.qtReminder.time) || "06:00";
-    const env = detectReminderEnv();
-
-    if (!nextEnabled) {
-      state.qtReminder = { enabled: false, time: curTime };
-      saveQtReminder(state.qtReminder);
-      renderOverviewCards();
-      if (state.currentUser) {
-        await updateReminderTimeInDb(state.currentUser.id, {
-          reminderTime: curTime,
-          isEnabled: false
-        });
-      }
-      showToast("매일 묵상 알림을 껐습니다.");
-      return;
-    }
-
-    if (env.type === "inapp" || !("Notification" in window)) {
-      state.qtReminder = { enabled: true, time: curTime };
-      saveQtReminder(state.qtReminder);
-      renderOverviewCards();
-      showToast(
-        env.type === "inapp"
-          ? "인앱 브라우저에서는 알림이 제한돼요. 외부 브라우저로 열면 알림이 울려요."
-          : "이 기기에서는 웹 알림을 지원하지 않지만 설정 시간을 저장했어요."
-      );
-      return;
-    }
-
-    let permission = Notification.permission;
-    if (permission === "default") {
-      try {
-        permission = await Notification.requestPermission();
-      } catch {
-        permission = "denied";
-      }
-    }
-
-    if (permission !== "granted") {
-      state.qtReminder = { enabled: false, time: curTime };
-      saveQtReminder(state.qtReminder);
-      if (toggleInputEl) toggleInputEl.checked = false;
-      renderOverviewCards();
-      showToast("알림 권한이 차단되어 있어요. 브라우저 설정에서 알림을 허용해 주세요.");
-      return;
-    }
-
-    state.qtReminder = { enabled: true, time: curTime };
-    saveQtReminder(state.qtReminder);
-    renderOverviewCards();
-
-    if (!state.currentUser) {
-      showToast("알림 시간을 저장했어요. 로그인하시면 매일 푸시 알림을 받을 수 있어요.");
-      return;
-    }
-
-    const res = await subscribeWebPush(curTime);
-    if (res.ok) {
-      showToast(`매일 ${formatKoreanTimeOption(curTime)}에 한구절 묵상 알림을 보내드릴게요!`);
-    } else if (res.reason === "unsupported") {
-      showToast("이 브라우저는 백그라운드 푸시를 지원하지 않아요. 홈 화면에 추가 후 이용해 보세요.");
-    } else {
-      showToast("알림 설정을 저장했어요. 푸시 등록에 잠시 문제가 있어 다시 시도해 주세요.");
-    }
-  }
-
-  async function handleReminderTimeChange(nextTime) {
-    const safeTime = typeof nextTime === "string" && /^\d{2}:\d{2}$/.test(nextTime) ? nextTime : "06:00";
-    const curEnabled = Boolean(state.qtReminder && state.qtReminder.enabled);
-    state.qtReminder = { enabled: curEnabled, time: safeTime };
-    saveQtReminder(state.qtReminder);
-    renderOverviewCards();
-
-    if (state.currentUser) {
-      await updateReminderTimeInDb(state.currentUser.id, {
-        reminderTime: safeTime,
-        isEnabled: curEnabled
-      });
-    }
-    showToast(`알림 시간을 ${formatKoreanTimeOption(safeTime)}으로 변경했습니다.`);
   }
 
   function renderProfileView() {
-    if (!myNoteProfileRoot) return;
-
+    if (!profileRoot) return;
     const user = state.currentUser;
-    const displayName = user ? getUserDisplayName(user) : "둘러보기 모드";
-    const userEmail = user && user.email ? user.email : "로그인하면 기기 간 기록이 자동 저장돼요";
-    const avatarInitial = user ? (displayName.trim().charAt(0) || "성") : "나";
-
-    const room = state.darakbang && state.darakbang.room ? state.darakbang.room : null;
-    const membership = state.darakbang && state.darakbang.membership ? state.darakbang.membership : null;
-    const isLeader = Boolean(
-      room &&
-        user &&
-        (room.leader_id === user.id || (membership && membership.role === "leader"))
-    );
-    const roleLabel = isLeader ? "순장" : "순원";
-
-    const prayerRoom = state.prayerGroup && state.prayerGroup.room ? state.prayerGroup.room : null;
-    const prayerMembership =
-      state.prayerGroup && state.prayerGroup.membership ? state.prayerGroup.membership : null;
-    const isPrayerLeader = Boolean(
-      prayerRoom &&
-        user &&
-        (prayerRoom.leader_id === user.id || (prayerMembership && prayerMembership.role === "leader"))
-    );
-    const prayerRoleLabel = isPrayerLeader ? "리더" : "참여자";
-    const hasAnySmallGroup = Boolean(room || prayerRoom);
-
-    const reminder = state.qtReminder || { enabled: false, time: "06:00" };
+    const member = state.member;
+    const displayName = getUserDisplayName(user, member);
+    const userEmail = (user && user.email) || "";
+    const avatarBg = (member && member.avatar_color) || "#1B2A4A";
+    const isLeader = Boolean(member && member.role === "leader");
+    const reminder = state.qtReminder || { enabled: false, time: "07:00" };
+    const members = state.members || [];
 
     const optionsHtml = REMINDER_TIME_OPTIONS.map(
-      (opt) =>
-        `<option value="${opt.value}"${opt.value === reminder.time ? " selected" : ""}>${escapeHtml(opt.label)}</option>`
+      (opt) => `<option value="${opt.value}"${opt.value === reminder.time ? " selected" : ""}>${escapeHtml(opt.label)}</option>`
     ).join("");
 
-    myNoteProfileRoot.innerHTML = `
+    profileRoot.innerHTML = `
       <article class="paper-card profile-card">
         <p class="card-eyebrow">내 프로필</p>
         <div class="profile-header-row">
-          <div class="profile-avatar${user ? "" : " is-guest"}" aria-hidden="true">${escapeHtml(avatarInitial)}</div>
+          <div class="profile-avatar" style="background:${escapeHtml(avatarBg)};" aria-hidden="true">${escapeHtml(getInitials(displayName))}</div>
           <div class="profile-user-meta">
-            <h3 class="profile-user-name">${escapeHtml(displayName)}</h3>
+            <div class="profile-name-row">
+              <h3 class="profile-user-name">${escapeHtml(displayName)}</h3>
+              <span class="profile-role-badge${isLeader ? " is-leader" : ""}">${isLeader ? "리더" : "멤버"}</span>
+            </div>
             <p class="profile-user-email">${escapeHtml(userEmail)}</p>
           </div>
         </div>
 
-        <div class="profile-darakbang-row">
-          <div class="profile-darakbang-info">
-            <span class="profile-darakbang-label">소속 다락방</span>
-            ${
-              room
-                ? `<div class="profile-darakbang-value">
-                     <strong>${escapeHtml(room.name)}</strong>
-                     <span class="profile-role-badge${isLeader ? " is-leader" : ""}">${roleLabel}</span>
-                   </div>`
-                : `<span class="profile-darakbang-empty">소속된 다락방이 없어요</span>`
-            }
-            ${
-              prayerRoom
-                ? `<span class="profile-darakbang-label" style="margin-top:8px;">소속 기도모임</span>
-                   <div class="profile-darakbang-value">
-                     <strong>${escapeHtml(prayerRoom.name)}</strong>
-                     <span class="profile-role-badge is-prayer${isPrayerLeader ? " is-leader" : ""}">${prayerRoleLabel}</span>
-                   </div>`
-                : ""
-            }
-          </div>
-          <button type="button" id="profileOpenDarakbangBtn" class="profile-link-btn">
-            ${hasAnySmallGroup ? "소모임 가기 →" : "소모임 참여하기 →"}
-          </button>
-        </div>
+        <form id="profileNameEditForm" class="profile-name-edit-form">
+          <input type="text" id="profileNameEditInput" class="feed-comment-input" maxlength="30" value="${escapeHtml(displayName)}" aria-label="표시 이름 변경" />
+          <button type="submit" class="feed-comment-submit">이름 변경</button>
+        </form>
 
-        <button type="button" id="profileAuthActionBtn" class="profile-auth-btn${user ? " is-logout" : " is-login"}">
-          ${user ? "로그아웃" : "로그인 / 회원가입"}
-        </button>
+        <button type="button" id="profileAuthActionBtn" class="profile-auth-btn is-logout">로그아웃</button>
+      </article>
+
+      <article class="paper-card profile-card">
+        <div class="card-header-row">
+          <p class="card-eyebrow" style="margin:0;">6bro 26년 남자반 멤버</p>
+          <span class="qt-ref-pill">${members.length}명</span>
+        </div>
+        <div class="members-list-grid">
+          ${members.length ? members.map((m) => `
+            <div class="member-list-item">
+              <span class="member-avatar" style="background:${escapeHtml(m.avatar_color || "#1B2A4A")};" aria-hidden="true">${escapeHtml(getInitials(m.display_name))}</span>
+              <div class="member-list-meta">
+                <strong>${escapeHtml(m.display_name)}${m.role === "leader" ? " <span class=\"member-leader-dot\">리더</span>" : ""}</strong>
+                <span>${escapeHtml(formatShortDate(m.joined_at))} 합류</span>
+              </div>
+            </div>`).join("") : `<p class="card-note" style="margin:0;">아직 멤버 목록을 불러오는 중입니다.</p>`}
+        </div>
       </article>
 
       <article class="paper-card profile-card">
@@ -866,19 +719,12 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
 
         <div class="reminder-time-row">
           <label class="reminder-time-label" for="qtReminderTimeSelect">알림 받을 시간</label>
-          <select id="qtReminderTimeSelect" class="reminder-time-select" aria-label="알림 받을 시간 선택">
-            ${optionsHtml}
-          </select>
+          <select id="qtReminderTimeSelect" class="reminder-time-select">${optionsHtml}</select>
         </div>
 
         <button type="button" id="openInstallGuideFromProfileBtn" class="profile-install-guide-btn">
           <span class="profile-install-guide-left">
-            <span class="profile-install-guide-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="5" y="2" width="14" height="20" rx="2.5" ry="2.5"></rect>
-                <line x1="12" y1="18" x2="12.01" y2="18"></line>
-              </svg>
-            </span>
+            <span class="profile-install-guide-icon" aria-hidden="true">📱</span>
             <span class="profile-install-guide-label">홈 화면 추가 방법 안내</span>
           </span>
           <span class="profile-install-guide-chevron" aria-hidden="true">›</span>
@@ -886,199 +732,185 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       </article>
     `;
 
-    const openDarakbangBtn = document.getElementById("profileOpenDarakbangBtn");
-    if (openDarakbangBtn) {
-      openDarakbangBtn.addEventListener("click", () => {
-        if (typeof onOpenDarakbang === "function") onOpenDarakbang();
-      });
-    }
-
-    const authActionBtn = document.getElementById("profileAuthActionBtn");
-    if (authActionBtn) {
-      authActionBtn.addEventListener("click", () => {
-        if (state.currentUser) {
-          if (typeof onSignOut === "function") onSignOut();
-        } else {
-          if (typeof onOpenAuth === "function") onOpenAuth("login");
+    const nameForm = document.getElementById("profileNameEditForm");
+    if (nameForm) {
+      nameForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("profileNameEditInput");
+        const nextName = input ? input.value.trim() : "";
+        if (!nextName) return;
+        try {
+          const updated = await updateMyDisplayName(nextName);
+          state.member = updated;
+          state.members = await fetchAllMembers();
+          showToast(`이름이 '${updated.display_name}'(으)로 변경되었습니다.`);
+          renderProfileView();
+          renderOverviewCards();
+          if (typeof onMemberNameUpdated === "function") onMemberNameUpdated();
+        } catch {
+          showToast("이름 변경 중 오류가 발생했습니다.");
         }
       });
     }
+
+    const logoutBtn = document.getElementById("profileAuthActionBtn");
+    if (logoutBtn) logoutBtn.addEventListener("click", () => { if (onSignOut) onSignOut(); });
 
     const reminderToggle = document.getElementById("qtReminderToggle");
     if (reminderToggle) {
-      reminderToggle.addEventListener("change", () => {
-        handleReminderToggle(reminderToggle.checked, reminderToggle);
-      });
-    }
-
-    const reminderTimeSelect = document.getElementById("qtReminderTimeSelect");
-    if (reminderTimeSelect) {
-      reminderTimeSelect.addEventListener("change", () => {
-        handleReminderTimeChange(reminderTimeSelect.value);
-      });
-    }
-
-    const openInstallGuideBtn = document.getElementById("openInstallGuideFromProfileBtn");
-    if (openInstallGuideBtn) {
-      openInstallGuideBtn.addEventListener("click", () => {
-        if (typeof onOpenInstallGuide === "function") onOpenInstallGuide();
-      });
-    }
-  }
-
-  function renderMyNoteSmallGroup() {
-    if (!myNoteSmallGroupList) return;
-    const sg = getSmallGroupMeta();
-
-    const darakbangCardHtml = `
-      <article class="paper-card mynote-smallgroup-card is-darakbang">
-        <div class="mynote-smallgroup-head">
-          <h3 class="mynote-smallgroup-title">다락방</h3>
-          ${
-            sg.darakbangRoom
-              ? `<span class="mynote-smallgroup-status is-active"><i class="mynote-status-dot is-active" aria-hidden="true"></i>참여 중</span>`
-              : ""
-          }
-        </div>
-        ${
-          sg.darakbangRoom
-            ? `
-              <div class="mynote-smallgroup-meta">
-                <strong class="mynote-smallgroup-room-name">${escapeHtml(sg.darakbangRoom.name)}</strong>
-                <span class="mynote-smallgroup-role is-darakbang${sg.isDarakbangLeader ? " is-leader" : ""}">${sg.darakbangRole}</span>
-              </div>
-              <p class="mynote-smallgroup-sub">${sg.darakbangCount}명 함께하는 중</p>
-              <button type="button" class="mynote-smallgroup-open-btn is-darakbang" data-open-smallgroup="darakbang">
-                우리 다락방 들어가기 →
-              </button>
-            `
-            : `
-              <p class="mynote-smallgroup-sub">순원들과 말씀 묵상과 기도제목을 나누는 소그룹</p>
-              <button type="button" class="mynote-smallgroup-open-btn is-darakbang" data-open-smallgroup="darakbang">
-                다락방 참여하기 →
-              </button>
-            `
+      reminderToggle.addEventListener("change", async () => {
+        const curTime = (state.qtReminder && state.qtReminder.time) || "07:00";
+        const nextEnabled = reminderToggle.checked;
+        if (!nextEnabled) {
+          state.qtReminder = { enabled: false, time: curTime };
+          saveQtReminder(state.qtReminder);
+          renderOverviewCards();
+          if (state.currentUser) await updateReminderTimeInDb(state.currentUser.id, { reminderTime: curTime, isEnabled: false });
+          showToast("알림을 껐습니다.");
+          return;
         }
-      </article>
-    `;
-
-    const prayerCardHtml = `
-      <article class="paper-card mynote-smallgroup-card is-prayer-group">
-        <div class="mynote-smallgroup-head">
-          <h3 class="mynote-smallgroup-title">기도 모임</h3>
-          ${
-            sg.prayerRoom
-              ? `<span class="mynote-smallgroup-status is-active"><i class="mynote-status-dot is-active" aria-hidden="true"></i>참여 중</span>`
-              : `<span class="mynote-smallgroup-status is-active"><i class="mynote-status-dot is-active" aria-hidden="true"></i>신청 중</span>`
+        if ("Notification" in window) {
+          let perm = Notification.permission;
+          if (perm === "default") {
+            try { perm = await Notification.requestPermission(); } catch { perm = "denied"; }
           }
-        </div>
-        ${
-          sg.prayerRoom
-            ? `
-              <div class="mynote-smallgroup-meta">
-                <strong class="mynote-smallgroup-room-name">${escapeHtml(sg.prayerRoom.name)}</strong>
-                <span class="mynote-smallgroup-role is-prayer-group${sg.isPrayerLeader ? " is-leader" : ""}">${sg.prayerRole}</span>
-              </div>
-              <p class="mynote-smallgroup-sub">${sg.prayerCount}명 함께하는 중</p>
-              <button type="button" class="mynote-smallgroup-open-btn is-prayer-group" data-open-smallgroup="prayer_group">
-                우리 기도방 들어가기 →
-              </button>
-            `
-            : `
-              <p class="mynote-smallgroup-sub">2027 BUILD UP 기도 모임</p>
-              <button type="button" class="mynote-smallgroup-open-btn is-prayer-group" data-open-smallgroup="prayer_group">
-                기도 모임 보기 →
-              </button>
-            `
+          if (perm !== "granted") {
+            reminderToggle.checked = false;
+            showToast("브라우저 설정에서 알림 권한을 허용해 주세요.");
+            return;
+          }
         }
-      </article>
-    `;
+        state.qtReminder = { enabled: true, time: curTime };
+        saveQtReminder(state.qtReminder);
+        renderOverviewCards();
+        await subscribeWebPush(curTime);
+        showToast(`매일 ${formatKoreanTimeOption(curTime)} 알림 시간을 저장했습니다.`);
+      });
+    }
 
-    myNoteSmallGroupList.innerHTML = darakbangCardHtml + prayerCardHtml;
+    const timeSelect = document.getElementById("qtReminderTimeSelect");
+    if (timeSelect) {
+      timeSelect.addEventListener("change", async () => {
+        const safeTime = timeSelect.value || "07:00";
+        const enabled = Boolean(state.qtReminder && state.qtReminder.enabled);
+        state.qtReminder = { enabled, time: safeTime };
+        saveQtReminder(state.qtReminder);
+        renderOverviewCards();
+        if (state.currentUser) await updateReminderTimeInDb(state.currentUser.id, { reminderTime: safeTime, isEnabled: enabled });
+        showToast(`알림 시간을 ${formatKoreanTimeOption(safeTime)}으로 변경했습니다.`);
+      });
+    }
+
+    const installBtn = document.getElementById("openInstallGuideFromProfileBtn");
+    if (installBtn && typeof onOpenInstallGuide === "function") {
+      installBtn.addEventListener("click", onOpenInstallGuide);
+    }
   }
 
   function renderNotesTab() {
     renderOverviewCards();
-    applyNoteSectionVisibility();
-    if (activeNoteSection === "qt") {
-      renderQtView();
-    } else if (activeNoteSection === "krv") {
-      renderKrvView();
-    } else if (activeNoteSection === "smallgroup") {
-      renderMyNoteSmallGroup();
-    } else if (activeNoteSection === "profile") {
-      renderProfileView();
-    }
+    applyVisibility();
+    if (activeSection === "calendar") renderCalendarView();
+    else if (activeSection === "notices") renderNoticesView();
+    else if (activeSection === "album" && albumModule) albumModule.render();
+    else if (activeSection === "profile") renderProfileView();
   }
 
+  // Event bindings
   menuCards.forEach((card) => {
-    card.addEventListener("click", () => {
-      setActiveSection(card.dataset.noteSection, { scrollTop: true });
-    });
+    card.addEventListener("click", () => setActiveSection(card.dataset.noteSection));
   });
-
-  notesBackBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      setActiveSection("menu", { scrollTop: true });
-    });
+  backBtns.forEach((btn) => {
+    btn.addEventListener("click", () => setActiveSection("menu"));
   });
-
-  if (myNoteSmallGroupList) {
-    myNoteSmallGroupList.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-open-smallgroup]");
-      if (!btn) return;
-      const targetView = btn.dataset.openSmallgroup || "menu";
-      if (typeof onOpenSmallGroup === "function") {
-        onOpenSmallGroup(targetView);
-      } else if (typeof onOpenDarakbang === "function") {
-        onOpenDarakbang();
-      }
-    });
-  }
-
-  if (openSmallGroupFromNotesBtn) {
-    openSmallGroupFromNotesBtn.addEventListener("click", () => {
-      if (typeof onOpenSmallGroup === "function") {
-        onOpenSmallGroup("menu");
-      } else if (typeof onOpenDarakbang === "function") {
-        onOpenDarakbang();
-      }
-    });
-  }
 
   if (notesViewCalBtn) {
     notesViewCalBtn.addEventListener("click", () => {
       notesViewMode = "calendar";
-      renderQtView();
+      renderCalendarView();
     });
   }
-
   if (notesViewListBtn) {
     notesViewListBtn.addEventListener("click", () => {
       notesViewMode = "list";
-      renderQtView();
+      renderCalendarView();
     });
   }
-
   if (prevMonthBtn) {
-    prevMonthBtn.addEventListener("click", () => {
+    prevMonthBtn.addEventListener("click", async () => {
       if (state.calendarMonthIndex > 0) {
         state.calendarMonthIndex -= 1;
+        const ym = getCurrentYm();
+        state.selectedCalendarDate = `${ym}-01`;
+        monthCheckins = state.currentUser && state.member ? await fetchMonthQtCheckins(ym) : [];
+        selectedDateSharedPosts = state.currentUser && state.member ? await fetchSharedQtPostsByDate(state.selectedCalendarDate) : [];
         renderOverviewCards();
-        renderQtView();
+        renderCalendarView();
       }
     });
   }
-
   if (nextMonthBtn) {
-    nextMonthBtn.addEventListener("click", () => {
-      if (state.calendarMonthIndex < AVAILABLE_MONTHS.length - 1) {
+    nextMonthBtn.addEventListener("click", async () => {
+      const months = getAvailableMonths();
+      if (state.calendarMonthIndex < months.length - 1) {
         state.calendarMonthIndex += 1;
+        const ym = getCurrentYm();
+        state.selectedCalendarDate = `${ym}-01`;
+        monthCheckins = state.currentUser && state.member ? await fetchMonthQtCheckins(ym) : [];
+        selectedDateSharedPosts = state.currentUser && state.member ? await fetchSharedQtPostsByDate(state.selectedCalendarDate) : [];
         renderOverviewCards();
-        renderQtView();
+        renderCalendarView();
       }
     });
   }
 
-  return { renderNotesTab, showNotesMenu };
+  // Notice modal bindings
+  if (noticeCancelBtn) noticeCancelBtn.addEventListener("click", closeNoticeModal);
+  if (noticeModal) {
+    noticeModal.addEventListener("click", (e) => {
+      if (e.target === noticeModal) closeNoticeModal();
+    });
+  }
+  if (noticeSubmitBtn) {
+    noticeSubmitBtn.addEventListener("click", async () => {
+      const title = noticeTitleInput ? noticeTitleInput.value.trim() : "";
+      const content = noticeContentInput ? noticeContentInput.value.trim() : "";
+      const eventDate = (noticeDateInput && noticeDateInput.value) || null;
+      const isPinned = Boolean(noticePinnedChk && noticePinnedChk.checked);
+      if (!title || !content) {
+        if (noticeError) {
+          noticeError.textContent = "제목과 내용을 모두 입력해 주세요.";
+          noticeError.hidden = false;
+        }
+        return;
+      }
+      noticeSubmitBtn.disabled = true;
+      try {
+        if (editingNoticeId) {
+          await updateGroupNotice(editingNoticeId, { title, content, event_date: eventDate, is_pinned: isPinned });
+          showToast("공지를 수정했습니다.");
+        } else {
+          await createGroupNotice({
+            userId: state.currentUser.id,
+            authorName: getUserDisplayName(state.currentUser, state.member),
+            title, content, eventDate, isPinned
+          });
+          showToast("공지를 올렸습니다! 📢");
+        }
+        closeNoticeModal();
+        notices = await fetchGroupNotices();
+        renderNoticesView();
+        renderOverviewCards();
+      } catch (err) {
+        if (noticeError) {
+          noticeError.textContent = (err && err.message) || "공지 저장에 실패했습니다.";
+          noticeError.hidden = false;
+        }
+      } finally {
+        noticeSubmitBtn.disabled = false;
+      }
+    });
+  }
+
+  return { renderNotesTab, showNotesMenu, refreshHubData, renderOverviewCards };
 }

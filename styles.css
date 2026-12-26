@@ -5941,3 +5941,1327 @@ html[data-font-size="xl"] .darakbang-new-prayer-btn {
   min-height: 52px;
   font-size: 1.04rem;
 }
+
+
+/* ============================================================================
+   6bro (26년 남자반 제자훈련) 브랜드 테마: Deep Navy & Warm Gold
+   ============================================================================ */
+
+:root {
+  --bg-outer: #ECEAE4;
+  --bg-app: #F8F6F1;
+  --bg-surface: #FFFFFF;
+  --bg-surface-soft: #F0ECE3;
+  --bg-header: rgba(248, 246, 241, 0.96);
+
+  --text-primary: #182235;
+  --text-secondary: #3E485B;
+  --text-muted: #5F6878;
+
+  --accent: #1B2A4A;
+  --accent-soft: #EBF0F7;
+  --accent-gold: #B88B3E;
+  --accent-gold-soft: #F8F0DF;
+  --border: #E2DFD7;
+  --shadow-card: 0 4px 16px rgba(27, 42, 74, 0.06);
+  --shadow-shell: 0 0 34px rgba(27, 42, 74, 0.10);
+}
+
+html[data-theme="dark"] {
+  --bg-outer: #0C0F16;
+  --bg-app: #131720;
+  --bg-surface: #1B2230;
+  --bg-surface-soft: #232C3D;
+  --bg-header: rgba(19, 23, 32, 0.96);
+
+  --text-primary: #F2EFE9;
+  --text-secondary: #CBD2DF;
+  --text-muted: #98A3B8;
+
+  --accent: #D8B268;
+  --accent-soft: #252E42;
+  --accent-gold: #D8B268;
+  --accent-gold-soft: #2E2920;
+  --border: #2B3447;
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.34);
+  --shadow-shell: 0 0 40px rgba(0, 0, 0, 0.55);
+}
+
+/* 6bro 로고 크기 조정 */
+.brand-logo {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+}
+
+.auth-logo {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+
+/* 상단 활성 탭 및 버튼 딥 네이비 & 웜 골드 포인트 */
+.nav-tab.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent-gold);
+}
+
+.qt-complete-btn {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .qt-complete-btn {
+  color: #131720;
+}
+
+.qt-complete-btn.is-completed {
+  background: #1E6B4F;
+  color: #FFFFFF;
+}
+
+.week-day-circle.is-done {
+  background: var(--accent-gold-soft);
+  border-color: var(--accent-gold);
+  color: var(--accent);
+}
+
+.week-day-circle.is-selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .week-day-circle.is-selected {
+  color: #131720;
+}
+
+.qt-read-passage-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.auth-submit-btn {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .auth-submit-btn {
+  color: #131720;
+}
+
+.auth-invite-notice {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* 공통 탭 스택 & 상단 히어로 */
+.sixbro-tab-stack,
+.sixbro-feed-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sixbro-tab-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+}
+
+.sixbro-tab-hero-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.sixbro-tab-hero-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.sixbro-primary-btn {
+  flex-shrink: 0;
+  min-height: 42px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+html[data-theme="dark"] .sixbro-primary-btn {
+  color: #131720;
+}
+
+.sixbro-primary-btn:active {
+  transform: scale(0.97);
+}
+
+/* 카테고리 / 태그 필터 스크롤 바 */
+.sixbro-filter-scroll {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.sixbro-filter-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.sixbro-filter-chip,
+.sixbro-chip {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sixbro-filter-chip.is-active,
+.sixbro-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .sixbro-filter-chip.is-active,
+html[data-theme="dark"] .sixbro-chip.is-active {
+  color: #131720;
+}
+
+.sixbro-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* 빈 상태 카드 */
+.sixbro-empty-card {
+  text-align: center;
+  padding: 36px 20px;
+}
+
+.sixbro-empty-icon {
+  margin: 0 0 8px;
+  font-size: 2rem;
+}
+
+.sixbro-empty-title {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.sixbro-empty-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+/* 피드 카드 (은혜 나눔 & 기도나눔 공통) */
+.sixbro-feed-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+}
+
+.feed-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.feed-author-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.member-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-size: 0.92rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.feed-author-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.feed-author-name {
+  font-size: 0.96rem;
+  color: var(--text-primary);
+}
+
+.feed-time {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.feed-head-right {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.feed-cat-pill,
+.feed-mood-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.feed-cat-pill.is-qt {
+  background: var(--accent-gold-soft);
+  color: #8A621C;
+}
+
+html[data-theme="dark"] .feed-cat-pill.is-qt {
+  color: var(--accent-gold);
+}
+
+.feed-mood-pill {
+  background: var(--bg-surface-soft);
+  color: var(--text-secondary);
+}
+
+/* 말씀 구절 공유 카드 (초원 스타일) */
+.grace-verse-card {
+  padding: 12px 14px;
+  border-left: 3.5px solid var(--accent-gold);
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+
+.grace-verse-ref {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--accent-gold);
+}
+
+.grace-verse-text {
+  margin: 0;
+  font-size: var(--fs-note);
+  line-height: 1.62;
+  color: var(--text-primary);
+}
+
+.feed-body-text {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.68;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 피드 미디어 그리드 */
+.post-media-grid {
+  display: grid;
+  gap: 6px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.post-media-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.post-media-grid.is-two,
+.post-media-grid.is-multi {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.post-media-tile {
+  padding: 0;
+  border: none;
+  background: var(--bg-surface-soft);
+  cursor: pointer;
+  overflow: hidden;
+  display: block;
+}
+
+.post-media-grid.is-single .post-media-tile img {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  display: block;
+}
+
+.post-media-grid.is-two .post-media-tile,
+.post-media-grid.is-multi .post-media-tile {
+  aspect-ratio: 1 / 1;
+}
+
+.post-media-grid.is-two .post-media-tile img,
+.post-media-grid.is-multi .post-media-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.post-video-wrap video {
+  width: 100%;
+  max-height: 360px;
+  border-radius: 12px;
+  background: #000;
+  display: block;
+}
+
+.post-youtube-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+}
+
+.post-youtube-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* 3종 신앙 리액션 */
+.feed-reactor-summary {
+  margin: -4px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.feed-reactions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.feed-react-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-surface-soft);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.feed-react-btn strong {
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.feed-react-btn.is-active {
+  background: var(--accent-gold-soft);
+  border-color: var(--accent-gold);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .feed-react-btn.is-active strong {
+  color: var(--accent-gold);
+}
+
+.feed-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.feed-comment-toggle-btn,
+.feed-delete-btn {
+  min-height: 34px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.feed-delete-btn {
+  color: #B4433B;
+}
+
+/* 댓글 패널 */
+.feed-comments-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-surface-soft);
+}
+
+.feed-comments-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feed-comment-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.feed-comment-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.feed-comment-item.is-dark {
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+.feed-comment-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.feed-comment-main strong {
+  font-size: 0.86rem;
+  color: var(--text-primary);
+  margin-right: 6px;
+}
+
+.feed-comment-item.is-dark .feed-comment-main strong,
+.feed-comment-item.is-dark .feed-comment-main p {
+  color: #F4F2EE;
+}
+
+.feed-comment-time {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.feed-comment-main p {
+  margin: 3px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+
+.feed-comment-del-btn {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.feed-comment-del-btn.is-danger {
+  color: #B4433B;
+}
+
+.feed-comments-empty {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.feed-comment-form {
+  display: flex;
+  gap: 8px;
+}
+
+.feed-comment-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.feed-comment-submit {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html[data-theme="dark"] .feed-comment-submit {
+  color: #131720;
+}
+
+/* 기도나눔 전용 스타일 */
+.prayer-card.is-urgent {
+  border: 1.5px solid #D96543;
+}
+
+.prayer-card.is-answered {
+  border: 1.5px solid var(--accent-gold);
+}
+
+.prayer-status-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.prayer-status-badge.is-praying {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.prayer-status-badge.is-urgent {
+  background: #FDECE6;
+  color: #B93D1E;
+}
+
+.prayer-status-badge.is-answered {
+  background: var(--accent-gold-soft);
+  color: #8A621C;
+}
+
+html[data-theme="dark"] .prayer-status-badge.is-urgent {
+  background: rgba(217, 101, 67, 0.22);
+  color: #FFA58A;
+}
+
+html[data-theme="dark"] .prayer-status-badge.is-answered {
+  color: var(--accent-gold);
+}
+
+.prayer-answer-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--accent-gold-soft);
+  border: 1px solid rgba(184, 139, 62, 0.35);
+}
+
+.prayer-answer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 0.84rem;
+  color: #8A621C;
+}
+
+html[data-theme="dark"] .prayer-answer-head {
+  color: var(--accent-gold);
+}
+
+.prayer-answer-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+
+.prayer-answer-text.is-muted {
+  color: var(--text-muted);
+}
+
+.prayer-action-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prayer-pray-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-surface-soft);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.prayer-pray-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .prayer-pray-btn.is-active {
+  color: #131720;
+}
+
+.prayer-status-action-btn {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--accent-gold);
+  border-radius: 12px;
+  background: var(--accent-gold-soft);
+  color: #8A621C;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html[data-theme="dark"] .prayer-status-action-btn {
+  color: var(--accent-gold);
+}
+
+/* 우리의 노트: 허브 카드 & 미니 썸네일 */
+.mynote-hub-card.is-notices .mynote-hub-icon {
+  background: #FDECE6;
+  color: #B93D1E;
+}
+
+.mynote-hub-card.is-album .mynote-hub-icon {
+  background: var(--accent-gold-soft);
+  color: #8A621C;
+}
+
+html[data-theme="dark"] .mynote-hub-card.is-notices .mynote-hub-icon {
+  background: rgba(217, 101, 67, 0.2);
+  color: #FFA58A;
+}
+
+html[data-theme="dark"] .mynote-hub-card.is-album .mynote-hub-icon {
+  color: var(--accent-gold);
+}
+
+.hub-mini-thumbs {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.hub-mini-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+}
+
+/* 공동 달력 강화 */
+.calendar-day {
+  position: relative;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.calendar-bro-count {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 1.25;
+  background: var(--accent-gold-soft);
+  color: #8A621C;
+}
+
+.calendar-day.is-selected .calendar-bro-count {
+  background: rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .calendar-day.is-selected .calendar-bro-count {
+  background: rgba(19, 23, 32, 0.24);
+  color: #131720;
+}
+
+.legend-dot.is-bro {
+  background: var(--accent-gold);
+}
+
+.bro-checkin-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bro-checkin-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-gold-soft);
+  color: #7A5414;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .bro-checkin-chip {
+  color: var(--accent-gold);
+}
+
+.detail-muted-line {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.shared-qt-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shared-qt-mini-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+
+.shared-qt-mini-card strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 0.84rem;
+  color: var(--accent);
+}
+
+.shared-qt-mini-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+
+/* 공지 · 안내사항 */
+.notice-item-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notice-item-card.is-pinned {
+  border: 1.5px solid var(--accent-gold);
+}
+
+.notice-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.notice-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.notice-pin-badge,
+.notice-date-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.notice-pin-badge {
+  background: var(--accent-gold-soft);
+  color: #8A621C;
+}
+
+.notice-date-badge {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.notice-card-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.notice-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.notice-actions {
+  display: flex;
+  gap: 4px;
+}
+
+/* 우리 사진첩 3열 그리드 */
+.album-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.album-grid-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-surface-soft);
+  cursor: pointer;
+}
+
+.album-grid-tile img,
+.album-grid-tile video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.album-video-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(19, 23, 32, 0.72);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.86rem;
+}
+
+.album-count-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(19, 23, 32, 0.74);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.album-src-dot {
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(27, 42, 74, 0.82);
+  color: #FFFFFF;
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+/* 미디어 첨부 UI & 미리보기 */
+.modal-scroll-card {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.media-picker-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.media-picker-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1.5px dashed var(--accent-gold);
+  border-radius: 10px;
+  background: var(--accent-gold-soft);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.draft-media-preview {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.draft-media-thumb {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.draft-media-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.draft-media-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.72);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.draft-media-file-pill {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.draft-file-remove {
+  border: none;
+  background: transparent;
+  color: #B4433B;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.draft-yt-preview {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--bg-surface-soft);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.draft-yt-preview img {
+  width: 72px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* 전체화면 라이트박스 */
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(10, 12, 18, 0.96);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: env(safe-area-inset-top, 12px) 0 env(safe-area-inset-bottom, 12px);
+}
+
+.lightbox-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  color: #FFFFFF;
+}
+
+.lightbox-counter {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.lightbox-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.lightbox-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lightbox-icon-btn.is-danger {
+  border-color: rgba(255, 110, 100, 0.5);
+  color: #FFAAA3;
+}
+
+.lightbox-stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.lightbox-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-image,
+.lightbox-video {
+  max-width: 100%;
+  max-height: 60vh;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.lightbox-iframe {
+  width: min(100%, 640px);
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 8px;
+}
+
+.lightbox-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  font-size: 1.6rem;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.lightbox-nav-btn.is-prev { left: 10px; }
+.lightbox-nav-btn.is-next { right: 10px; }
+
+.lightbox-bottom-panel {
+  max-height: 36vh;
+  overflow-y: auto;
+  padding: 12px 16px 16px;
+  background: rgba(19, 23, 32, 0.92);
+  color: #FFFFFF;
+}
+
+.lb-meta-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.98rem;
+}
+
+.lb-source-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(216, 178, 104, 0.25);
+  color: #E8C780;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.lb-meta-sub {
+  margin: 2px 0 6px;
+  font-size: 0.78rem;
+  color: #B4BCCB;
+}
+
+.lb-meta-caption {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.lb-comments-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.lb-comments-empty {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #9CA6B8;
+}
+
+/* 내 정보 · 6bro 멤버 명단 */
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.profile-name-edit-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.members-list-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.member-list-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: var(--bg-surface-soft);
+}
+
+.member-list-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.member-list-meta strong {
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.member-list-meta span {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.member-leader-dot {
+  display: inline-block;
+  margin-left: 3px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--accent-gold-soft);
+  color: #8A621C;
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+html[data-theme="dark"] .member-leader-dot {
+  color: var(--accent-gold);
+}

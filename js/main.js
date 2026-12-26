@@ -1,21 +1,24 @@
-import { getTodayLocalIso } from "./utils.js?v=44";
+import { getTodayLocalIso } from "./utils.js?v=1";
 import {
   STORAGE_KEYS,
   readStorage,
   writeStorage,
   loadAllRecords,
-  loadBibleDoneSet,
-  loadCustomPlans,
-  loadWeryeProgress,
   loadQtReminder,
   saveQtReminder
-} from "./storage.js?v=44";
-import { createQtModule } from "./qt.js?v=44";
-import { createNotesModule } from "./notes.js?v=44";
-import { createBibleModule } from "./bible.js?v=44";
-import { createAuthModule } from "./auth.js?v=44";
-import { createDarakbangModule } from "./darakbang.js?v=44";
-import { fetchUserAllData, fetchUserReminderSetting } from "./supabaseSync.js?v=44";
+} from "./storage.js?v=1";
+import { createQtModule } from "./qt.js?v=1";
+import { createGraceModule } from "./grace.js?v=1";
+import { createPrayerModule } from "./prayer.js?v=1";
+import { createAlbumModule, createLightboxController } from "./album.js?v=1";
+import { createNotesModule } from "./notes.js?v=1";
+import { createAuthModule } from "./auth.js?v=1";
+import {
+  fetchUserQtRecords,
+  fetchSharedQtDates,
+  fetchAllMembers,
+  fetchUserReminderSetting
+} from "./supabaseSync.js?v=1";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -26,7 +29,7 @@ const FONT_SIZE_LABELS = {
   lg: "크게",
   xl: "아주크게"
 };
-const VALID_TABS = ["qt", "bible", "notes", "darakbang"];
+const VALID_TABS = ["qt", "grace", "prayer", "notes"];
 
 const htmlEl = document.documentElement;
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
@@ -40,34 +43,40 @@ const tabPanels = document.querySelectorAll(".tab-panel");
 
 const state = {
   currentUser: null,
-  darakbang: null,
-  prayerGroup: null,
+  member: null,
+  members: [],
   sharedQtDates: new Set(),
-  sharedPrayerQtDates: new Set(),
   qtEntries: [],
   currentDateIndex: 0,
   qtRecords: loadAllRecords(),
   calendarMonthIndex: 1,
   selectedCalendarDate: getTodayLocalIso(),
-  bibleMeta: [],
-  readingPlanDays: [],
-  bibleDoneSet: loadBibleDoneSet(),
-  customPlans: loadCustomPlans(),
-  weryeProgress: loadWeryeProgress(),
-  qtReminder: loadQtReminder(),
-  activePlanId: readStorage(STORAGE_KEYS.activePlanId, "default-365"),
-  bibleMode: "plan",
-  currentPlanDay: 1,
-  browseBookIdx: 0,
-  browseChapter: 1
+  qtReminder: loadQtReminder()
 };
 
-const bibleModule = createBibleModule(state);
-const qtModule = createQtModule(state, (passageRef) => {
-  applyTab("bible");
-  bibleModule.openPassageRef(passageRef);
-  window.scrollTo({ top: 0, behavior: "smooth" });
+const lightbox = createLightboxController(state);
+
+const albumModule = createAlbumModule(state, {
+  onOpenLightbox: (opts) => lightbox.open(opts),
+  onAlbumSummaryChanged: () => notesModule.renderOverviewCards()
 });
+
+const graceModule = createGraceModule(state, {
+  onOpenLightbox: (opts) => lightbox.open(opts),
+  onGraceChanged: () => {
+    qtModule.renderCurrentQt();
+    notesModule.renderOverviewCards();
+  }
+});
+
+const prayerModule = createPrayerModule(state);
+
+const qtModule = createQtModule(state, {
+  onQtUpdated: () => {
+    notesModule.refreshHubData();
+  }
+});
+
 const notesModule = createNotesModule(
   state,
   (dateStr) => {
@@ -76,30 +85,14 @@ const notesModule = createNotesModule(
   },
   () => {
     qtModule.renderCurrentQt();
-    bibleModule.populateBibleSelectors();
-    bibleModule.renderBibleTab();
   },
   {
-    onOpenKrvPlan(planId) {
-      applyTab("bible");
-      bibleModule.openKrvPlan(planId);
-    },
-    onOpenAuth(mode = "login") {
-      authModule.openAuthOverlay(mode);
-    },
-    onSignOut() {
-      authModule.signOut();
-    },
-    onOpenDarakbang() {
-      applyTab("darakbang");
-      darakbangModule.showSmallGroupMenu();
-    },
-    onOpenSmallGroup: (viewName = "menu") => {
-      applyTab("darakbang");
-      darakbangModule.openSmallGroupView(viewName);
-    },
-    onOpenInstallGuide() {
-      openInstallGuideModal();
+    albumModule,
+    onSignOut: () => authModule.signOut(),
+    onOpenInstallGuide: () => openInstallGuideModal(),
+    onMemberNameUpdated: () => {
+      graceModule.refresh();
+      prayerModule.refresh();
     }
   }
 );
@@ -107,18 +100,14 @@ const notesModule = createNotesModule(
 function applyTheme(theme) {
   const safeTheme = VALID_THEMES.includes(theme) ? theme : "light";
   htmlEl.setAttribute("data-theme", safeTheme);
-
   const isDark = safeTheme === "dark";
-  themeToggleBtn.setAttribute("aria-pressed", String(isDark));
-  themeToggleBtn.setAttribute(
-    "aria-label",
-    isDark ? "라이트 모드로 전환" : "다크 모드로 전환"
-  );
-
-  if (themeColorMeta) {
-    themeColorMeta.setAttribute("content", isDark ? "#191714" : "#FAF7F0");
+  if (themeToggleBtn) {
+    themeToggleBtn.setAttribute("aria-pressed", String(isDark));
+    themeToggleBtn.setAttribute("aria-label", isDark ? "라이트 모드로 전환" : "다크 모드로 전환");
   }
-
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute("content", isDark ? "#131720" : "#1B2A4A");
+  }
   writeStorage(STORAGE_KEYS.theme, safeTheme);
 }
 
@@ -126,40 +115,29 @@ function applyFontSize(size) {
   const safeSize = VALID_FONT_SIZES.includes(size) ? size : "md";
   const idx = VALID_FONT_SIZES.indexOf(safeSize);
   htmlEl.setAttribute("data-font-size", safeSize);
-
-  if (fontSizeLabel) {
-    fontSizeLabel.textContent = FONT_SIZE_LABELS[safeSize] || "보통";
-  }
+  if (fontSizeLabel) fontSizeLabel.textContent = FONT_SIZE_LABELS[safeSize] || "보통";
   if (fontDecBtn) fontDecBtn.disabled = idx <= 0;
   if (fontIncBtn) fontIncBtn.disabled = idx >= VALID_FONT_SIZES.length - 1;
-
   writeStorage(STORAGE_KEYS.fontSize, safeSize);
 }
 
 function applyTab(tabName) {
   const safeTab = VALID_TABS.includes(tabName) ? tabName : "qt";
-
   navTabs.forEach((tab) => {
     const isSelected = tab.dataset.tab === safeTab;
     tab.classList.toggle("is-active", isSelected);
     tab.setAttribute("aria-selected", String(isSelected));
   });
-
   tabPanels.forEach((panel) => {
     const isSelected = panel.id === `panel-${safeTab}`;
     panel.classList.toggle("is-active", isSelected);
     panel.hidden = !isSelected;
   });
-
   writeStorage(STORAGE_KEYS.activeTab, safeTab);
 
-  if (safeTab === "notes") {
-    notesModule.renderNotesTab();
-  } else if (safeTab === "bible") {
-    bibleModule.ensureBibleLoaded();
-  } else if (safeTab === "darakbang") {
-    darakbangModule.render();
-  }
+  if (safeTab === "grace") graceModule.refresh();
+  else if (safeTab === "prayer") prayerModule.refresh();
+  else if (safeTab === "notes") notesModule.refreshHubData();
 }
 
 if (brandHomeBtn) {
@@ -171,36 +149,29 @@ if (brandHomeBtn) {
 
 if (fontDecBtn) {
   fontDecBtn.addEventListener("click", () => {
-    const current = htmlEl.getAttribute("data-font-size") || "md";
-    const idx = VALID_FONT_SIZES.indexOf(current);
+    const idx = VALID_FONT_SIZES.indexOf(htmlEl.getAttribute("data-font-size") || "md");
     if (idx > 0) applyFontSize(VALID_FONT_SIZES[idx - 1]);
   });
 }
 
 if (fontIncBtn) {
   fontIncBtn.addEventListener("click", () => {
-    const current = htmlEl.getAttribute("data-font-size") || "md";
-    const idx = VALID_FONT_SIZES.indexOf(current);
+    const idx = VALID_FONT_SIZES.indexOf(htmlEl.getAttribute("data-font-size") || "md");
     if (idx < VALID_FONT_SIZES.length - 1) applyFontSize(VALID_FONT_SIZES[idx + 1]);
   });
 }
 
-themeToggleBtn.addEventListener("click", () => {
-  const currentTheme = htmlEl.getAttribute("data-theme");
-  applyTheme(currentTheme === "dark" ? "light" : "dark");
-});
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener("click", () => {
+    applyTheme(htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+}
 
 navTabs.forEach((tab) => {
   tab.addEventListener("click", () => {
     const targetTab = tab.dataset.tab;
     applyTab(targetTab);
-    if (targetTab === "bible") {
-      bibleModule.showBibleMenu();
-    } else if (targetTab === "notes") {
-      notesModule.showNotesMenu();
-    } else if (targetTab === "darakbang") {
-      darakbangModule.showSmallGroupMenu();
-    }
+    if (targetTab === "notes") notesModule.showNotesMenu();
   });
 });
 
@@ -215,11 +186,8 @@ function refreshIfDateChanged() {
     notesModule.renderNotesTab();
   }
 }
-
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") {
-    refreshIfDateChanged();
-  }
+  if (document.visibilityState === "visible") refreshIfDateChanged();
 });
 window.addEventListener("focus", refreshIfDateChanged);
 
@@ -256,77 +224,38 @@ function openInstallGuideModal() {
   const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
   const isIos =
     /iphone|ipad|ipod/i.test(ua) ||
-    (typeof navigator !== "undefined" &&
-      navigator.platform === "MacIntel" &&
-      navigator.maxTouchPoints > 1);
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   setInstallGuideOs(isIos ? "ios" : "android");
   installGuideModal.hidden = false;
 }
 
 function closeInstallGuideModal() {
-  if (!installGuideModal) return;
-  installGuideModal.hidden = true;
+  if (installGuideModal) installGuideModal.hidden = true;
 }
 
-function initInstallGuideModal() {
-  if (!installGuideModal) return;
-
-  if (installGuideOpenBtn) {
-    installGuideOpenBtn.addEventListener("click", () => {
-      openInstallGuideModal();
-    });
-  }
-
-  if (installOsAndroidBtn) {
-    installOsAndroidBtn.addEventListener("click", () => {
-      setInstallGuideOs("android");
-    });
-  }
-
-  if (installOsIosBtn) {
-    installOsIosBtn.addEventListener("click", () => {
-      setInstallGuideOs("ios");
-    });
-  }
-
-  if (closeInstallGuideModalBtn) {
-    closeInstallGuideModalBtn.addEventListener("click", () => {
-      closeInstallGuideModal();
-    });
-  }
-
-  installGuideModal.addEventListener("click", (e) => {
-    if (e.target === installGuideModal) {
-      closeInstallGuideModal();
-    }
-  });
-
+if (installGuideModal) {
+  if (installGuideOpenBtn) installGuideOpenBtn.addEventListener("click", openInstallGuideModal);
+  if (installOsAndroidBtn) installOsAndroidBtn.addEventListener("click", () => setInstallGuideOs("android"));
+  if (installOsIosBtn) installOsIosBtn.addEventListener("click", () => setInstallGuideOs("ios"));
+  if (closeInstallGuideModalBtn) closeInstallGuideModalBtn.addEventListener("click", closeInstallGuideModal);
+  installGuideModal.addEventListener("click", (e) => { if (e.target === installGuideModal) closeInstallGuideModal(); });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !installGuideModal.hidden) {
-      closeInstallGuideModal();
-    }
+    if (e.key === "Escape" && !installGuideModal.hidden) closeInstallGuideModal();
   });
 }
 
-function initInstallGuideBanner() {
-  if (!installGuideBanner) return;
+if (installGuideBanner) {
   const isStandalone =
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
   const hideForever = readStorage(STORAGE_KEYS.hideInstallBanner, "0") === "1";
-
-  if (!isStandalone && !hideForever) {
-    installGuideBanner.hidden = false;
-  }
+  if (!isStandalone && !hideForever) installGuideBanner.hidden = false;
 
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
-    if (installAppNowBtn && !hideForever) {
-      installAppNowBtn.hidden = false;
-    }
+    if (installAppNowBtn && !hideForever) installAppNowBtn.hidden = false;
   });
-
   if (installAppNowBtn) {
     installAppNowBtn.addEventListener("click", async () => {
       if (!deferredInstallPrompt) return;
@@ -334,18 +263,10 @@ function initInstallGuideBanner() {
       const choice = await deferredInstallPrompt.userChoice;
       deferredInstallPrompt = null;
       installAppNowBtn.hidden = true;
-      if (choice && choice.outcome === "accepted") {
-        installGuideBanner.hidden = true;
-      }
+      if (choice && choice.outcome === "accepted") installGuideBanner.hidden = true;
     });
   }
-
-  if (installDismissOnceBtn) {
-    installDismissOnceBtn.addEventListener("click", () => {
-      installGuideBanner.hidden = true;
-    });
-  }
-
+  if (installDismissOnceBtn) installDismissOnceBtn.addEventListener("click", () => { installGuideBanner.hidden = true; });
   if (installDismissForeverBtn) {
     installDismissForeverBtn.addEventListener("click", () => {
       writeStorage(STORAGE_KEYS.hideInstallBanner, "1");
@@ -354,9 +275,6 @@ function initInstallGuideBanner() {
   }
 }
 
-initInstallGuideModal();
-initInstallGuideBanner();
-
 // PWA 서비스 워커 등록
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -364,56 +282,38 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-const darakbangModule = createDarakbangModule(state, {
-  onRequestLogin() {
-    authModule.openAuthOverlay("login");
-  },
-  onDarakbangChanged() {
-    qtModule.renderCurrentQt();
-    notesModule.renderNotesTab();
-  }
-});
-
 const authModule = createAuthModule(state, {
-  onAuthStateChanged() {
-    notesModule.renderNotesTab();
-  },
-  async onSignedIn(user) {
-    const [cloudData, serverReminder] = await Promise.all([
-      fetchUserAllData(user.id),
+  async onSignedIn(user, member) {
+    state.member = member;
+    const [cloudQt, sharedDates, members, serverReminder] = await Promise.all([
+      fetchUserQtRecords(user.id),
+      fetchSharedQtDates(user.id),
+      fetchAllMembers(),
       fetchUserReminderSetting(user.id)
     ]);
-    if (cloudData && !cloudData.error) {
-      state.qtRecords = cloudData.qtRecords;
-      state.bibleDoneSet = cloudData.defaultDoneSet;
-      state.customPlans = cloudData.customPlans;
-      state.weryeProgress = cloudData.weryeProgress || {};
-      bibleModule.populateBibleSelectors();
-      bibleModule.renderBibleTab();
+    if (cloudQt && !cloudQt.error) {
+      state.qtRecords = cloudQt.qtRecords;
     }
+    state.sharedQtDates = sharedDates instanceof Set ? sharedDates : new Set();
+    state.members = Array.isArray(members) ? members : [];
     if (serverReminder) {
       state.qtReminder = serverReminder;
       saveQtReminder(serverReminder);
     }
-    await darakbangModule.loadUserDarakbang({ notify: false });
     qtModule.renderCurrentQt();
-    notesModule.renderNotesTab();
+    await notesModule.refreshHubData();
+    const curTab = readStorage(STORAGE_KEYS.activeTab, "qt");
+    if (curTab === "grace") graceModule.refresh();
+    else if (curTab === "prayer") prayerModule.refresh();
   },
   onSignedOut() {
     state.qtRecords = loadAllRecords();
-    state.bibleDoneSet = loadBibleDoneSet();
-    state.customPlans = loadCustomPlans();
-    state.weryeProgress = loadWeryeProgress();
-    state.qtReminder = loadQtReminder();
-    state.darakbang = null;
-    state.prayerGroup = null;
     state.sharedQtDates = new Set();
-    state.sharedPrayerQtDates = new Set();
+    state.members = [];
     qtModule.renderCurrentQt();
+    graceModule.render();
+    prayerModule.render();
     notesModule.renderNotesTab();
-    bibleModule.populateBibleSelectors();
-    bibleModule.renderBibleTab();
-    darakbangModule.render();
   }
 });
 

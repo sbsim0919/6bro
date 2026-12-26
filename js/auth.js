@@ -1,29 +1,39 @@
 import {
   getSupabase,
   getUserDisplayName,
+  verifyInviteCode,
+  joinSixBroWithCode,
+  fetchMyMembership,
   signInWithEmail,
   signUpWithEmail,
   signOutUser,
   translateAuthError,
   disablePushSubscriptionInDb
-} from "./supabaseSync.js?v=44";
-import { STORAGE_KEYS, writeStorage } from "./storage.js?v=44";
-import { showToast } from "./utils.js?v=44";
+} from "./supabaseSync.js?v=1";
+import { showToast } from "./utils.js?v=1";
+
+const PENDING_INVITE_KEY = "sixbro_pending_invite_code";
 
 export function createAuthModule(state, callbacks) {
   const authOverlay = document.getElementById("authScreenOverlay");
+  const authModeTabs = document.getElementById("authModeTabs");
   const authTabLoginBtn = document.getElementById("authTabLoginBtn");
   const authTabSignupBtn = document.getElementById("authTabSignupBtn");
+  const authInviteNotice = document.getElementById("authInviteNotice");
   const authForm = document.getElementById("authForm");
   const authNameField = document.getElementById("authNameField");
   const authNameInput = document.getElementById("authNameInput");
+  const authInviteField = document.getElementById("authInviteField");
+  const authInviteInput = document.getElementById("authInviteInput");
+  const authEmailField = document.getElementById("authEmailField");
   const authEmailInput = document.getElementById("authEmailInput");
+  const authPasswordField = document.getElementById("authPasswordField");
   const authPasswordInput = document.getElementById("authPasswordInput");
   const authErrorBox = document.getElementById("authErrorBox");
   const authSubmitBtn = document.getElementById("authSubmitBtn");
-  const guestContinueBtn = document.getElementById("guestContinueBtn");
+  const authLogoutOnlyBtn = document.getElementById("authLogoutOnlyBtn");
 
-  let authMode = "login"; // "login" | "signup"
+  let authMode = "login"; // "login" | "signup" | "invite-only"
   let isHandlingSignOut = false;
 
   function setAuthError(msg, isInfo = false) {
@@ -40,20 +50,36 @@ export function createAuthModule(state, callbacks) {
   }
 
   function setAuthMode(mode) {
-    authMode = mode === "signup" ? "signup" : "login";
+    authMode = mode === "signup" || mode === "invite-only" ? mode : "login";
     const isSignup = authMode === "signup";
+    const isInviteOnly = authMode === "invite-only";
+
+    if (authModeTabs) authModeTabs.hidden = isInviteOnly;
+    if (authInviteNotice) authInviteNotice.hidden = !isInviteOnly;
+    if (authLogoutOnlyBtn) authLogoutOnlyBtn.hidden = !isInviteOnly;
+
     if (authTabLoginBtn) {
-      authTabLoginBtn.classList.toggle("is-active", !isSignup);
-      authTabLoginBtn.setAttribute("aria-pressed", String(!isSignup));
+      authTabLoginBtn.classList.toggle("is-active", authMode === "login");
+      authTabLoginBtn.setAttribute("aria-pressed", String(authMode === "login"));
     }
     if (authTabSignupBtn) {
       authTabSignupBtn.classList.toggle("is-active", isSignup);
       authTabSignupBtn.setAttribute("aria-pressed", String(isSignup));
     }
-    if (authNameField) authNameField.hidden = !isSignup;
-    if (authNameInput) authNameInput.required = isSignup;
+
+    if (authNameField) authNameField.hidden = !isSignup && !isInviteOnly;
+    if (authNameInput) authNameInput.required = isSignup || isInviteOnly;
+    if (authInviteField) authInviteField.hidden = !isSignup && !isInviteOnly;
+    if (authInviteInput) authInviteInput.required = isSignup || isInviteOnly;
+    if (authEmailField) authEmailField.hidden = isInviteOnly;
+    if (authEmailInput) authEmailInput.required = !isInviteOnly;
+    if (authPasswordField) authPasswordField.hidden = isInviteOnly;
+    if (authPasswordInput) authPasswordInput.required = !isInviteOnly;
+
     if (authSubmitBtn) {
-      authSubmitBtn.textContent = isSignup ? "회원가입하기" : "로그인하기";
+      if (isInviteOnly) authSubmitBtn.textContent = "6bro 입장 완료하기";
+      else if (isSignup) authSubmitBtn.textContent = "6bro 회원가입하기";
+      else authSubmitBtn.textContent = "로그인하기";
     }
     setAuthError("");
   }
@@ -67,10 +93,51 @@ export function createAuthModule(state, callbacks) {
     if (authOverlay) authOverlay.hidden = true;
   }
 
-  function updateAccountBar() {
-    if (callbacks && typeof callbacks.onAuthStateChanged === "function") {
-      callbacks.onAuthStateChanged();
+  async function finalizeMemberAndEnter(user, pendingCode = "", pendingName = "") {
+    let member = await fetchMyMembership(user.id);
+    if (!member) {
+      let storedCode = pendingCode;
+      if (!storedCode) {
+        try {
+          storedCode = sessionStorage.getItem(PENDING_INVITE_KEY) || "";
+        } catch {
+          storedCode = "";
+        }
+      }
+      if (storedCode) {
+        try {
+          member = await joinSixBroWithCode(
+            storedCode,
+            pendingName || getUserDisplayName(user, null)
+          );
+          try {
+            sessionStorage.removeItem(PENDING_INVITE_KEY);
+          } catch {
+            // ignore
+          }
+        } catch {
+          member = null;
+        }
+      }
     }
+
+    if (!member) {
+      state.currentUser = user;
+      state.member = null;
+      if (authNameInput && !authNameInput.value.trim()) {
+        authNameInput.value = getUserDisplayName(user, null);
+      }
+      openAuthOverlay("invite-only");
+      return false;
+    }
+
+    state.currentUser = user;
+    state.member = member;
+    closeAuthOverlay();
+    if (callbacks && callbacks.onSignedIn) {
+      await callbacks.onSignedIn(user, member);
+    }
+    return true;
   }
 
   async function signOut() {
@@ -85,7 +152,7 @@ export function createAuthModule(state, callbacks) {
           }
         }
       } catch {
-        // 푸시 구독 비활성화 실패 시에도 로그아웃 정상 진행
+        // ignore push disable failure during logout
       }
     }
     isHandlingSignOut = true;
@@ -95,43 +162,63 @@ export function createAuthModule(state, callbacks) {
       isHandlingSignOut = false;
     }
     state.currentUser = null;
-    writeStorage(STORAGE_KEYS.guestMode, "0");
+    state.member = null;
     if (callbacks && callbacks.onSignedOut) {
       callbacks.onSignedOut();
-    } else {
-      updateAccountBar();
     }
     showToast("로그아웃되었습니다.");
     openAuthOverlay("login");
   }
 
-  if (authTabLoginBtn) {
-    authTabLoginBtn.addEventListener("click", () => setAuthMode("login"));
-  }
-  if (authTabSignupBtn) {
-    authTabSignupBtn.addEventListener("click", () => setAuthMode("signup"));
-  }
-
-  if (guestContinueBtn) {
-    guestContinueBtn.addEventListener("click", () => {
-      writeStorage(STORAGE_KEYS.guestMode, "1");
-      closeAuthOverlay();
-      updateAccountBar();
-    });
-  }
+  if (authTabLoginBtn) authTabLoginBtn.addEventListener("click", () => setAuthMode("login"));
+  if (authTabSignupBtn) authTabSignupBtn.addEventListener("click", () => setAuthMode("signup"));
+  if (authLogoutOnlyBtn) authLogoutOnlyBtn.addEventListener("click", () => signOut());
 
   if (authForm) {
     authForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       setAuthError("");
 
+      const name = (authNameInput && authNameInput.value.trim()) || "";
+      const inviteCode = (authInviteInput && authInviteInput.value.trim().toUpperCase()) || "";
       const email = (authEmailInput && authEmailInput.value.trim()) || "";
       const password = (authPasswordInput && authPasswordInput.value) || "";
-      const name = (authNameInput && authNameInput.value.trim()) || "";
 
-      if (authMode === "signup" && !name) {
-        setAuthError("이름을 입력해 주세요.");
+      if (authMode === "invite-only") {
+        if (!name) {
+          setAuthError("표시할 이름(형제님 성함/닉네임)을 입력해 주세요.");
+          return;
+        }
+        if (!inviteCode) {
+          setAuthError("26년 남자반 초대코드를 입력해 주세요.");
+          return;
+        }
+        if (authSubmitBtn) authSubmitBtn.disabled = true;
+        try {
+          const member = await joinSixBroWithCode(inviteCode, name);
+          state.member = member;
+          closeAuthOverlay();
+          showToast(`${member.display_name}님, 6bro에 오신 것을 환영합니다!`);
+          if (callbacks && callbacks.onSignedIn) {
+            await callbacks.onSignedIn(state.currentUser, member);
+          }
+        } catch (err) {
+          setAuthError(translateAuthError(err));
+        } finally {
+          if (authSubmitBtn) authSubmitBtn.disabled = false;
+        }
         return;
+      }
+
+      if (authMode === "signup") {
+        if (!name) {
+          setAuthError("이름(성함 또는 닉네임)을 입력해 주세요.");
+          return;
+        }
+        if (!inviteCode) {
+          setAuthError("26년 남자반 초대코드를 입력해 주세요.");
+          return;
+        }
       }
       if (!email || !password) {
         setAuthError("이메일과 비밀번호를 모두 입력해 주세요.");
@@ -145,35 +232,32 @@ export function createAuthModule(state, callbacks) {
       if (authSubmitBtn) authSubmitBtn.disabled = true;
       try {
         if (authMode === "signup") {
+          const isValid = await verifyInviteCode(inviteCode);
+          if (!isValid) {
+            setAuthError("초대코드가 올바르지 않습니다. 26년 남자반 초대코드를 다시 확인해 주세요.");
+            return;
+          }
           const data = await signUpWithEmail({ name, email, password });
           if (data && data.session && data.user) {
-            state.currentUser = data.user;
-            writeStorage(STORAGE_KEYS.guestMode, "0");
             if (authPasswordInput) authPasswordInput.value = "";
-            closeAuthOverlay();
-            showToast(`${name}님, 환영합니다!`);
-            if (callbacks && callbacks.onSignedIn) {
-              await callbacks.onSignedIn(data.user);
-            } else {
-              updateAccountBar();
-            }
+            if (authInviteInput) authInviteInput.value = "";
+            const ok = await finalizeMemberAndEnter(data.user, inviteCode, name);
+            if (ok) showToast(`${name}님, 6bro에 오신 것을 환영합니다!`);
           } else {
+            try {
+              sessionStorage.setItem(PENDING_INVITE_KEY, inviteCode);
+            } catch {
+              // ignore
+            }
             setAuthMode("login");
             setAuthError("가입이 완료되었습니다! 이메일 인증 링크를 누른 뒤 로그인해 주세요.", true);
           }
         } else {
           const data = await signInWithEmail({ email, password });
           if (data && data.user) {
-            state.currentUser = data.user;
-            writeStorage(STORAGE_KEYS.guestMode, "0");
             if (authPasswordInput) authPasswordInput.value = "";
-            closeAuthOverlay();
-            showToast(`${getUserDisplayName(data.user)}님, 반갑습니다!`);
-            if (callbacks && callbacks.onSignedIn) {
-              await callbacks.onSignedIn(data.user);
-            } else {
-              updateAccountBar();
-            }
+            const ok = await finalizeMemberAndEnter(data.user);
+            if (ok) showToast(`${getUserDisplayName(data.user, state.member)}님, 반갑습니다!`);
           }
         }
       } catch (err) {
@@ -187,8 +271,8 @@ export function createAuthModule(state, callbacks) {
   async function initAuth() {
     const sb = await getSupabase();
     if (!sb) {
-      // 오프라인 등 Supabase SDK 로드 실패 시 둘러보기 모드로 안전 진행
-      updateAccountBar();
+      openAuthOverlay("login");
+      setAuthError("서버에 연결할 수 없습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.");
       return;
     }
 
@@ -196,38 +280,24 @@ export function createAuthModule(state, callbacks) {
     const user = data && data.session ? data.session.user : null;
 
     if (user) {
-      state.currentUser = user;
-      closeAuthOverlay();
-      if (callbacks && callbacks.onSignedIn) {
-        await callbacks.onSignedIn(user);
-      } else {
-        updateAccountBar();
-      }
+      await finalizeMemberAndEnter(user);
     } else {
       state.currentUser = null;
-      updateAccountBar();
-      openAuthOverlay("signup");
+      state.member = null;
+      openAuthOverlay("login");
     }
 
     sb.auth.onAuthStateChange(async (event, session) => {
       if (event === "SIGNED_OUT") {
         if (!isHandlingSignOut && state.currentUser) {
           state.currentUser = null;
-          if (callbacks && callbacks.onSignedOut) {
-            callbacks.onSignedOut();
-          } else {
-            updateAccountBar();
-          }
+          state.member = null;
+          if (callbacks && callbacks.onSignedOut) callbacks.onSignedOut();
+          openAuthOverlay("login");
         }
       } else if (event === "SIGNED_IN" && session && session.user) {
         if (!state.currentUser || state.currentUser.id !== session.user.id) {
-          state.currentUser = session.user;
-          closeAuthOverlay();
-          if (callbacks && callbacks.onSignedIn) {
-            await callbacks.onSignedIn(session.user);
-          } else {
-            updateAccountBar();
-          }
+          await finalizeMemberAndEnter(session.user);
         }
       }
     });
@@ -237,7 +307,6 @@ export function createAuthModule(state, callbacks) {
     initAuth,
     openAuthOverlay,
     closeAuthOverlay,
-    updateAccountBar,
     signOut
   };
 }
