@@ -1,4 +1,4 @@
-const CACHE_NAME = "sixbro-v4";
+const CACHE_NAME = "sixbro-v5";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -48,7 +48,8 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith("/") ||
     url.pathname.endsWith(".html") ||
     url.pathname.endsWith(".css") ||
-    url.pathname.endsWith(".js");
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".json");
 
   const cacheKey = `${url.origin}${url.pathname}`;
 

@@ -9,8 +9,8 @@ import {
   signOutUser,
   translateAuthError,
   disablePushSubscriptionInDb
-} from "./supabaseSync.js?v=4";
-import { showToast } from "./utils.js?v=4";
+} from "./supabaseSync.js?v=5";
+import { showToast } from "./utils.js?v=5";
 
 const PENDING_INVITE_KEY = "sixbro_pending_invite_code";
 
@@ -94,11 +94,13 @@ export function createAuthModule(state, callbacks) {
   function openAuthOverlay(defaultMode = "login") {
     setAuthMode(defaultMode);
     if (authOverlay) authOverlay.hidden = false;
+    document.documentElement.classList.add("is-auth-locked");
     document.body.classList.add("is-auth-locked");
   }
 
   function closeAuthOverlay() {
     if (authOverlay) authOverlay.hidden = true;
+    document.documentElement.classList.remove("is-auth-locked");
     document.body.classList.remove("is-auth-locked");
   }
 
