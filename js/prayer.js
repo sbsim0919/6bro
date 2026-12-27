@@ -5,7 +5,7 @@ import {
   getInitials,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=6";
+} from "./utils.js?v=7";
 import {
   getUserDisplayName,
   fetchAllMembers,
@@ -19,7 +19,7 @@ import {
   togglePrayerReaction,
   addPrayerComment,
   deletePrayerComment
-} from "./supabaseSync.js?v=6";
+} from "./supabaseSync.js?v=7";
 
 export function createPrayerModule(state) {
   const rootEl = document.getElementById("prayerRoot");
@@ -311,13 +311,12 @@ export function createPrayerModule(state) {
                   <span class="member-avatar pmc-avatar" style="background:${escapeHtml(m.avatar_color || "#1B2A4A")};" aria-hidden="true">${escapeHtml(getInitials(m.display_name))}</span>
                   <div class="pmc-name-wrap">
                     <strong class="pmc-name">${escapeHtml(m.display_name)}</strong>
-                    ${isMe ? `<span class="pmc-me-badge">나</span>` : ""}
                   </div>
                   ${hasPrayedForBrother ? `<span class="pmc-prayed-badge" title="내가 함께 기도 중">🙏</span>` : ""}
                 </div>
                 <p class="pmc-preview${hasPinned ? "" : " is-empty"}">${escapeHtml(previewText)}</p>
                 <div class="pmc-foot">
-                  <span class="pmc-count">기도중 ${activeCount}건</span>
+                  <span class="pmc-count">${isMe ? `<span class="pmc-me-badge">나</span> ` : ""}기도중 ${activeCount}건</span>
                   ${hasUrgent ? `<span class="pmc-urgent-dot">🔥 긴급</span>` : hasPinned ? `<span class="pmc-pin-dot">📌 고정</span>` : ""}
                 </div>
               </button>
