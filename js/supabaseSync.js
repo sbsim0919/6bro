@@ -1,5 +1,5 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=5";
-import { showToast } from "./utils.js?v=5";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=6";
+import { showToast } from "./utils.js?v=6";
 
 export const MEDIA_BUCKET = "sixbro-media";
 export const MAX_VIDEO_BYTES = 40 * 1024 * 1024; // 40MB
@@ -779,6 +779,71 @@ export async function deletePrayerComment(commentId) {
   const sb = await getSupabase();
   if (!sb || !commentId) return false;
   const { error } = await sb.from("prayer_comments").delete().eq("id", commentId);
+  return !error;
+}
+
+// ---------- Pinned Personal Prayers (형제별 고정 기도제목) ----------
+
+export async function fetchPinnedPrayers() {
+  const sb = await getSupabase();
+  if (!sb) return [];
+
+  const [ppRes, reactRes] = await Promise.all([
+    sb.from("pinned_prayers").select("*"),
+    sb.from("pinned_prayer_reactions").select("*")
+  ]);
+  if (ppRes.error || !Array.isArray(ppRes.data)) return [];
+
+  const reactMap = new Map();
+  if (!reactRes.error && Array.isArray(reactRes.data)) {
+    reactRes.data.forEach((r) => {
+      if (!reactMap.has(r.target_user_id)) reactMap.set(r.target_user_id, []);
+      reactMap.get(r.target_user_id).push(r);
+    });
+  }
+
+  return ppRes.data.map((p) => ({
+    ...p,
+    reactions: reactMap.get(p.user_id) || []
+  }));
+}
+
+export async function upsertMyPinnedPrayer({ userId, authorName, content }) {
+  const sb = await getSupabase();
+  if (!sb || !userId) throw new Error("로그인이 필요합니다.");
+  const { data, error } = await sb
+    .from("pinned_prayers")
+    .upsert(
+      {
+        user_id: userId,
+        author_name: authorName || "형제",
+        content: String(content || "").trim(),
+        updated_at: new Date().toISOString()
+      },
+      { onConflict: "user_id" }
+    )
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function togglePinnedPrayerReaction({ targetUserId, userId, userName, hasReacted }) {
+  const sb = await getSupabase();
+  if (!sb || !targetUserId || !userId) return false;
+  if (hasReacted) {
+    const { error } = await sb
+      .from("pinned_prayer_reactions")
+      .delete()
+      .eq("target_user_id", targetUserId)
+      .eq("user_id", userId);
+    return !error;
+  }
+  const { error } = await sb.from("pinned_prayer_reactions").insert({
+    target_user_id: targetUserId,
+    user_id: userId,
+    user_name: userName || "형제"
+  });
   return !error;
 }
 

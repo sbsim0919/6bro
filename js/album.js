@@ -6,7 +6,7 @@ import {
   extractYoutubeVideoId,
   formatFileSize,
   showToast
-} from "./utils.js?v=5";
+} from "./utils.js?v=6";
 import {
   getUserDisplayName,
   fetchAlbumItems,
@@ -18,7 +18,7 @@ import {
   uploadMediaFile,
   createSignedMediaUrls,
   MAX_VIDEO_BYTES
-} from "./supabaseSync.js?v=5";
+} from "./supabaseSync.js?v=6";
 
 const ALBUM_TAGS = ["모임", "제자훈련", "식사/교제", "수련회/야외", "일상"];
 

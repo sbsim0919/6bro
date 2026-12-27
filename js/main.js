@@ -1,4 +1,4 @@
-import { getTodayLocalIso } from "./utils.js?v=5";
+import { getTodayLocalIso } from "./utils.js?v=6";
 import {
   STORAGE_KEYS,
   readStorage,
@@ -6,19 +6,19 @@ import {
   loadAllRecords,
   loadQtReminder,
   saveQtReminder
-} from "./storage.js?v=5";
-import { createQtModule } from "./qt.js?v=5";
-import { createGraceModule } from "./grace.js?v=5";
-import { createPrayerModule } from "./prayer.js?v=5";
-import { createAlbumModule, createLightboxController } from "./album.js?v=5";
-import { createNotesModule } from "./notes.js?v=5";
-import { createAuthModule } from "./auth.js?v=5";
+} from "./storage.js?v=6";
+import { createQtModule } from "./qt.js?v=6";
+import { createGraceModule } from "./grace.js?v=6";
+import { createPrayerModule } from "./prayer.js?v=6";
+import { createAlbumModule, createLightboxController } from "./album.js?v=6";
+import { createNotesModule } from "./notes.js?v=6";
+import { createAuthModule } from "./auth.js?v=6";
 import {
   fetchUserQtRecords,
   fetchSharedQtDates,
   fetchAllMembers,
   fetchUserReminderSetting
-} from "./supabaseSync.js?v=5";
+} from "./supabaseSync.js?v=6";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -173,6 +173,7 @@ navTabs.forEach((tab) => {
     const targetTab = tab.dataset.tab;
     applyTab(targetTab);
     if (targetTab === "notes") notesModule.showNotesMenu();
+    else if (targetTab === "prayer") prayerModule.showMainView();
   });
 });
 

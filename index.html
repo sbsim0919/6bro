@@ -11,8 +11,8 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=5" />
-  <link rel="modulepreload" href="js/main.js?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="modulepreload" href="js/main.js?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -21,8 +21,8 @@
       <div class="top-bar-inner">
         <div class="top-brand-group">
           <button type="button" id="brandHomeBtn" class="brand-home-btn" aria-label="6bro 첫 화면으로 이동" title="한구절 묵상으로 이동">
-            <img src="assets/6bro-logo-light.png?v=5" alt="6bro" class="brand-logo logo-light" />
-            <img src="assets/6bro-logo-dark.png?v=5" alt="6bro" class="brand-logo logo-dark" />
+            <img src="assets/6bro-logo-light.png?v=6" alt="6bro" class="brand-logo logo-light" />
+            <img src="assets/6bro-logo-dark.png?v=6" alt="6bro" class="brand-logo logo-dark" />
           </button>
         </div>
 
@@ -345,8 +345,8 @@
   <div id="authScreenOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="authScreenTitle" hidden>
     <div class="auth-card">
       <div class="auth-brand-wrap">
-        <img src="assets/6bro-logo-light.png?v=5" alt="6bro" class="auth-logo logo-light" />
-        <img src="assets/6bro-logo-dark.png?v=5" alt="6bro" class="auth-logo logo-dark" />
+        <img src="assets/6bro-logo-light.png?v=6" alt="6bro" class="auth-logo logo-light" />
+        <img src="assets/6bro-logo-dark.png?v=6" alt="6bro" class="auth-logo logo-dark" />
         <h2 id="authScreenTitle" class="auth-title">26년 남자반 제자훈련</h2>
         <p class="auth-subtitle auth-verse">"철이 철을 날카롭게 하는 것 같이 사람이 그 친구의 얼굴을 빛나게 하느니라"<span class="auth-verse-ref">잠언 27:17</span></p>
       </div>
@@ -432,6 +432,26 @@
       <div class="modal-actions">
         <button type="button" id="graceWriteCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
         <button type="button" id="graceWriteSubmitBtn" class="modal-btn modal-btn-primary">은혜 올리기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 나의 고정 기도제목 작성/수정 모달 -->
+  <div id="pinnedPrayerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinnedPrayerModalTitle" hidden>
+    <div class="modal-card new-plan-modal-card">
+      <h2 id="pinnedPrayerModalTitle" class="modal-title">📌 나의 고정 기도제목</h2>
+      <p class="modal-desc">형제들이 내 이름 카드를 누르면 맨 위에서 항상 볼 수 있는 상시 기도제목입니다.</p>
+
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="pinnedPrayerInput">고정 기도제목</label>
+        <textarea id="pinnedPrayerInput" class="qt-textarea" rows="6" maxlength="1000" placeholder="예:&#10;1. 가족의 건강과 평안을 위해&#10;2. 직장에서 믿음의 본이 되도록&#10;3. 26년 남자반 제자훈련 은혜롭게 완주하도록"></textarea>
+      </div>
+
+      <div id="pinnedPrayerError" class="auth-error-box" role="alert" hidden></div>
+
+      <div class="modal-actions">
+        <button type="button" id="pinnedPrayerCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="pinnedPrayerSubmitBtn" class="modal-btn modal-btn-primary">저장하기</button>
       </div>
     </div>
   </div>
@@ -634,6 +654,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=5"></script>
+  <script type="module" src="js/main.js?v=6"></script>
 </body>
 </html>

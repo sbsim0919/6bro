@@ -611,3 +611,50 @@ CREATE POLICY "sixbro_media_delete"
     AND public.is_6bro_member()
     AND (storage.foldername(name))[2] = auth.uid()::text
   );
+
+-- ============================================================================
+-- 형제별 고정 기도제목 테이블 (pinned_prayers / pinned_prayer_reactions)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.pinned_prayers (
+  user_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  author_name TEXT NOT NULL,
+  content TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.pinned_prayer_reactions (
+  target_user_id UUID NOT NULL REFERENCES public.pinned_prayers(user_id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  user_name TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (target_user_id, user_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_pinned_prayer_reactions_target
+  ON public.pinned_prayer_reactions (target_user_id);
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  public.pinned_prayers,
+  public.pinned_prayer_reactions
+TO authenticated;
+
+ALTER TABLE public.pinned_prayers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.pinned_prayer_reactions ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "pinned_prayers_select_member" ON public.pinned_prayers FOR SELECT TO authenticated
+  USING (public.is_6bro_member());
+CREATE POLICY "pinned_prayers_insert_own" ON public.pinned_prayers FOR INSERT TO authenticated
+  WITH CHECK (public.is_6bro_member() AND auth.uid() = user_id);
+CREATE POLICY "pinned_prayers_update_own" ON public.pinned_prayers FOR UPDATE TO authenticated
+  USING (public.is_6bro_member() AND auth.uid() = user_id)
+  WITH CHECK (public.is_6bro_member() AND auth.uid() = user_id);
+CREATE POLICY "pinned_prayers_delete_own" ON public.pinned_prayers FOR DELETE TO authenticated
+  USING (public.is_6bro_member() AND auth.uid() = user_id);
+
+CREATE POLICY "pinned_prayer_reactions_select_member" ON public.pinned_prayer_reactions FOR SELECT TO authenticated
+  USING (public.is_6bro_member());
+CREATE POLICY "pinned_prayer_reactions_insert_own" ON public.pinned_prayer_reactions FOR INSERT TO authenticated
+  WITH CHECK (public.is_6bro_member() AND auth.uid() = user_id);
+CREATE POLICY "pinned_prayer_reactions_delete_own" ON public.pinned_prayer_reactions FOR DELETE TO authenticated
+  USING (public.is_6bro_member() AND auth.uid() = user_id);

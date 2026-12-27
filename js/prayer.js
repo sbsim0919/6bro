@@ -5,9 +5,13 @@ import {
   getInitials,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=5";
+} from "./utils.js?v=6";
 import {
   getUserDisplayName,
+  fetchAllMembers,
+  fetchPinnedPrayers,
+  upsertMyPinnedPrayer,
+  togglePinnedPrayerReaction,
   fetchPrayerRequests,
   createPrayerRequest,
   updatePrayerStatus,
@@ -15,10 +19,17 @@ import {
   togglePrayerReaction,
   addPrayerComment,
   deletePrayerComment
-} from "./supabaseSync.js?v=5";
+} from "./supabaseSync.js?v=6";
 
 export function createPrayerModule(state) {
   const rootEl = document.getElementById("prayerRoot");
+
+  // Pinned personal prayer modal
+  const pinnedModal = document.getElementById("pinnedPrayerModal");
+  const pinnedInput = document.getElementById("pinnedPrayerInput");
+  const pinnedError = document.getElementById("pinnedPrayerError");
+  const pinnedCancelBtn = document.getElementById("pinnedPrayerCancelBtn");
+  const pinnedSubmitBtn = document.getElementById("pinnedPrayerSubmitBtn");
 
   // Write modal
   const writeModal = document.getElementById("prayerWriteModal");
@@ -36,21 +47,59 @@ export function createPrayerModule(state) {
   const answerCancelBtn = document.getElementById("prayerAnswerCancelBtn");
   const answerSubmitBtn = document.getElementById("prayerAnswerSubmitBtn");
 
+  let selectedMemberId = null; // null = main view (brother cards + live feed), string = member PrayerView
   let activeStatusFilter = "all"; // "all" | "praying" | "answered"
+  let pinnedPrayers = [];
   let prayers = [];
   let isLoading = false;
   let editingAnswerPrayerId = null;
   const openCommentsIds = new Set();
+
+  function setError(el, msg) {
+    if (!el) return;
+    el.textContent = msg || "";
+    el.hidden = !msg;
+  }
+
+  function getOrderedMembers() {
+    const uid = state.currentUser && state.currentUser.id;
+    const list = Array.isArray(state.members) ? [...state.members] : [];
+    // Ensure current member appears even if list not fetched yet
+    if (uid && state.member && !list.some((m) => m.user_id === uid)) {
+      list.unshift(state.member);
+    }
+    return list.sort((a, b) => {
+      const aMe = a.user_id === uid ? 1 : 0;
+      const bMe = b.user_id === uid ? 1 : 0;
+      if (aMe !== bMe) return bMe - aMe;
+      return String(a.joined_at || "").localeCompare(String(b.joined_at || ""));
+    });
+  }
 
   function getMemberColor(userId) {
     const m = (state.members || []).find((x) => x.user_id === userId);
     return (m && m.avatar_color) || "#1B2A4A";
   }
 
-  function setError(el, msg) {
-    if (!el) return;
-    el.textContent = msg || "";
-    el.hidden = !msg;
+  function getPinnedByUser(userId) {
+    return pinnedPrayers.find((p) => p.user_id === userId) || null;
+  }
+
+  function openPinnedModal() {
+    if (!pinnedModal) return;
+    if (!state.currentUser || !state.member) {
+      showToast("로그인 후 고정 기도제목을 등록할 수 있어요.");
+      return;
+    }
+    const mine = getPinnedByUser(state.currentUser.id);
+    if (pinnedInput) pinnedInput.value = (mine && mine.content) || "";
+    setError(pinnedError, "");
+    pinnedModal.hidden = false;
+    if (pinnedInput) pinnedInput.focus();
+  }
+
+  function closePinnedModal() {
+    if (pinnedModal) pinnedModal.hidden = true;
   }
 
   function openWriteModal() {
@@ -85,34 +134,41 @@ export function createPrayerModule(state) {
     if (answerModal) answerModal.hidden = true;
   }
 
+  function showMainView() {
+    selectedMemberId = null;
+    render();
+  }
+
   async function refresh() {
     if (!state.currentUser || !state.member) {
       prayers = [];
+      pinnedPrayers = [];
       render();
       return;
     }
     isLoading = true;
     render();
     try {
-      prayers = await fetchPrayerRequests({ status: "all" });
+      const [members, fetchedPinned, fetchedPrayers] = await Promise.all([
+        fetchAllMembers(),
+        fetchPinnedPrayers(),
+        fetchPrayerRequests({ status: "all" })
+      ]);
+      if (Array.isArray(members) && members.length) state.members = members;
+      pinnedPrayers = fetchedPinned;
+      prayers = fetchedPrayers;
     } finally {
       isLoading = false;
       render();
     }
   }
 
-  function getFilteredSortedPrayers() {
-    const filtered = prayers.filter((p) => {
-      if (activeStatusFilter === "praying") return p.status === "praying";
-      if (activeStatusFilter === "answered") return p.status === "answered";
-      return true;
-    });
-    // Sort urgent praying requests to top, then newest
-    return [...filtered].sort((a, b) => {
+  function sortPrayersList(arr, prioritizePraying = true) {
+    return [...arr].sort((a, b) => {
       const aUrg = a.status === "praying" && a.is_urgent ? 1 : 0;
       const bUrg = b.status === "praying" && b.is_urgent ? 1 : 0;
       if (aUrg !== bUrg) return bUrg - aUrg;
-      if (activeStatusFilter === "all" && a.status !== b.status) {
+      if (prioritizePraying && a.status !== b.status) {
         return a.status === "praying" ? -1 : 1;
       }
       return String(b.created_at || "").localeCompare(String(a.created_at || ""));
@@ -135,11 +191,8 @@ export function createPrayerModule(state) {
       : "";
 
     let badgeHtml = `<span class="prayer-status-badge is-praying">🙏 기도중</span>`;
-    if (isAnswered) {
-      badgeHtml = `<span class="prayer-status-badge is-answered">🎉 응답됨</span>`;
-    } else if (p.is_urgent) {
-      badgeHtml = `<span class="prayer-status-badge is-urgent">🔥 긴급기도</span>`;
-    }
+    if (isAnswered) badgeHtml = `<span class="prayer-status-badge is-answered">🎉 응답됨</span>`;
+    else if (p.is_urgent) badgeHtml = `<span class="prayer-status-badge is-urgent">🔥 긴급기도</span>`;
 
     return `
       <article class="paper-card sixbro-feed-card prayer-card${isAnswered ? " is-answered" : p.is_urgent ? " is-urgent" : ""}" data-prayer-id="${escapeHtml(p.id)}">
@@ -215,23 +268,181 @@ export function createPrayerModule(state) {
     `;
   }
 
-  function render() {
-    if (!rootEl) return;
-    if (!state.authReady) {
-      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">기도나눔을 불러오고 있습니다...</p></div>`;
-      return;
-    }
-    if (!state.currentUser || !state.member) {
-      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">6bro 멤버 로그인 후 기도나눔에 참여할 수 있어요.</p></div>`;
-      return;
+  function renderMemberCardsHtml(orderedMembers) {
+    const uid = state.currentUser && state.currentUser.id;
+    if (!orderedMembers.length) return "";
+
+    return `
+      <div class="prayer-section-head">
+        <span class="prayer-section-label">형제별 기도 카드</span>
+        <span class="prayer-section-count">${orderedMembers.length}명</span>
+      </div>
+      <div class="prayer-member-grid" role="list" aria-label="형제별 기도 카드 목록">
+        ${orderedMembers
+          .map((m) => {
+            const isMe = m.user_id === uid;
+            const pinned = getPinnedByUser(m.user_id);
+            const hasPinned = Boolean(pinned && pinned.content && pinned.content.trim());
+            const activeCount = prayers.filter(
+              (p) => p.user_id === m.user_id && p.status === "praying"
+            ).length;
+            const hasUrgent = prayers.some(
+              (p) => p.user_id === m.user_id && p.status === "praying" && p.is_urgent
+            );
+            const prayedPinned = Boolean(
+              pinned && uid && (pinned.reactions || []).some((r) => r.user_id === uid)
+            );
+            const prayedAnyActive = prayers.some(
+              (p) =>
+                p.user_id === m.user_id &&
+                p.status === "praying" &&
+                (p.reactions || []).some((r) => r.user_id === uid)
+            );
+            const hasPrayedForBrother = prayedPinned || prayedAnyActive;
+            const previewText = hasPinned
+              ? pinned.content.trim().replace(/\n+/g, " ")
+              : isMe
+                ? "눌러서 고정 기도제목을 등록해 보세요"
+                : "아직 고정 기도제목이 없어요";
+
+            return `
+              <button type="button" class="prayer-member-card${isMe ? " is-me" : ""}${hasUrgent ? " is-urgent" : ""}" data-open-member="${escapeHtml(m.user_id)}" role="listitem" aria-label="${escapeHtml(m.display_name)} 형제 기도제목 보기">
+                <div class="pmc-top">
+                  <span class="member-avatar pmc-avatar" style="background:${escapeHtml(m.avatar_color || "#1B2A4A")};" aria-hidden="true">${escapeHtml(getInitials(m.display_name))}</span>
+                  <div class="pmc-name-wrap">
+                    <strong class="pmc-name">${escapeHtml(m.display_name)}</strong>
+                    ${isMe ? `<span class="pmc-me-badge">나</span>` : ""}
+                  </div>
+                  ${hasPrayedForBrother ? `<span class="pmc-prayed-badge" title="내가 함께 기도 중">🙏</span>` : ""}
+                </div>
+                <p class="pmc-preview${hasPinned ? "" : " is-empty"}">${escapeHtml(previewText)}</p>
+                <div class="pmc-foot">
+                  <span class="pmc-count">기도중 ${activeCount}건</span>
+                  ${hasUrgent ? `<span class="pmc-urgent-dot">🔥 긴급</span>` : hasPinned ? `<span class="pmc-pin-dot">📌 고정</span>` : ""}
+                </div>
+              </button>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+  }
+
+  function renderMemberDetailView(orderedMembers) {
+    const uid = state.currentUser && state.currentUser.id;
+    const idx = orderedMembers.findIndex((m) => m.user_id === selectedMemberId);
+    if (idx === -1) {
+      selectedMemberId = null;
+      return renderMainView(orderedMembers);
     }
 
+    const member = orderedMembers[idx];
+    const isMe = member.user_id === uid;
+    const pinned = getPinnedByUser(member.user_id);
+    const hasPinned = Boolean(pinned && pinned.content && pinned.content.trim());
+    const pinnedReactions = (pinned && pinned.reactions) || [];
+    const hasReactedPinned = Boolean(uid && pinnedReactions.some((r) => r.user_id === uid));
+    const pinnedPrayNames = pinnedReactions.map((r) => r.user_name).filter(Boolean);
+    const pinnedPraySummary = pinnedPrayNames.length
+      ? formatNamesSummary(pinnedPrayNames, "함께 기도했어요")
+      : "";
+
+    const memberPrayers = sortPrayersList(
+      prayers.filter((p) => p.user_id === member.user_id),
+      true
+    );
+
+    const prevMember = orderedMembers[(idx - 1 + orderedMembers.length) % orderedMembers.length];
+    const nextMember = orderedMembers[(idx + 1) % orderedMembers.length];
+
+    const pinnedCardHtml = `
+      <article class="paper-card pinned-prayer-card">
+        <div class="pinned-card-head">
+          <div class="feed-author-row">
+            <span class="member-avatar" style="background:${escapeHtml(member.avatar_color || "#1B2A4A")};" aria-hidden="true">${escapeHtml(getInitials(member.display_name))}</span>
+            <div class="feed-author-meta">
+              <strong class="feed-author-name">📌 ${escapeHtml(member.display_name)} 형제의 고정 기도제목</strong>
+              <span class="feed-time">${hasPinned && pinned.updated_at ? `최근 수정 · ${escapeHtml(formatRelativeTime(pinned.updated_at))}` : "항상 품고 기도할 상시 제목"}</span>
+            </div>
+          </div>
+          ${isMe ? `<button type="button" id="editPinnedInDetailBtn" class="pinned-edit-btn">${hasPinned ? "수정하기" : "등록하기"}</button>` : ""}
+        </div>
+
+        ${hasPinned ? `
+          <p class="feed-body-text pinned-prayer-body">${escapeHtml(pinned.content)}</p>
+          <div class="prayer-action-strip">
+            <button type="button" id="togglePinnedPrayBtn" class="prayer-pray-btn${hasReactedPinned ? " is-active" : ""}" data-pinned-target="${escapeHtml(member.user_id)}" aria-pressed="${hasReactedPinned}">
+              <span>🙏</span>
+              <span>${hasReactedPinned ? "함께 기도중" : "함께 기도해요"}</span>
+              <strong>${pinnedReactions.length}</strong>
+            </button>
+          </div>
+          ${pinnedPraySummary ? `<p class="feed-reactor-summary">${escapeHtml(pinnedPraySummary)}</p>` : ""}
+        ` : `
+          <p class="pinned-empty-text">
+            ${isMe
+              ? "아직 등록한 고정 기도제목이 없어요. 위 ‘등록하기’를 눌러 형제들이 항상 함께 기도할 수 있는 제목을 적어보세요!"
+              : `${escapeHtml(member.display_name)} 형제님이 아직 고정 기도제목을 등록하지 않았어요.`}
+          </p>
+        `}
+      </article>
+    `;
+
+    const listHtml = memberPrayers.length
+      ? memberPrayers.map(renderPrayerCardHtml).join("")
+      : `
+          <div class="paper-card sixbro-empty-card">
+            <p class="sixbro-empty-icon" aria-hidden="true">🙏</p>
+            <p class="sixbro-empty-title">아직 수시 기도제목이 없어요</p>
+            <p class="sixbro-empty-desc">${isMe ? "이번 주나 긴급하게 함께 기도할 제목이 있다면 올려보세요." : "고정 기도제목으로 계속 함께 기도해 주세요!"}</p>
+          </div>
+        `;
+
+    const navHtml = orderedMembers.length > 1
+      ? `
+          <nav class="prayer-view-nav" aria-label="형제별 기도뷰 넘기기">
+            <button type="button" class="prayer-view-nav-btn" data-open-member="${escapeHtml(prevMember.user_id)}">‹ ${escapeHtml(prevMember.display_name)}</button>
+            <span class="prayer-view-nav-pos">${idx + 1} / ${orderedMembers.length}</span>
+            <button type="button" class="prayer-view-nav-btn" data-open-member="${escapeHtml(nextMember.user_id)}">${escapeHtml(nextMember.display_name)} ›</button>
+          </nav>
+        `
+      : "";
+
+    return `
+      <div class="bible-subview-bar">
+        <button type="button" id="backToPrayerMembersBtn" class="bible-back-btn">← 형제 목록으로</button>
+        <span class="bible-subview-label">${escapeHtml(member.display_name)} 형제의 기도</span>
+      </div>
+
+      ${pinnedCardHtml}
+
+      <div class="prayer-section-head">
+        <span class="prayer-section-label">${escapeHtml(member.display_name)} 형제의 수시 기도제목</span>
+        <div class="prayer-section-right">
+          <span class="prayer-section-count">${memberPrayers.length}건</span>
+          ${isMe ? `<button type="button" id="openPrayerWriteFromDetailBtn" class="prayer-inline-add-btn">+ 추가</button>` : ""}
+        </div>
+      </div>
+
+      <div class="sixbro-feed-stack">${listHtml}</div>
+
+      ${navHtml}
+    `;
+  }
+
+  function renderMainView(orderedMembers) {
     const prayingCount = prayers.filter((p) => p.status === "praying").length;
     const answeredCount = prayers.filter((p) => p.status === "answered").length;
-    const list = getFilteredSortedPrayers();
+
+    const filtered = prayers.filter((p) => {
+      if (activeStatusFilter === "praying") return p.status === "praying";
+      if (activeStatusFilter === "answered") return p.status === "answered";
+      return true;
+    });
+    const list = sortPrayersList(filtered, activeStatusFilter === "all");
 
     let bodyHtml = "";
-    if (isLoading && !prayers.length) {
+    if (isLoading && !prayers.length && !pinnedPrayers.length) {
       bodyHtml = `<div class="paper-card"><p class="card-body" style="margin:0;">기도제목을 불러오고 있습니다...</p></div>`;
     } else if (!list.length) {
       bodyHtml = `
@@ -245,13 +456,23 @@ export function createPrayerModule(state) {
       bodyHtml = list.map(renderPrayerCardHtml).join("");
     }
 
-    rootEl.innerHTML = `
-      <div class="paper-card sixbro-tab-hero">
+    return `
+      <div class="paper-card sixbro-tab-hero prayer-hero-card">
         <div class="sixbro-tab-hero-text">
           <p class="card-eyebrow" style="margin-bottom:4px;">6bro 기도나눔</p>
           <p class="sixbro-tab-hero-sub">🙏 기도중 <strong>${prayingCount}건</strong> · 🎉 응답됨 <strong>${answeredCount}건</strong></p>
         </div>
-        <button type="button" id="openPrayerWriteBtn" class="sixbro-primary-btn">+ 기도제목</button>
+        <div class="prayer-hero-actions">
+          <button type="button" id="openPinnedPrayerBtn" class="prayer-pinned-cta-btn">📌 내 고정기도</button>
+          <button type="button" id="openPrayerWriteBtn" class="sixbro-primary-btn">+ 기도제목</button>
+        </div>
+      </div>
+
+      ${renderMemberCardsHtml(orderedMembers)}
+
+      <div class="prayer-section-head">
+        <span class="prayer-section-label">실시간 기도 피드</span>
+        <span class="prayer-section-count">전체 ${prayers.length}건</span>
       </div>
 
       <div class="bible-mode-switch" role="group" aria-label="기도 상태 필터">
@@ -262,13 +483,80 @@ export function createPrayerModule(state) {
 
       <div class="sixbro-feed-stack">${bodyHtml}</div>
     `;
+  }
+
+  function render() {
+    if (!rootEl) return;
+    if (!state.authReady) {
+      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">기도나눔을 불러오고 있습니다...</p></div>`;
+      return;
+    }
+    if (!state.currentUser || !state.member) {
+      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">6bro 멤버 로그인 후 기도나눔에 참여할 수 있어요.</p></div>`;
+      return;
+    }
+
+    const orderedMembers = getOrderedMembers();
+    rootEl.innerHTML = selectedMemberId
+      ? renderMemberDetailView(orderedMembers)
+      : renderMainView(orderedMembers);
 
     bindEvents();
   }
 
   function bindEvents() {
-    const openBtn = document.getElementById("openPrayerWriteBtn");
-    if (openBtn) openBtn.addEventListener("click", openWriteModal);
+    const openPinnedBtn = document.getElementById("openPinnedPrayerBtn");
+    if (openPinnedBtn) openPinnedBtn.addEventListener("click", openPinnedModal);
+
+    const editPinnedBtn = document.getElementById("editPinnedInDetailBtn");
+    if (editPinnedBtn) editPinnedBtn.addEventListener("click", openPinnedModal);
+
+    const openWriteBtn = document.getElementById("openPrayerWriteBtn");
+    if (openWriteBtn) openWriteBtn.addEventListener("click", openWriteModal);
+
+    const openWriteDetailBtn = document.getElementById("openPrayerWriteFromDetailBtn");
+    if (openWriteDetailBtn) openWriteDetailBtn.addEventListener("click", openWriteModal);
+
+    const backBtn = document.getElementById("backToPrayerMembersBtn");
+    if (backBtn) {
+      backBtn.addEventListener("click", () => {
+        selectedMemberId = null;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    rootEl.querySelectorAll("[data-open-member]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedMemberId = btn.dataset.openMember;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    const togglePinnedPrayBtn = document.getElementById("togglePinnedPrayBtn");
+    if (togglePinnedPrayBtn) {
+      togglePinnedPrayBtn.addEventListener("click", async () => {
+        const targetUserId = togglePinnedPrayBtn.dataset.pinnedTarget;
+        const target = getPinnedByUser(targetUserId);
+        if (!target || !state.currentUser) return;
+        const uid = state.currentUser.id;
+        const userName = getUserDisplayName(state.currentUser, state.member);
+        if (!Array.isArray(target.reactions)) target.reactions = [];
+        const idx = target.reactions.findIndex((r) => r.user_id === uid);
+        const hasReacted = idx !== -1;
+
+        if (hasReacted) target.reactions.splice(idx, 1);
+        else target.reactions.push({ target_user_id: targetUserId, user_id: uid, user_name: userName });
+        render();
+
+        const ok = await togglePinnedPrayerReaction({ targetUserId, userId: uid, userName, hasReacted });
+        if (!ok) {
+          await refresh();
+          showToast("기도 표시 처리 중 오류가 발생했습니다.");
+        }
+      });
+    }
 
     rootEl.querySelectorAll("[data-prayer-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -370,6 +658,40 @@ export function createPrayerModule(state) {
     });
   }
 
+  // Pinned prayer modal bindings
+  if (pinnedCancelBtn) pinnedCancelBtn.addEventListener("click", closePinnedModal);
+  if (pinnedModal) {
+    pinnedModal.addEventListener("click", (e) => {
+      if (e.target === pinnedModal) closePinnedModal();
+    });
+  }
+  if (pinnedSubmitBtn) {
+    pinnedSubmitBtn.addEventListener("click", async () => {
+      const content = pinnedInput ? pinnedInput.value.trim() : "";
+      if (!content) {
+        setError(pinnedError, "고정 기도제목을 입력해 주세요.");
+        return;
+      }
+      if (!state.currentUser || !state.member) return;
+      pinnedSubmitBtn.disabled = true;
+      setError(pinnedError, "");
+      try {
+        await upsertMyPinnedPrayer({
+          userId: state.currentUser.id,
+          authorName: getUserDisplayName(state.currentUser, state.member),
+          content
+        });
+        closePinnedModal();
+        showToast("나의 고정 기도제목을 저장했습니다! 📌");
+        await refresh();
+      } catch (err) {
+        setError(pinnedError, (err && err.message) || "저장 중 오류가 발생했습니다.");
+      } finally {
+        pinnedSubmitBtn.disabled = false;
+      }
+    });
+  }
+
   // Write modal bindings
   if (writeCancelBtn) writeCancelBtn.addEventListener("click", closeWriteModal);
   if (writeModal) {
@@ -447,5 +769,5 @@ export function createPrayerModule(state) {
     });
   }
 
-  return { render, refresh };
+  return { render, refresh, showMainView };
 }
