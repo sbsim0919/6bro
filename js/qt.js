@@ -5,15 +5,15 @@ import {
   showToast,
   calcStreakDays,
   getBskoreaPassageUrl
-} from "./utils.js?v=2";
-import { getRecord, updateRecord } from "./storage.js?v=2";
+} from "./utils.js?v=4";
+import { getRecord, updateRecord } from "./storage.js?v=4";
 import {
   scheduleQtUpsert,
   syncQtDailyCheckin,
   getUserDisplayName,
   upsertQtGracePost,
   deleteQtGracePost
-} from "./supabaseSync.js?v=2";
+} from "./supabaseSync.js?v=4";
 
 export function createQtModule(state, callbacks = {}) {
   const { onQtUpdated = null } = callbacks;
@@ -36,7 +36,7 @@ export function createQtModule(state, callbacks = {}) {
     const url = getBskoreaPassageUrl(entry.passage_ref || entry.key_verse_ref || "");
     return `
       <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="qt-read-passage-btn" title="대한성서공회 개역개정 본문 새 창으로 열기">
-        오늘의 본문 읽기 (개역개정) ↗
+        본문 읽기 (개역개정) ↗
       </a>
     `;
   }
@@ -633,7 +633,7 @@ export function createQtModule(state, callbacks = {}) {
 
   async function loadQtData(onLoaded) {
     try {
-      const res = await fetch("data/qt_data.json?v=2");
+      const res = await fetch("data/qt_data.json?v=4");
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       state.qtEntries = Array.isArray(data.entries) ? data.entries : [];

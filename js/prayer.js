@@ -5,7 +5,7 @@ import {
   getInitials,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=2";
+} from "./utils.js?v=4";
 import {
   getUserDisplayName,
   fetchPrayerRequests,
@@ -15,7 +15,7 @@ import {
   togglePrayerReaction,
   addPrayerComment,
   deletePrayerComment
-} from "./supabaseSync.js?v=2";
+} from "./supabaseSync.js?v=4";
 
 export function createPrayerModule(state) {
   const rootEl = document.getElementById("prayerRoot");
@@ -217,6 +217,10 @@ export function createPrayerModule(state) {
 
   function render() {
     if (!rootEl) return;
+    if (!state.authReady) {
+      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">기도나눔을 불러오고 있습니다...</p></div>`;
+      return;
+    }
     if (!state.currentUser || !state.member) {
       rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">6bro 멤버 로그인 후 기도나눔에 참여할 수 있어요.</p></div>`;
       return;

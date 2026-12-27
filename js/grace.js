@@ -7,7 +7,7 @@ import {
   formatFileSize,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=2";
+} from "./utils.js?v=4";
 import {
   getUserDisplayName,
   fetchGracePosts,
@@ -19,7 +19,7 @@ import {
   uploadMediaFile,
   createSignedMediaUrls,
   MAX_VIDEO_BYTES
-} from "./supabaseSync.js?v=2";
+} from "./supabaseSync.js?v=4";
 
 const GRACE_CATEGORIES = [
   { key: "all", label: "전체" },
@@ -376,6 +376,10 @@ export function createGraceModule(state, callbacks = {}) {
 
   function render() {
     if (!rootEl) return;
+    if (!state.authReady) {
+      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">은혜 나눔을 불러오고 있습니다...</p></div>`;
+      return;
+    }
     if (!state.currentUser || !state.member) {
       rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">6bro 멤버 로그인 후 은혜 나눔을 함께할 수 있어요.</p></div>`;
       return;
@@ -407,7 +411,7 @@ export function createGraceModule(state, callbacks = {}) {
       <div class="paper-card sixbro-tab-hero">
         <div class="sixbro-tab-hero-text">
           <p class="card-eyebrow" style="margin-bottom:4px;">은혜 나눔</p>
-          <p class="sixbro-tab-hero-sub">오늘 받은 은혜와 감사를 사진·영상과 함께 나눠요</p>
+          <p class="sixbro-tab-hero-sub">오늘 받은 은혜와 감사를 함께 나눠요</p>
         </div>
         <button type="button" id="openGraceWriteBtn" class="sixbro-primary-btn">+ 은혜 나누기</button>
       </div>

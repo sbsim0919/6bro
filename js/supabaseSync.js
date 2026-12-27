@@ -1,5 +1,5 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=2";
-import { showToast } from "./utils.js?v=2";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=4";
+import { showToast } from "./utils.js?v=4";
 
 export const MEDIA_BUCKET = "sixbro-media";
 export const MAX_VIDEO_BYTES = 40 * 1024 * 1024; // 40MB

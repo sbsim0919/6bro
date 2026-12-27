@@ -1,4 +1,4 @@
-import { getTodayLocalIso } from "./utils.js?v=2";
+import { getTodayLocalIso } from "./utils.js?v=4";
 import {
   STORAGE_KEYS,
   readStorage,
@@ -6,28 +6,28 @@ import {
   loadAllRecords,
   loadQtReminder,
   saveQtReminder
-} from "./storage.js?v=2";
-import { createQtModule } from "./qt.js?v=2";
-import { createGraceModule } from "./grace.js?v=2";
-import { createPrayerModule } from "./prayer.js?v=2";
-import { createAlbumModule, createLightboxController } from "./album.js?v=2";
-import { createNotesModule } from "./notes.js?v=2";
-import { createAuthModule } from "./auth.js?v=2";
+} from "./storage.js?v=4";
+import { createQtModule } from "./qt.js?v=4";
+import { createGraceModule } from "./grace.js?v=4";
+import { createPrayerModule } from "./prayer.js?v=4";
+import { createAlbumModule, createLightboxController } from "./album.js?v=4";
+import { createNotesModule } from "./notes.js?v=4";
+import { createAuthModule } from "./auth.js?v=4";
 import {
   fetchUserQtRecords,
   fetchSharedQtDates,
   fetchAllMembers,
   fetchUserReminderSetting
-} from "./supabaseSync.js?v=2";
+} from "./supabaseSync.js?v=4";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
 const FONT_SIZE_LABELS = {
   sm: "작게",
   md: "보통",
-  ml: "약간크게",
+  ml: "약간 크게",
   lg: "크게",
-  xl: "아주크게"
+  xl: "아주 크게"
 };
 const VALID_TABS = ["qt", "grace", "prayer", "notes"];
 
@@ -42,6 +42,7 @@ const navTabs = document.querySelectorAll(".nav-tab");
 const tabPanels = document.querySelectorAll(".tab-panel");
 
 const state = {
+  authReady: false,
   currentUser: null,
   member: null,
   members: [],
@@ -310,6 +311,8 @@ const authModule = createAuthModule(state, {
     state.qtRecords = loadAllRecords();
     state.sharedQtDates = new Set();
     state.members = [];
+    applyTab("qt");
+    notesModule.showNotesMenu();
     qtModule.renderCurrentQt();
     graceModule.render();
     prayerModule.render();

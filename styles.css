@@ -7304,3 +7304,166 @@ html[data-theme="dark"] #myNoteAlbumRoot .bible-mode-btn.is-active {
   background-color: var(--accent);
   color: #131720;
 }
+
+/* ============================================================================
+   v4 UX/UI 정밀 검수 보완 (스크롤바·토스트·줄바꿈·모달 높이·가독성 대비)
+   ============================================================================ */
+
+/* 다크 모드 네이티브 스크롤바 동기화 */
+:root {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* 로그인 화면 스크롤 잠금 & 불투명 배경 */
+body.is-auth-locked {
+  overflow: hidden;
+  height: 100vh;
+}
+
+.auth-overlay {
+  background: var(--bg-app);
+}
+
+.darakbang-code-input {
+  text-align: left;
+  letter-spacing: 0.08em;
+}
+
+/* 토스트 알림 상단 중앙 배치 (하단 CTA·모달 버튼 가림 방지) */
+.app-toast {
+  top: calc(env(safe-area-inset-top, 0px) + 66px);
+  bottom: auto;
+  z-index: 2500;
+  pointer-events: none;
+  max-width: min(92vw, 420px);
+}
+
+/* 한국어 단어 단위 줄바꿈 (중간 글자 쪼개짐 방지) */
+.feed-body-text {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 빈칸 채우기 인라인 간격 정돈 */
+.blank-inline-input {
+  margin: 0 2px;
+}
+
+/* 탭 1 본문 읽기 링크가 평일에도 한 줄에 안정적으로 배치되도록 여백 최적화 */
+.qt-read-passage-btn {
+  padding: 5px 10px;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+/* 가로 필터 칩 끝단 페이드 힌트 (스크롤 가능함을 시각적으로 안내) */
+.sixbro-filter-scroll {
+  padding-right: 28px;
+  -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+}
+
+/* 작성 모달 세로 최적화 & 하단 버튼 고정 */
+.modal-scroll-card {
+  display: flex;
+  flex-direction: column;
+  max-height: 86vh;
+  padding: 18px 18px 14px;
+}
+
+.modal-scroll-card .new-plan-field {
+  margin-bottom: 10px;
+}
+
+.modal-scroll-card .modal-desc {
+  margin-bottom: 12px;
+  font-size: 0.88rem;
+}
+
+.modal-scroll-card .modal-actions {
+  position: sticky;
+  bottom: -14px;
+  margin-top: 10px;
+  padding: 10px 0 6px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+}
+
+/* 미디어 첨부 버튼 1줄 높이 균형 */
+.media-picker-btn {
+  font-size: 0.81rem;
+  white-space: nowrap;
+  padding: 6px 8px;
+}
+
+/* 응답 간증 모달 '기도중으로 되돌리기' 보조 영역 분리 */
+.prayer-revert-row {
+  margin-top: 8px;
+}
+
+.prayer-revert-btn {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.prayer-revert-btn:active {
+  background: var(--bg-surface-soft);
+}
+
+/* 우리의 노트 허브 화살표 대비 & 달력 완료 인원 배지 대비 강화 */
+.mynote-hub-chevron {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  opacity: 0.8;
+  line-height: 1;
+}
+
+.calendar-bro-count {
+  padding: 1px 6px;
+  font-size: 0.68rem;
+  background: #F2E2BF;
+  color: #6B480F;
+}
+
+html[data-theme="dark"] .calendar-bro-count {
+  background: rgba(216, 178, 104, 0.28);
+  color: #F6DC9D;
+}
+
+/* 멤버 2열 그리드 긴 이름/리더 배지 여유 공간 확보 */
+.members-list-grid {
+  gap: 8px;
+}
+
+.member-list-item {
+  padding: 8px 9px;
+  gap: 8px;
+}
+
+.member-list-meta strong {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+/* 상단 고정 헤더와 배너 경계 깔끔 정리 */
+.top-utility-strip {
+  position: relative;
+  z-index: 1;
+}

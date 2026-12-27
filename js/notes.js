@@ -8,13 +8,13 @@ import {
   getTodayLocalIso,
   showToast,
   calcStreakDays
-} from "./utils.js?v=2";
+} from "./utils.js?v=4";
 import {
   getRecord,
   hasAnyRecordActivity,
   persistRecords,
   saveQtReminder
-} from "./storage.js?v=2";
+} from "./storage.js?v=4";
 import {
   deleteQtRecordFromDb,
   getUserDisplayName,
@@ -28,8 +28,8 @@ import {
   fetchAllMembers,
   upsertPushSubscriptionInDb,
   updateReminderTimeInDb
-} from "./supabaseSync.js?v=2";
-import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=2";
+} from "./supabaseSync.js?v=4";
+import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=4";
 
 function formatKoreanTimeOption(timeStr) {
   const safe = typeof timeStr === "string" && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : "07:00";
@@ -241,7 +241,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     if (overviewProfileSub) {
       const name = getUserDisplayName(state.currentUser, state.member);
       overviewProfileSub.textContent = state.currentUser
-        ? `${name}님 · 6bro 26년 남자반 멤버 · 알림 관리`
+        ? `${name}님 · 26년 남자반 · 알림 관리`
         : "로그인하고 함께 시작하기";
     }
   }
@@ -527,7 +527,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
   function openNoticeModal(notice = null) {
     if (!noticeModal) return;
     editingNoticeId = notice ? notice.id : null;
-    if (noticeModalTitle) noticeModalTitle.textContent = notice ? "공지 수정하기" : "공지·안내사항 올리기";
+    if (noticeModalTitle) noticeModalTitle.textContent = notice ? "공지 수정하기" : "공지 · 안내사항 올리기";
     if (noticeTitleInput) noticeTitleInput.value = notice ? notice.title : "";
     if (noticeDateInput) noticeDateInput.value = notice && notice.event_date ? notice.event_date : "";
     if (noticeContentInput) noticeContentInput.value = notice ? notice.content : "";
