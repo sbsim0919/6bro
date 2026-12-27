@@ -5,7 +5,7 @@ import {
   getInitials,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=4";
+} from "./utils.js?v=5";
 import {
   getUserDisplayName,
   fetchPrayerRequests,
@@ -15,7 +15,7 @@ import {
   togglePrayerReaction,
   addPrayerComment,
   deletePrayerComment
-} from "./supabaseSync.js?v=4";
+} from "./supabaseSync.js?v=5";
 
 export function createPrayerModule(state) {
   const rootEl = document.getElementById("prayerRoot");
