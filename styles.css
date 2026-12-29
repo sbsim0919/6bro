@@ -8901,17 +8901,31 @@ html[data-theme="dark"] .mynote-hub-card.is-profile .mynote-hub-icon {
 }
 
 /* 소형 360px 화면에서 상단 바 여유 간격 유지 */
-@media (max-width: 360px) {
+@media (max-width: 390px) {
+  .top-bar-inner {
+    padding: 0 12px;
+  }
+  .top-brand-group {
+    gap: 6px;
+  }
+  .brand-logo {
+    height: 27px;
+  }
   .brand-class-tag {
     font-size: 0.74rem;
   }
-  .top-controls {
-    gap: 5px;
-  }
-  .top-icon-btn,
-  .theme-toggle-btn,
-  .top-profile-btn {
-    width: 34px;
+  .font-step-btn {
+    min-width: 32px;
     height: 34px;
+    padding: 0 5px;
+    font-size: 0.78rem;
+  }
+  .font-step-label {
+    min-width: 44px;
+    font-size: 0.74rem;
+  }
+  .theme-toggle-btn {
+    width: 36px;
+    height: 36px;
   }
 }

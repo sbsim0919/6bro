@@ -1,4 +1,4 @@
-const CACHE_NAME = "sixbro-v12";
+const CACHE_NAME = "sixbro-v13";
 const CORE_ASSETS = [
   "./",
   "./index.html",
