@@ -11,8 +11,8 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=9" />
-  <link rel="modulepreload" href="js/main.js?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="modulepreload" href="js/main.js?v=10" />
 </head>
 <body>
   <div class="app-shell">
@@ -21,8 +21,8 @@
       <div class="top-bar-inner">
         <div class="top-brand-group">
           <button type="button" id="brandHomeBtn" class="brand-home-btn" aria-label="6bro 첫 화면으로 이동" title="한구절 묵상으로 이동">
-            <img src="assets/6bro-logo-light.png?v=9" alt="6bro" class="brand-logo logo-light" />
-            <img src="assets/6bro-logo-dark.png?v=9" alt="6bro" class="brand-logo logo-dark" />
+            <img src="assets/6bro-logo-light.png?v=10" alt="6bro" class="brand-logo logo-light" />
+            <img src="assets/6bro-logo-dark.png?v=10" alt="6bro" class="brand-logo logo-dark" />
           </button>
         </div>
 
@@ -134,7 +134,18 @@
         <div class="notes-stack">
           <!-- 1단계 허브 메뉴 -->
           <div id="myNoteMenuSection" class="mynote-menu-stack" aria-label="우리의 노트 메뉴 선택">
-            <p class="mynote-group-label">26년 남자반 함께 보기</p>
+            <div class="tab-hero-banner is-notes">
+              <div class="tab-hero-copy">
+                <span class="tab-hero-kicker">6bro 공동체 허브</span>
+                <h2 class="tab-hero-title">우리의 노트</h2>
+                <p class="tab-hero-sub">26년 남자반 묵상 달력 · 공지 · 사진첩</p>
+              </div>
+              <div class="tab-hero-stats" aria-label="우리 반 현황">
+                <span id="notesHeroMembersStat" class="tab-hero-stat-pill">멤버 0명</span>
+                <span id="notesHeroCheckinsStat" class="tab-hero-stat-pill">이달 묵상 0회</span>
+                <span id="notesHeroAlbumStat" class="tab-hero-stat-pill">추억 0개</span>
+              </div>
+            </div>
 
             <button type="button" class="mynote-hub-card is-qt" data-note-section="calendar">
               <span class="mynote-hub-icon" aria-hidden="true">
@@ -375,8 +386,8 @@
   <div id="authScreenOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-label="6bro 로그인 및 회원가입" hidden>
     <div class="auth-card">
       <div class="auth-brand-wrap">
-        <img src="assets/6bro-logo-light.png?v=9" alt="6bro" class="auth-logo logo-light" />
-        <img src="assets/6bro-logo-dark.png?v=9" alt="6bro" class="auth-logo logo-dark" />
+        <img src="assets/6bro-logo-light.png?v=10" alt="6bro" class="auth-logo logo-light" />
+        <img src="assets/6bro-logo-dark.png?v=10" alt="6bro" class="auth-logo logo-dark" />
         <p class="auth-subtitle auth-verse">"내가 그리스도를 본받는 자가 된 것 같이 너희는 나를 본받는 자가 되라"<span class="auth-verse-ref">고린도전서 11:1</span></p>
       </div>
 
@@ -441,18 +452,20 @@
       </div>
 
       <div class="new-plan-field">
-        <span class="new-plan-label">사진 · 동영상 첨부 (선택)</span>
+        <span class="new-plan-label">사진 · 링크 첨부 (선택)</span>
         <div class="media-picker-row">
           <label class="media-picker-btn" for="gracePhotoInput">
             📷 사진 (최대 4장)
             <input type="file" id="gracePhotoInput" accept="image/*" multiple hidden />
           </label>
-          <label class="media-picker-btn" for="graceVideoInput">
-            🎬 동영상 (40MB 이하)
-            <input type="file" id="graceVideoInput" accept="video/mp4,video/quicktime,video/webm" hidden />
-          </label>
+          <button type="button" id="graceLinkToggleBtn" class="media-picker-btn is-link-btn" aria-expanded="false">
+            🔗 링크 첨부
+          </button>
         </div>
-        <input type="url" id="graceYoutubeInput" class="plan-title-input" style="margin-top:8px;" placeholder="긴 영상은 유튜브 링크 붙여넣기 (선택)" />
+        <div id="graceLinkInputWrap" class="grace-link-input-wrap" hidden>
+          <input type="url" id="graceLinkInput" class="plan-title-input" placeholder="유튜브, 찬양, 말씀, 기사 링크 붙여넣기" />
+          <p class="grace-link-hint">유튜브는 바로 재생되고, 일반 웹 주소는 깔끔한 링크 카드로 올라가요.</p>
+        </div>
         <div id="graceMediaPreview" class="draft-media-preview" hidden></div>
       </div>
 
@@ -683,6 +696,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=9"></script>
+  <script type="module" src="js/main.js?v=10"></script>
 </body>
 </html>

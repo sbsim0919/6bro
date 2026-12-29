@@ -176,6 +176,29 @@ export function getBskoreaPassageUrl(passageRef) {
   return `${base}&book=${encodeURIComponent(code)}&chap=${encodeURIComponent(chap)}`;
 }
 
+export function parseSafeWebUrl(rawUrl) {
+  const s = String(rawUrl || "").trim();
+  if (!s || /\s/.test(s)) return null;
+  let candidate = s;
+  if (!/^https?:\/\//i.test(candidate)) {
+    if (!/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:[/?#].*)?$/.test(candidate)) {
+      return null;
+    }
+    candidate = `https://${candidate}`;
+  }
+  try {
+    const u = new URL(candidate);
+    if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+    if (!u.hostname || !u.hostname.includes(".")) return null;
+    const host = u.hostname.replace(/^www\./i, "").toLowerCase();
+    const rawLabel = `${host}${u.pathname === "/" ? "" : u.pathname}${u.search || ""}`;
+    const label = rawLabel.length > 60 ? `${rawLabel.slice(0, 57)}...` : rawLabel;
+    return { url: u.href, host, label };
+  } catch {
+    return null;
+  }
+}
+
 export function extractYoutubeVideoId(rawUrl) {
   const s = String(rawUrl || "").trim();
   if (!s) return "";

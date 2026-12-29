@@ -8,13 +8,13 @@ import {
   getTodayLocalIso,
   showToast,
   calcStreakDays
-} from "./utils.js?v=9";
+} from "./utils.js?v=10";
 import {
   getRecord,
   hasAnyRecordActivity,
   persistRecords,
   saveQtReminder
-} from "./storage.js?v=9";
+} from "./storage.js?v=10";
 import {
   deleteQtRecordFromDb,
   getUserDisplayName,
@@ -28,8 +28,8 @@ import {
   fetchAllMembers,
   upsertPushSubscriptionInDb,
   updateReminderTimeInDb
-} from "./supabaseSync.js?v=9";
-import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=9";
+} from "./supabaseSync.js?v=10";
+import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=10";
 
 function formatKoreanTimeOption(timeStr) {
   const safe = typeof timeStr === "string" && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : "07:00";
@@ -85,6 +85,9 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
   const overviewAlbumThumbs = document.getElementById("overviewAlbumThumbs");
   const overviewProfileMetric = document.getElementById("overviewProfileMetric");
   const overviewProfileSub = document.getElementById("overviewProfileSub");
+  const notesHeroMembersStat = document.getElementById("notesHeroMembersStat");
+  const notesHeroCheckinsStat = document.getElementById("notesHeroCheckinsStat");
+  const notesHeroAlbumStat = document.getElementById("notesHeroAlbumStat");
 
   const calView = document.getElementById("myNoteQtView");
   const noticesView = document.getElementById("myNoteNoticesView");
@@ -232,6 +235,9 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
 
     const reminder = state.qtReminder || { enabled: false, time: "07:00" };
     const memberCount = (state.members || []).length;
+    if (notesHeroMembersStat) notesHeroMembersStat.textContent = `멤버 ${memberCount}명`;
+    if (notesHeroCheckinsStat) notesHeroCheckinsStat.textContent = `이달 묵상 ${totalCheckinCount}회`;
+    if (notesHeroAlbumStat) notesHeroAlbumStat.textContent = `추억 ${albumSum.totalCount}개`;
     if (overviewProfileMetric) {
       overviewProfileMetric.textContent = reminder.enabled
         ? `알림 ${formatKoreanTimeOption(reminder.time)}`
@@ -589,22 +595,29 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
             <p class="sixbro-empty-icon" aria-hidden="true">📢</p>
             <p class="sixbro-empty-title">아직 등록된 공지사항이 없어요</p>
             <p class="sixbro-empty-desc">모임 일정, 장소, 식사 안내 등을<br />형제님 누구나 편하게 올려주세요.</p>
+            <button type="button" class="empty-cta-btn" data-open-notice-write="1">+ 첫 공지 올리기</button>
           </div>
         `;
 
     noticesRoot.innerHTML = `
-      <div class="paper-card sixbro-tab-hero">
-        <div class="sixbro-tab-hero-text">
-          <p class="card-eyebrow" style="margin-bottom:4px;">공지 · 안내사항</p>
-          <p class="sixbro-tab-hero-sub">6bro 멤버 누구나 일정과 안내를 올릴 수 있어요</p>
+      <div class="tab-hero-banner is-notices">
+        <div class="tab-hero-copy">
+          <span class="tab-hero-kicker">6bro 안내 게시판</span>
+          <h2 class="tab-hero-title">공지 · 안내사항</h2>
+          <p class="tab-hero-sub">멤버 누구나 일정과 안내를 올릴 수 있어요</p>
         </div>
-        <button type="button" id="openNoticeWriteBtn" class="sixbro-primary-btn">+ 공지 올리기</button>
+        <div class="tab-hero-action-single">
+          <button type="button" id="openNoticeWriteBtn" class="tab-hero-cta is-gold">+ 공지 올리기</button>
+        </div>
       </div>
       <div class="sixbro-feed-stack">${listHtml}</div>
     `;
 
     const openBtn = document.getElementById("openNoticeWriteBtn");
     if (openBtn) openBtn.addEventListener("click", () => openNoticeModal(null));
+    noticesRoot.querySelectorAll("[data-open-notice-write]").forEach((btn) => {
+      btn.addEventListener("click", () => openNoticeModal(null));
+    });
 
     noticesRoot.querySelectorAll("[data-edit-notice]").forEach((btn) => {
       btn.addEventListener("click", () => {

@@ -58,8 +58,8 @@ CREATE TABLE IF NOT EXISTS public.grace_posts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   author_name TEXT NOT NULL,
-  category TEXT NOT NULL DEFAULT 'grace'
-    CHECK (category IN ('qt', 'grace', 'thanks', 'apply', 'discipleship', 'worship')),
+  category TEXT NOT NULL DEFAULT 'word'
+    CHECK (category IN ('qt', 'worship', 'word', 'church', 'family', 'work')),
   mood TEXT NOT NULL DEFAULT '',
   qt_date DATE,
   verse_ref TEXT NOT NULL DEFAULT '',

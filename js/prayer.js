@@ -5,7 +5,7 @@ import {
   getInitials,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=9";
+} from "./utils.js?v=10";
 import {
   getUserDisplayName,
   fetchAllMembers,
@@ -19,7 +19,7 @@ import {
   togglePrayerReaction,
   addPrayerComment,
   deletePrayerComment
-} from "./supabaseSync.js?v=9";
+} from "./supabaseSync.js?v=10";
 
 export function createPrayerModule(state, callbacks = {}) {
   const { onNavigateForward = null } = callbacks;
@@ -453,6 +453,7 @@ export function createPrayerModule(state, callbacks = {}) {
           <p class="sixbro-empty-icon" aria-hidden="true">${activeStatusFilter === "answered" ? "🎉" : "🙏"}</p>
           <p class="sixbro-empty-title">${activeStatusFilter === "answered" ? "아직 기록된 응답 간증이 없어요" : "아직 올라온 기도제목이 없어요"}</p>
           <p class="sixbro-empty-desc">${activeStatusFilter === "answered" ? "응답받은 기도가 있다면 ‘응답됨 기록’으로 함께 기뻐해요!" : "형제들과 함께 기도할 제목을 편하게 올려주세요."}</p>
+          ${activeStatusFilter !== "answered" ? `<button type="button" class="empty-cta-btn" data-open-prayer-write="1">+ 첫 기도제목 올리기</button>` : ""}
         </div>
       `;
     } else {
@@ -460,14 +461,18 @@ export function createPrayerModule(state, callbacks = {}) {
     }
 
     return `
-      <div class="paper-card sixbro-tab-hero prayer-hero-card">
-        <div class="sixbro-tab-hero-text">
-          <p class="card-eyebrow" style="margin-bottom:4px;">6bro 기도나눔</p>
-          <p class="sixbro-tab-hero-sub">🙏 기도중 <strong>${prayingCount}건</strong> · 🎉 응답됨 <strong>${answeredCount}건</strong></p>
+      <div class="tab-hero-banner is-prayer">
+        <div class="tab-hero-copy">
+          <span class="tab-hero-kicker">6bro 중보기도</span>
+          <h2 class="tab-hero-title">기도 나눔</h2>
+          <div class="tab-hero-stats">
+            <span class="tab-hero-stat-pill">🙏 기도중 ${prayingCount}건</span>
+            <span class="tab-hero-stat-pill">🎉 응답됨 ${answeredCount}건</span>
+          </div>
         </div>
-        <div class="prayer-hero-actions">
-          <button type="button" id="openPinnedPrayerBtn" class="prayer-pinned-cta-btn">📌 내 고정기도</button>
-          <button type="button" id="openPrayerWriteBtn" class="sixbro-primary-btn">+ 기도제목</button>
+        <div class="tab-hero-actions-grid">
+          <button type="button" id="openPinnedPrayerBtn" class="tab-hero-cta is-glass">📌 내 고정기도</button>
+          <button type="button" id="openPrayerWriteBtn" class="tab-hero-cta is-gold">+ 기도제목</button>
         </div>
       </div>
 
@@ -519,6 +524,10 @@ export function createPrayerModule(state, callbacks = {}) {
 
     const openWriteDetailBtn = document.getElementById("openPrayerWriteFromDetailBtn");
     if (openWriteDetailBtn) openWriteDetailBtn.addEventListener("click", openWriteModal);
+
+    rootEl.querySelectorAll("[data-open-prayer-write]").forEach((btn) => {
+      btn.addEventListener("click", openWriteModal);
+    });
 
     const backBtn = document.getElementById("backToPrayerMembersBtn");
     if (backBtn) {

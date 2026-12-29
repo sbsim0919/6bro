@@ -4,10 +4,10 @@ import {
   formatShortDate,
   getInitials,
   extractYoutubeVideoId,
-  formatFileSize,
+  parseSafeWebUrl,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=9";
+} from "./utils.js?v=10";
 import {
   getUserDisplayName,
   fetchGracePosts,
@@ -17,27 +17,26 @@ import {
   addGraceComment,
   deleteGraceComment,
   uploadMediaFile,
-  createSignedMediaUrls,
-  MAX_VIDEO_BYTES
-} from "./supabaseSync.js?v=9";
+  createSignedMediaUrls
+} from "./supabaseSync.js?v=10";
 
 const GRACE_CATEGORIES = [
   { key: "all", label: "전체" },
-  { key: "qt", label: "#한구절묵상" },
-  { key: "grace", label: "#오늘의은혜" },
-  { key: "thanks", label: "#한줄감사" },
-  { key: "apply", label: "#삶의적용" },
-  { key: "discipleship", label: "#제자훈련" },
-  { key: "worship", label: "#찬양/말씀" }
+  { key: "qt", label: "#QT" },
+  { key: "worship", label: "#찬양" },
+  { key: "word", label: "#말씀" },
+  { key: "church", label: "#교회" },
+  { key: "family", label: "#가정" },
+  { key: "work", label: "#직장" }
 ];
 
 const CATEGORY_LABELS = {
-  qt: "한구절 묵상",
-  grace: "오늘의 은혜",
-  thanks: "한줄감사",
-  apply: "삶의 적용",
-  discipleship: "제자훈련",
-  worship: "찬양/말씀"
+  qt: "QT",
+  worship: "찬양",
+  word: "말씀",
+  church: "교회",
+  family: "가정",
+  work: "직장"
 };
 
 const MOOD_OPTIONS = [
@@ -45,7 +44,8 @@ const MOOD_OPTIONS = [
   { key: "평안", emoji: "🕊️" },
   { key: "도전", emoji: "🔥" },
   { key: "위로", emoji: "💛" },
-  { key: "기대", emoji: "✨" }
+  { key: "기대", emoji: "✨" },
+  { key: "슬픔", emoji: "😢" }
 ];
 
 const REACTION_TYPES = [
@@ -64,8 +64,9 @@ export function createGraceModule(state, callbacks = {}) {
   const moodChipsWrap = document.getElementById("graceModalMoodChips");
   const contentInput = document.getElementById("graceContentInput");
   const photoInput = document.getElementById("gracePhotoInput");
-  const videoInput = document.getElementById("graceVideoInput");
-  const youtubeInput = document.getElementById("graceYoutubeInput");
+  const linkToggleBtn = document.getElementById("graceLinkToggleBtn");
+  const linkInputWrap = document.getElementById("graceLinkInputWrap");
+  const linkInput = document.getElementById("graceLinkInput");
   const mediaPreviewWrap = document.getElementById("graceMediaPreview");
   const errorBox = document.getElementById("graceWriteError");
   const cancelBtn = document.getElementById("graceWriteCancelBtn");
@@ -79,11 +80,10 @@ export function createGraceModule(state, callbacks = {}) {
   const openCommentsIds = new Set();
 
   // Draft attachments
-  let draftCategory = "grace";
+  let draftCategory = "word";
   let draftMood = "";
   let draftPhotos = []; // File[]
   let draftPhotoPreviewUrls = [];
-  let draftVideo = null; // File | null
 
   function getMemberColor(userId) {
     const m = (state.members || []).find((x) => x.user_id === userId);
@@ -96,16 +96,23 @@ export function createGraceModule(state, callbacks = {}) {
     errorBox.hidden = !msg;
   }
 
+  function setLinkWrapOpen(isOpen) {
+    if (linkInputWrap) linkInputWrap.hidden = !isOpen;
+    if (linkToggleBtn) {
+      linkToggleBtn.classList.toggle("is-active", isOpen);
+      linkToggleBtn.setAttribute("aria-expanded", String(isOpen));
+    }
+  }
+
   function clearDraftPreviews() {
     draftPhotoPreviewUrls.forEach((u) => {
       try { URL.revokeObjectURL(u); } catch { /* ignore */ }
     });
     draftPhotoPreviewUrls = [];
     draftPhotos = [];
-    draftVideo = null;
     if (photoInput) photoInput.value = "";
-    if (videoInput) videoInput.value = "";
-    if (youtubeInput) youtubeInput.value = "";
+    if (linkInput) linkInput.value = "";
+    setLinkWrapOpen(false);
   }
 
   function renderModalDraftChips() {
@@ -152,20 +159,29 @@ export function createGraceModule(state, callbacks = {}) {
         </div>
       `);
     });
-    if (draftVideo) {
-      parts.push(`
-        <div class="draft-media-file-pill">
-          <span>🎬 ${escapeHtml(draftVideo.name)} (${formatFileSize(draftVideo.size)})</span>
-          <button type="button" class="draft-file-remove" id="rmDraftVideoBtn" aria-label="동영상 제거">✕</button>
-        </div>
-      `);
-    }
-    const ytId = youtubeInput ? extractYoutubeVideoId(youtubeInput.value) : "";
+    const rawLink = linkInput ? linkInput.value.trim() : "";
+    const parsedLink = rawLink ? parseSafeWebUrl(rawLink) : null;
+    const ytId = parsedLink ? extractYoutubeVideoId(parsedLink.url) : "";
     if (ytId) {
       parts.push(`
         <div class="draft-yt-preview">
           <img src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="유튜브 썸네일" />
-          <span>유튜브 영상이 연결되었어요</span>
+          <div class="draft-yt-meta">
+            <strong>유튜브 영상이 연결되었어요</strong>
+            <span>피드에서 바로 재생할 수 있어요</span>
+          </div>
+          <button type="button" class="draft-file-remove" id="rmDraftLinkBtn" aria-label="링크 제거">✕</button>
+        </div>
+      `);
+    } else if (parsedLink) {
+      parts.push(`
+        <div class="draft-link-preview">
+          <span class="draft-link-icon" aria-hidden="true">🔗</span>
+          <div class="draft-link-meta">
+            <strong>${escapeHtml(parsedLink.host)}</strong>
+            <span>${escapeHtml(parsedLink.label)}</span>
+          </div>
+          <button type="button" class="draft-file-remove" id="rmDraftLinkBtn" aria-label="링크 제거">✕</button>
         </div>
       `);
     }
@@ -181,11 +197,10 @@ export function createGraceModule(state, callbacks = {}) {
         renderMediaPreview();
       });
     });
-    const rmVideoBtn = document.getElementById("rmDraftVideoBtn");
-    if (rmVideoBtn) {
-      rmVideoBtn.addEventListener("click", () => {
-        draftVideo = null;
-        if (videoInput) videoInput.value = "";
+    const rmLinkBtn = document.getElementById("rmDraftLinkBtn");
+    if (rmLinkBtn) {
+      rmLinkBtn.addEventListener("click", () => {
+        if (linkInput) linkInput.value = "";
         renderMediaPreview();
       });
     }
@@ -197,7 +212,7 @@ export function createGraceModule(state, callbacks = {}) {
       showToast("로그인 후 은혜 나눔을 작성할 수 있어요.");
       return;
     }
-    draftCategory = activeFilter !== "all" && activeFilter !== "qt" ? activeFilter : "grace";
+    draftCategory = activeFilter !== "all" ? activeFilter : "word";
     draftMood = "";
     clearDraftPreviews();
     if (contentInput) contentInput.value = "";
@@ -246,6 +261,7 @@ export function createGraceModule(state, callbacks = {}) {
     const images = items.filter((m) => m.type === "image" && m.path && signedUrls[m.path]);
     const videos = items.filter((m) => m.type === "video" && m.path && signedUrls[m.path]);
     const youtubes = items.filter((m) => m.type === "youtube" && m.videoId);
+    const links = items.filter((m) => m.type === "link" && m.url);
 
     const blocks = [];
     if (images.length) {
@@ -276,6 +292,22 @@ export function createGraceModule(state, callbacks = {}) {
         <div class="post-youtube-wrap">
           <iframe src="https://www.youtube-nocookie.com/embed/${vidId}" title="유튜브 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         </div>
+      `);
+    });
+    links.forEach((lnk) => {
+      const safe = parseSafeWebUrl(lnk.url);
+      if (!safe) return;
+      const host = lnk.host || safe.host;
+      const label = lnk.label || safe.label;
+      blocks.push(`
+        <a class="post-link-card" href="${escapeHtml(safe.url)}" target="_blank" rel="noopener noreferrer">
+          <span class="post-link-icon" aria-hidden="true">🔗</span>
+          <span class="post-link-body">
+            <strong class="post-link-host">${escapeHtml(host)}</strong>
+            <span class="post-link-url">${escapeHtml(label)}</span>
+          </span>
+          <span class="post-link-arrow" aria-hidden="true">↗</span>
+        </a>
       `);
     });
     return blocks.join("");
@@ -402,6 +434,7 @@ export function createGraceModule(state, callbacks = {}) {
           <p class="sixbro-empty-icon" aria-hidden="true">✨</p>
           <p class="sixbro-empty-title">아직 나눠진 은혜 글이 없어요</p>
           <p class="sixbro-empty-desc">오늘 말씀이나 일상에서 감사했던 일을<br />형제들과 가볍게 나눠보세요!</p>
+          <button type="button" class="empty-cta-btn" data-open-grace-write="1">+ 첫 은혜 나누기</button>
         </div>
       `;
     } else {
@@ -409,15 +442,18 @@ export function createGraceModule(state, callbacks = {}) {
     }
 
     rootEl.innerHTML = `
-      <div class="paper-card sixbro-tab-hero">
-        <div class="sixbro-tab-hero-text">
-          <p class="card-eyebrow" style="margin-bottom:4px;">은혜 나눔</p>
-          <p class="sixbro-tab-hero-sub">오늘 받은 은혜와 감사를 함께 나눠요</p>
+      <div class="tab-hero-banner is-grace">
+        <div class="tab-hero-copy">
+          <span class="tab-hero-kicker">6bro 은혜 기록</span>
+          <h2 class="tab-hero-title">은혜 나눔</h2>
+          <p class="tab-hero-sub">말씀과 일상에서 받은 은혜를 함께 나눠요</p>
         </div>
-        <button type="button" id="openGraceWriteBtn" class="sixbro-primary-btn">+ 은혜 나누기</button>
+        <div class="tab-hero-action-single">
+          <button type="button" id="openGraceWriteBtn" class="tab-hero-cta is-gold">+ 은혜 나누기</button>
+        </div>
       </div>
 
-      <div class="sixbro-filter-scroll" role="tablist" aria-label="은혜 나눔 카테고리">
+      <div class="sixbro-filter-wrap" role="tablist" aria-label="은혜 나눔 카테고리">
         ${filterChipsHtml}
       </div>
 
@@ -430,6 +466,10 @@ export function createGraceModule(state, callbacks = {}) {
   function bindEvents() {
     const openBtn = document.getElementById("openGraceWriteBtn");
     if (openBtn) openBtn.addEventListener("click", openWriteModal);
+
+    rootEl.querySelectorAll("[data-open-grace-write]").forEach((btn) => {
+      btn.addEventListener("click", openWriteModal);
+    });
 
     rootEl.querySelectorAll("[data-grace-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -582,22 +622,16 @@ export function createGraceModule(state, callbacks = {}) {
     });
   }
 
-  if (videoInput) {
-    videoInput.addEventListener("change", () => {
-      const file = videoInput.files && videoInput.files[0];
-      if (!file) return;
-      if (file.size > MAX_VIDEO_BYTES) {
-        showToast("동영상은 40MB 이하만 올릴 수 있어요. 긴 영상은 유튜브 링크를 이용해 주세요!");
-        videoInput.value = "";
-        return;
-      }
-      draftVideo = file;
-      renderMediaPreview();
+  if (linkToggleBtn) {
+    linkToggleBtn.addEventListener("click", () => {
+      const willOpen = linkInputWrap ? linkInputWrap.hidden : false;
+      setLinkWrapOpen(willOpen);
+      if (willOpen && linkInput) linkInput.focus();
     });
   }
 
-  if (youtubeInput) {
-    youtubeInput.addEventListener("input", renderMediaPreview);
+  if (linkInput) {
+    linkInput.addEventListener("input", renderMediaPreview);
   }
 
   if (cancelBtn) cancelBtn.addEventListener("click", closeWriteModal);
@@ -611,15 +645,16 @@ export function createGraceModule(state, callbacks = {}) {
     submitBtn.addEventListener("click", async () => {
       if (isSubmitting) return;
       const content = contentInput ? contentInput.value.trim() : "";
-      const ytUrl = youtubeInput ? youtubeInput.value.trim() : "";
-      const ytId = extractYoutubeVideoId(ytUrl);
+      const rawLink = linkInput ? linkInput.value.trim() : "";
+      const parsedLink = rawLink ? parseSafeWebUrl(rawLink) : null;
+      const ytId = parsedLink ? extractYoutubeVideoId(parsedLink.url) : "";
 
       if (!content) {
         setError("나눌 은혜나 감사 내용을 입력해 주세요.");
         return;
       }
-      if (ytUrl && !ytId) {
-        setError("올바른 유튜브 주소(youtube.com 또는 youtu.be)를 입력해 주세요.");
+      if (rawLink && !parsedLink) {
+        setError("올바른 웹 주소(https://...)를 입력해 주세요.");
         return;
       }
       if (!state.currentUser || !state.member) {
@@ -642,16 +677,15 @@ export function createGraceModule(state, callbacks = {}) {
           });
           mediaItems.push(uploaded);
         }
-        if (draftVideo) {
-          submitBtn.textContent = "동영상 올리는 중...";
-          const uploadedVid = await uploadMediaFile(draftVideo, {
-            section: "grace",
-            userId: state.currentUser.id
+        if (parsedLink && ytId) {
+          mediaItems.push({ type: "youtube", url: parsedLink.url, videoId: ytId });
+        } else if (parsedLink) {
+          mediaItems.push({
+            type: "link",
+            url: parsedLink.url,
+            host: parsedLink.host,
+            label: parsedLink.label
           });
-          mediaItems.push(uploadedVid);
-        }
-        if (ytId) {
-          mediaItems.push({ type: "youtube", url: ytUrl, videoId: ytId });
         }
 
         submitBtn.textContent = "저장 중...";

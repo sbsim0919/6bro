@@ -5,15 +5,15 @@ import {
   showToast,
   calcStreakDays,
   getBskoreaPassageUrl
-} from "./utils.js?v=9";
-import { getRecord, updateRecord } from "./storage.js?v=9";
+} from "./utils.js?v=10";
+import { getRecord, updateRecord } from "./storage.js?v=10";
 import {
   scheduleQtUpsert,
   syncQtDailyCheckin,
   getUserDisplayName,
   upsertQtGracePost,
   deleteQtGracePost
-} from "./supabaseSync.js?v=9";
+} from "./supabaseSync.js?v=10";
 
 export function createQtModule(state, callbacks = {}) {
   const { onQtUpdated = null } = callbacks;
@@ -203,7 +203,7 @@ export function createQtModule(state, callbacks = {}) {
     const prayers = Array.isArray(fw.blessing_prayers) ? fw.blessing_prayers : [];
 
     return `
-      <article class="paper-card">
+      <article class="paper-card qt-passage-hero-card">
         <div class="qt-hero-top">
           <div style="display:inline-flex;align-items:center;gap:6px;">
             <span class="qt-day-badge is-sunday">주일 가정예배</span>
@@ -215,7 +215,7 @@ export function createQtModule(state, callbacks = {}) {
         <p class="card-body" style="margin-bottom: 0;">${escapeHtml(fw.creed || "사도신경으로 신앙을 고백해요.")}</p>
       </article>
 
-      <article class="paper-card">
+      <article class="paper-card qt-keyverse-card">
         <div class="card-header-row">
           <p class="card-eyebrow">성경을 읽어요</p>
           <button type="button" id="copyKeyVerseBtn" class="copy-verse-btn">구절 복사</button>
@@ -271,7 +271,7 @@ export function createQtModule(state, callbacks = {}) {
 
   function renderSundaySermonNoteCards(entry, record) {
     return `
-      <article class="paper-card">
+      <article class="paper-card qt-passage-hero-card">
         <div class="qt-hero-top">
           <div style="display:inline-flex;align-items:center;gap:6px;">
             <span class="qt-day-badge is-sunday">주일 말씀 묵상</span>
@@ -283,7 +283,7 @@ export function createQtModule(state, callbacks = {}) {
         ${entry.passage_summary ? `<p class="qt-card-body-pre">${escapeHtml(entry.passage_summary)}</p>` : ""}
       </article>
 
-      <article class="paper-card">
+      <article class="paper-card qt-keyverse-card">
         <div class="card-header-row">
           <p class="card-eyebrow">오늘의 한 구절</p>
           <button type="button" id="copyKeyVerseBtn" class="copy-verse-btn">구절 복사</button>
@@ -326,7 +326,7 @@ export function createQtModule(state, callbacks = {}) {
     const copyPct = calcCopyProgress(record.copyText, entry.key_verse);
 
     return `
-      <article class="paper-card">
+      <article class="paper-card qt-passage-hero-card">
         <div class="qt-hero-top">
           <div style="display:inline-flex;align-items:center;gap:6px;">
             <span class="qt-day-badge">${escapeHtml(formatKoreanDate(entry))}</span>
@@ -338,7 +338,7 @@ export function createQtModule(state, callbacks = {}) {
         ${entry.passage_summary ? `<p class="qt-card-body-pre">${escapeHtml(entry.passage_summary)}</p>` : ""}
       </article>
 
-      <article class="paper-card">
+      <article class="paper-card qt-keyverse-card">
         <div class="card-header-row">
           <p class="card-eyebrow">오늘의 한 구절</p>
           <button type="button" id="copyKeyVerseBtn" class="copy-verse-btn">구절 복사</button>
@@ -633,7 +633,7 @@ export function createQtModule(state, callbacks = {}) {
 
   async function loadQtData(onLoaded) {
     try {
-      const res = await fetch("data/qt_data.json?v=9");
+      const res = await fetch("data/qt_data.json?v=10");
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       state.qtEntries = Array.isArray(data.entries) ? data.entries : [];

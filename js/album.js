@@ -6,7 +6,7 @@ import {
   extractYoutubeVideoId,
   formatFileSize,
   showToast
-} from "./utils.js?v=9";
+} from "./utils.js?v=10";
 import {
   getUserDisplayName,
   fetchAlbumItems,
@@ -18,7 +18,7 @@ import {
   uploadMediaFile,
   createSignedMediaUrls,
   MAX_VIDEO_BYTES
-} from "./supabaseSync.js?v=9";
+} from "./supabaseSync.js?v=10";
 
 const ALBUM_TAGS = ["모임", "제자훈련", "식사/교제", "수련회/야외", "일상"];
 
@@ -519,6 +519,7 @@ export function createAlbumModule(state, callbacks = {}) {
           <p class="sixbro-empty-icon" aria-hidden="true">📸</p>
           <p class="sixbro-empty-title">아직 올라온 사진·영상이 없어요</p>
           <p class="sixbro-empty-desc">모임, 식사 교제, 제자훈련의 소중한 추억을<br />함께 모아 보세요!</p>
+          <button type="button" class="empty-cta-btn" data-open-album-upload="1">+ 첫 사진·영상 올리기</button>
         </div>
       `;
     } else {
@@ -544,12 +545,15 @@ export function createAlbumModule(state, callbacks = {}) {
     }
 
     rootEl.innerHTML = `
-      <div class="paper-card sixbro-tab-hero">
-        <div class="sixbro-tab-hero-text">
-          <p class="card-eyebrow" style="margin-bottom:4px;">우리 사진첩</p>
-          <p class="sixbro-tab-hero-sub">총 <strong>${allEntries.length}개</strong>의 추억 · 은혜 나눔 사진 자동 연동</p>
+      <div class="tab-hero-banner is-album">
+        <div class="tab-hero-copy">
+          <span class="tab-hero-kicker">6bro 추억 아카이브</span>
+          <h2 class="tab-hero-title">우리 사진첩</h2>
+          <p class="tab-hero-sub">총 <strong>${allEntries.length}개</strong>의 추억 · 은혜 사진 자동 연동</p>
         </div>
-        <button type="button" id="openAlbumUploadBtn" class="sixbro-primary-btn">+ 올리기</button>
+        <div class="tab-hero-action-single">
+          <button type="button" id="openAlbumUploadBtn" class="tab-hero-cta is-gold">+ 올리기</button>
+        </div>
       </div>
 
       <div class="bible-mode-switch" role="group" aria-label="사진첩 보기 필터">
@@ -558,7 +562,7 @@ export function createAlbumModule(state, callbacks = {}) {
         <button type="button" class="bible-mode-btn${viewMode === "video" ? " is-active" : ""}" data-album-mode="video">영상/유튜브</button>
       </div>
 
-      <div class="sixbro-filter-scroll" role="tablist" aria-label="앨범 태그">
+      <div class="sixbro-filter-wrap" role="tablist" aria-label="앨범 태그">
         ${tagsHtml}
       </div>
 
@@ -567,6 +571,9 @@ export function createAlbumModule(state, callbacks = {}) {
 
     const openBtn = document.getElementById("openAlbumUploadBtn");
     if (openBtn) openBtn.addEventListener("click", openUploadModal);
+    rootEl.querySelectorAll("[data-open-album-upload]").forEach((btn) => {
+      btn.addEventListener("click", openUploadModal);
+    });
 
     rootEl.querySelectorAll("[data-album-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {

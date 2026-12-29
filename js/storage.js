@@ -1,4 +1,4 @@
-import { showToast } from "./utils.js?v=9";
+import { showToast } from "./utils.js?v=10";
 
 export const STORAGE_KEYS = {
   theme: "sixbro_theme",
