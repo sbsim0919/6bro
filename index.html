@@ -8,30 +8,33 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="6bro" />
   <title>6bro · 26년 남자반 제자훈련</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=11" />
-  <link rel="modulepreload" href="js/main.js?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="modulepreload" href="js/main.js?v=12" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- 상단 바: 1줄(6bro 로고 + 글씨 크기 + 다크모드) -->
+    <!-- 상단 바: 6bro | 26' 남자반 + 글씨 팝오버 + 다크모드 + 프로필 아바타 -->
     <header class="top-bar is-slim" role="banner">
       <div class="top-bar-inner">
         <div class="top-brand-group">
           <button type="button" id="brandHomeBtn" class="brand-home-btn" aria-label="6bro 첫 화면으로 이동" title="한구절 묵상으로 이동">
-            <img src="assets/6bro-logo-light.png?v=11" alt="6bro" class="brand-logo logo-light" />
-            <img src="assets/6bro-logo-dark.png?v=11" alt="6bro" class="brand-logo logo-dark" />
+            <img src="assets/6bro-logo-light.png?v=12" alt="6bro" class="brand-logo logo-light" />
+            <img src="assets/6bro-logo-dark.png?v=12" alt="6bro" class="brand-logo logo-dark" />
           </button>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-class-tag">26' 남자반</span>
         </div>
 
-        <div class="top-controls" aria-label="화면 보기 설정">
-          <div class="font-size-stepper" role="group" aria-label="글씨 크기 조절">
-            <button type="button" id="fontDecBtn" class="font-step-btn" aria-label="글씨 작게" title="글씨 작게">가-</button>
-            <span id="fontSizeLabel" class="font-step-label" aria-live="polite">보통</span>
-            <button type="button" id="fontIncBtn" class="font-step-btn" aria-label="글씨 크게" title="글씨 크게">가+</button>
-          </div>
+        <div class="top-controls" aria-label="화면 보기 및 내 정보">
+          <button type="button" id="fontPopoverBtn" class="top-icon-btn" aria-expanded="false" aria-controls="fontPopoverMenu" aria-label="글씨 크기 조절" title="글씨 크기 조절">
+            <span class="top-font-glyph" aria-hidden="true">가A</span>
+          </button>
 
           <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-pressed="false" aria-label="다크 모드로 전환" title="다크 모드 전환">
             <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -42,7 +45,19 @@
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
           </button>
+
+          <button type="button" id="topProfileBtn" class="top-profile-btn" aria-label="내 정보 및 6bro 멤버 보기" title="내 정보 · 6bro 멤버" hidden>
+            <span id="topProfileInitial">형</span>
+          </button>
         </div>
+      </div>
+
+      <div id="fontPopoverMenu" class="font-popover-bar" role="group" aria-label="글씨 크기 선택" hidden>
+        <button type="button" class="font-choice-btn" data-font-choice="sm" aria-pressed="false">작게</button>
+        <button type="button" class="font-choice-btn is-active" data-font-choice="md" aria-pressed="true">보통</button>
+        <button type="button" class="font-choice-btn" data-font-choice="ml" aria-pressed="false">약간 크게</button>
+        <button type="button" class="font-choice-btn" data-font-choice="lg" aria-pressed="false">크게</button>
+        <button type="button" class="font-choice-btn" data-font-choice="xl" aria-pressed="false">아주 크게</button>
       </div>
     </header>
 
@@ -138,11 +153,6 @@
               <div class="tab-hero-copy">
                 <h2 class="tab-hero-title">우리의 노트</h2>
                 <p class="tab-hero-sub">26년 남자반 묵상 달력 · 공지 · 사진첩</p>
-              </div>
-              <div class="tab-hero-stats" aria-label="우리 반 현황">
-                <span id="notesHeroMembersStat" class="tab-hero-stat-pill">멤버 0명</span>
-                <span id="notesHeroCheckinsStat" class="tab-hero-stat-pill">이달 묵상 0회</span>
-                <span id="notesHeroAlbumStat" class="tab-hero-stat-pill">추억 0개</span>
               </div>
             </div>
 
@@ -385,8 +395,8 @@
   <div id="authScreenOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-label="6bro 로그인 및 회원가입" hidden>
     <div class="auth-card">
       <div class="auth-brand-wrap">
-        <img src="assets/6bro-logo-light.png?v=11" alt="6bro" class="auth-logo logo-light" />
-        <img src="assets/6bro-logo-dark.png?v=11" alt="6bro" class="auth-logo logo-dark" />
+        <img src="assets/6bro-logo-light.png?v=12" alt="6bro" class="auth-logo logo-light" />
+        <img src="assets/6bro-logo-dark.png?v=12" alt="6bro" class="auth-logo logo-dark" />
         <p class="auth-subtitle auth-verse">"내가 그리스도를 본받는 자가 된 것 같이 너희는 나를 본받는 자가 되라"<span class="auth-verse-ref">고린도전서 11:1</span></p>
       </div>
 
@@ -695,6 +705,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=11"></script>
+  <script type="module" src="js/main.js?v=12"></script>
 </body>
 </html>

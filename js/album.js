@@ -6,7 +6,7 @@ import {
   extractYoutubeVideoId,
   formatFileSize,
   showToast
-} from "./utils.js?v=11";
+} from "./utils.js?v=12";
 import {
   getUserDisplayName,
   fetchAlbumItems,
@@ -18,7 +18,7 @@ import {
   uploadMediaFile,
   createSignedMediaUrls,
   MAX_VIDEO_BYTES
-} from "./supabaseSync.js?v=11";
+} from "./supabaseSync.js?v=12";
 
 const ALBUM_TAGS = ["모임", "제자훈련", "식사/교제", "수련회/야외", "일상"];
 
@@ -518,8 +518,7 @@ export function createAlbumModule(state, callbacks = {}) {
         <div class="paper-card sixbro-empty-card">
           <p class="sixbro-empty-icon" aria-hidden="true">📸</p>
           <p class="sixbro-empty-title">아직 올라온 사진·영상이 없어요</p>
-          <p class="sixbro-empty-desc">모임, 식사 교제, 제자훈련의 소중한 추억을<br />함께 모아 보세요!</p>
-          <button type="button" class="empty-cta-btn" data-open-album-upload="1">+ 첫 사진·영상 올리기</button>
+          <p class="sixbro-empty-desc">위 ‘+ 올리기’ 버튼으로 모임과 제자훈련의<br />소중한 추억을 함께 모아 보세요.</p>
         </div>
       `;
     } else {
@@ -570,9 +569,6 @@ export function createAlbumModule(state, callbacks = {}) {
 
     const openBtn = document.getElementById("openAlbumUploadBtn");
     if (openBtn) openBtn.addEventListener("click", openUploadModal);
-    rootEl.querySelectorAll("[data-open-album-upload]").forEach((btn) => {
-      btn.addEventListener("click", openUploadModal);
-    });
 
     rootEl.querySelectorAll("[data-album-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {

@@ -8,13 +8,13 @@ import {
   getTodayLocalIso,
   showToast,
   calcStreakDays
-} from "./utils.js?v=11";
+} from "./utils.js?v=12";
 import {
   getRecord,
   hasAnyRecordActivity,
   persistRecords,
   saveQtReminder
-} from "./storage.js?v=11";
+} from "./storage.js?v=12";
 import {
   deleteQtRecordFromDb,
   getUserDisplayName,
@@ -28,8 +28,8 @@ import {
   fetchAllMembers,
   upsertPushSubscriptionInDb,
   updateReminderTimeInDb
-} from "./supabaseSync.js?v=11";
-import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=11";
+} from "./supabaseSync.js?v=12";
+import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=12";
 
 function formatKoreanTimeOption(timeStr) {
   const safe = typeof timeStr === "string" && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : "07:00";
@@ -85,9 +85,6 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
   const overviewAlbumThumbs = document.getElementById("overviewAlbumThumbs");
   const overviewProfileMetric = document.getElementById("overviewProfileMetric");
   const overviewProfileSub = document.getElementById("overviewProfileSub");
-  const notesHeroMembersStat = document.getElementById("notesHeroMembersStat");
-  const notesHeroCheckinsStat = document.getElementById("notesHeroCheckinsStat");
-  const notesHeroAlbumStat = document.getElementById("notesHeroAlbumStat");
 
   const calView = document.getElementById("myNoteQtView");
   const noticesView = document.getElementById("myNoteNoticesView");
@@ -235,9 +232,6 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
 
     const reminder = state.qtReminder || { enabled: false, time: "07:00" };
     const memberCount = (state.members || []).length;
-    if (notesHeroMembersStat) notesHeroMembersStat.textContent = `멤버 ${memberCount}명`;
-    if (notesHeroCheckinsStat) notesHeroCheckinsStat.textContent = `이달 묵상 ${totalCheckinCount}회`;
-    if (notesHeroAlbumStat) notesHeroAlbumStat.textContent = `추억 ${albumSum.totalCount}개`;
     if (overviewProfileMetric) {
       overviewProfileMetric.textContent = reminder.enabled
         ? `알림 ${formatKoreanTimeOption(reminder.time)}`
@@ -594,8 +588,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
           <div class="paper-card sixbro-empty-card">
             <p class="sixbro-empty-icon" aria-hidden="true">📢</p>
             <p class="sixbro-empty-title">아직 등록된 공지사항이 없어요</p>
-            <p class="sixbro-empty-desc">모임 일정, 장소, 식사 안내 등을<br />형제님 누구나 편하게 올려주세요.</p>
-            <button type="button" class="empty-cta-btn" data-open-notice-write="1">+ 첫 공지 올리기</button>
+            <p class="sixbro-empty-desc">위 ‘+ 공지 올리기’ 버튼으로<br />모임 일정과 안내사항을 편하게 올려주세요.</p>
           </div>
         `;
 
@@ -614,9 +607,6 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
 
     const openBtn = document.getElementById("openNoticeWriteBtn");
     if (openBtn) openBtn.addEventListener("click", () => openNoticeModal(null));
-    noticesRoot.querySelectorAll("[data-open-notice-write]").forEach((btn) => {
-      btn.addEventListener("click", () => openNoticeModal(null));
-    });
 
     noticesRoot.querySelectorAll("[data-edit-notice]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -934,5 +924,13 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     return activeSection !== "menu";
   }
 
-  return { renderNotesTab, showNotesMenu, refreshHubData, renderOverviewCards, closeNoticeModal, isInDetailView };
+  return {
+    renderNotesTab,
+    showNotesMenu,
+    openSection: (sec) => setActiveSection(sec),
+    refreshHubData,
+    renderOverviewCards,
+    closeNoticeModal,
+    isInDetailView
+  };
 }

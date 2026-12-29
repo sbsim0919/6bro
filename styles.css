@@ -8583,3 +8583,335 @@ html[data-theme="dark"] .paper-card.qt-passage-hero-card {
   margin: 0;
   word-break: keep-all;
 }
+
+/* ============================================================================
+   v12 frontend-design 리디자인:
+   - 서체 페어링 (Gowun Batang 명조: 말씀/제목 + Pretendard 고딕: 대화/UI)
+   - 상단 바 리디자인 (2.5px 골드-네이비 라인 · 6bro | 26' 남자반 · 36px 3버튼 + 글씨 팝오버)
+   - 중복 제거 & 4개 탭 시그니처 디테일 완성
+   ============================================================================ */
+
+:root {
+  --font-serif: "Gowun Batang", "Batang", "AppleMyungjo", Georgia, serif;
+}
+
+/* 1. 상단 바 전면 리디자인 */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.top-bar::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 2.5px;
+  background: linear-gradient(90deg, #1B2A4A 0%, #C59B4E 55%, #1B2A4A 100%);
+}
+
+html[data-theme="dark"] .top-bar::before {
+  background: linear-gradient(90deg, #131720 0%, #D8B268 55%, #131720 100%);
+}
+
+.top-bar.is-slim {
+  padding-bottom: 0;
+}
+
+.top-bar-inner {
+  height: 56px;
+  padding: 0 14px;
+}
+
+.top-brand-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-divider {
+  display: inline-block;
+  width: 1px;
+  height: 15px;
+  background: var(--accent-gold);
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+.brand-class-tag {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.top-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.top-icon-btn,
+.theme-toggle-btn {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-family: inherit;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.top-icon-btn:active,
+.theme-toggle-btn:active,
+.top-profile-btn:active {
+  transform: scale(0.93);
+}
+
+.top-icon-btn.is-open {
+  border-color: var(--accent-gold);
+  background: var(--accent-gold-soft);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .top-icon-btn.is-open {
+  color: var(--accent-gold);
+}
+
+.top-font-glyph {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.top-profile-btn {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-gold);
+  background: #1B2A4A;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(27, 42, 74, 0.16);
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+/* 5단계 글씨 크기 팝오버 바 */
+.font-popover-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  padding: 9px 14px 11px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface);
+  box-shadow: 0 8px 18px rgba(27, 42, 74, 0.08);
+}
+
+html[data-theme="dark"] .font-popover-bar {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+}
+
+.font-choice-btn {
+  appearance: none;
+  min-height: 34px;
+  padding: 0 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-surface-soft);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.font-choice-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .font-choice-btn.is-active {
+  background: var(--accent-gold);
+  border-color: var(--accent-gold);
+  color: #152038;
+}
+
+/* 2. 서체 페어링 (말씀은 명조, 대화·UI는 고딕) */
+.qt-passage-hero-card .card-title,
+.qt-verse-box,
+.grace-verse-text,
+.auth-verse {
+  font-family: var(--font-serif);
+}
+
+.qt-hero-ref {
+  margin: 2px 0 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #F2D696;
+  letter-spacing: 0.01em;
+}
+
+.qt-passage-hero-card .card-title {
+  margin: 12px 0 4px;
+  letter-spacing: -0.02em;
+}
+
+.qt-passage-hero-card .qt-card-body-pre,
+.qt-passage-hero-card .card-body {
+  margin-top: 8px;
+}
+
+.paper-card.qt-keyverse-card .qt-verse-box {
+  border-left: 3px solid var(--accent-gold);
+  line-height: 1.84;
+  letter-spacing: -0.01em;
+}
+
+/* 3. 탭 2 (은혜 나눔): 주제별 미세 시그니처 배지 + 3열 균등 리액션 */
+.feed-cat-pill.is-qt {
+  background: #F8F0DF;
+  color: #825B18;
+}
+.feed-cat-pill.is-worship {
+  background: #EFEBF8;
+  color: #543D86;
+}
+.feed-cat-pill.is-word {
+  background: #EBF0F7;
+  color: #1B2A4A;
+}
+.feed-cat-pill.is-church {
+  background: #EAF4EE;
+  color: #216142;
+}
+.feed-cat-pill.is-family {
+  background: #FBF0EC;
+  color: #8C4730;
+}
+.feed-cat-pill.is-work {
+  background: #ECF2F5;
+  color: #2E5266;
+}
+
+html[data-theme="dark"] .feed-cat-pill.is-qt {
+  background: rgba(216, 178, 104, 0.18);
+  color: #F0CF89;
+}
+html[data-theme="dark"] .feed-cat-pill.is-worship {
+  background: rgba(154, 129, 214, 0.2);
+  color: #D2C3F5;
+}
+html[data-theme="dark"] .feed-cat-pill.is-word {
+  background: rgba(130, 165, 224, 0.2);
+  color: #BCD3F7;
+}
+html[data-theme="dark"] .feed-cat-pill.is-church {
+  background: rgba(98, 191, 142, 0.18);
+  color: #9EE0BC;
+}
+html[data-theme="dark"] .feed-cat-pill.is-family {
+  background: rgba(224, 141, 114, 0.2);
+  color: #F5C3B0;
+}
+html[data-theme="dark"] .feed-cat-pill.is-work {
+  background: rgba(128, 178, 204, 0.2);
+  color: #B3DAEE;
+}
+
+.feed-reactions-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.feed-reactions-row .feed-react-btn {
+  width: 100%;
+  min-width: 0;
+  padding: 0 6px;
+}
+
+/* 4. 탭 3 (기도 나눔): 고정 기도제목 좌측 골드 인용선 & 기도 완료 카드 온기 */
+.pmc-preview:not(.is-empty) {
+  padding-left: 8px;
+  border-left: 2.5px solid var(--accent-gold);
+}
+
+.prayer-member-card.is-prayed {
+  background: linear-gradient(180deg, var(--accent-gold-soft) 0%, var(--bg-surface) 44%);
+}
+
+/* 5. 탭 4 (우리의 노트): 브랜드 4톤 아이콘 타일 통일 */
+.mynote-hub-card.is-qt .mynote-hub-icon {
+  background: #EBF0F7;
+  color: #1B2A4A;
+}
+.mynote-hub-card.is-notices .mynote-hub-icon {
+  background: #F8F0DF;
+  color: #8A621C;
+}
+.mynote-hub-card.is-album .mynote-hub-icon {
+  background: #ECF2F7;
+  color: #2E5266;
+}
+.mynote-hub-card.is-profile .mynote-hub-icon {
+  background: #EAF4EE;
+  color: #216142;
+}
+
+html[data-theme="dark"] .mynote-hub-card.is-qt .mynote-hub-icon {
+  background: rgba(130, 165, 224, 0.18);
+  color: #BCD3F7;
+}
+html[data-theme="dark"] .mynote-hub-card.is-notices .mynote-hub-icon {
+  background: rgba(216, 178, 104, 0.18);
+  color: #F0CF89;
+}
+html[data-theme="dark"] .mynote-hub-card.is-album .mynote-hub-icon {
+  background: rgba(128, 178, 204, 0.18);
+  color: #B3DAEE;
+}
+html[data-theme="dark"] .mynote-hub-card.is-profile .mynote-hub-icon {
+  background: rgba(98, 191, 142, 0.18);
+  color: #9EE0BC;
+}
+
+/* 소형 360px 화면에서 상단 바 여유 간격 유지 */
+@media (max-width: 360px) {
+  .brand-class-tag {
+    font-size: 0.74rem;
+  }
+  .top-controls {
+    gap: 5px;
+  }
+  .top-icon-btn,
+  .theme-toggle-btn,
+  .top-profile-btn {
+    width: 34px;
+    height: 34px;
+  }
+}

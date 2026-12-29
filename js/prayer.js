@@ -5,7 +5,7 @@ import {
   getInitials,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=11";
+} from "./utils.js?v=12";
 import {
   getUserDisplayName,
   fetchAllMembers,
@@ -19,7 +19,7 @@ import {
   togglePrayerReaction,
   addPrayerComment,
   deletePrayerComment
-} from "./supabaseSync.js?v=11";
+} from "./supabaseSync.js?v=12";
 
 export function createPrayerModule(state, callbacks = {}) {
   const { onNavigateForward = null } = callbacks;
@@ -306,11 +306,11 @@ export function createPrayerModule(state, callbacks = {}) {
             const previewText = hasPinned
               ? pinned.content.trim().replace(/\n+/g, " ")
               : isMe
-                ? "눌러서 고정 기도제목을 등록해 보세요"
+                ? "고정 기도제목 미등록"
                 : "아직 고정 기도제목이 없어요";
 
             return `
-              <button type="button" class="prayer-member-card${isMe ? " is-me" : ""}${hasUrgent ? " is-urgent" : ""}" data-open-member="${escapeHtml(m.user_id)}" role="listitem" aria-label="${escapeHtml(m.display_name)} 형제 기도제목 보기">
+              <button type="button" class="prayer-member-card${isMe ? " is-me" : ""}${hasUrgent ? " is-urgent" : ""}${hasPrayedForBrother ? " is-prayed" : ""}" data-open-member="${escapeHtml(m.user_id)}" role="listitem" aria-label="${escapeHtml(m.display_name)} 형제 기도제목 보기">
                 <div class="pmc-top">
                   <span class="member-avatar pmc-avatar" style="background:${escapeHtml(m.avatar_color || "#1B2A4A")};" aria-hidden="true">${escapeHtml(getInitials(m.display_name))}</span>
                   <div class="pmc-name-wrap">
@@ -452,8 +452,7 @@ export function createPrayerModule(state, callbacks = {}) {
         <div class="paper-card sixbro-empty-card">
           <p class="sixbro-empty-icon" aria-hidden="true">${activeStatusFilter === "answered" ? "🎉" : "🙏"}</p>
           <p class="sixbro-empty-title">${activeStatusFilter === "answered" ? "아직 기록된 응답 간증이 없어요" : "아직 올라온 기도제목이 없어요"}</p>
-          <p class="sixbro-empty-desc">${activeStatusFilter === "answered" ? "응답받은 기도가 있다면 ‘응답됨 기록’으로 함께 기뻐해요!" : "형제들과 함께 기도할 제목을 편하게 올려주세요."}</p>
-          ${activeStatusFilter !== "answered" ? `<button type="button" class="empty-cta-btn" data-open-prayer-write="1">+ 첫 기도제목 올리기</button>` : ""}
+          <p class="sixbro-empty-desc">${activeStatusFilter === "answered" ? "응답받은 기도가 있다면 ‘응답됨 기록’으로 함께 기뻐해요!" : "위 ‘+ 기도제목’ 버튼으로 함께 기도할 제목을 나눠주세요."}</p>
         </div>
       `;
     } else {
@@ -520,10 +519,6 @@ export function createPrayerModule(state, callbacks = {}) {
 
     const openWriteDetailBtn = document.getElementById("openPrayerWriteFromDetailBtn");
     if (openWriteDetailBtn) openWriteDetailBtn.addEventListener("click", openWriteModal);
-
-    rootEl.querySelectorAll("[data-open-prayer-write]").forEach((btn) => {
-      btn.addEventListener("click", openWriteModal);
-    });
 
     const backBtn = document.getElementById("backToPrayerMembersBtn");
     if (backBtn) {

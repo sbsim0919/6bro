@@ -1,4 +1,4 @@
-import { getTodayLocalIso, showToast } from "./utils.js?v=11";
+import { getTodayLocalIso, getInitials, showToast } from "./utils.js?v=12";
 import {
   STORAGE_KEYS,
   readStorage,
@@ -6,38 +6,34 @@ import {
   loadAllRecords,
   loadQtReminder,
   saveQtReminder
-} from "./storage.js?v=11";
-import { createQtModule } from "./qt.js?v=11";
-import { createGraceModule } from "./grace.js?v=11";
-import { createPrayerModule } from "./prayer.js?v=11";
-import { createAlbumModule, createLightboxController } from "./album.js?v=11";
-import { createNotesModule } from "./notes.js?v=11";
-import { createAuthModule } from "./auth.js?v=11";
+} from "./storage.js?v=12";
+import { createQtModule } from "./qt.js?v=12";
+import { createGraceModule } from "./grace.js?v=12";
+import { createPrayerModule } from "./prayer.js?v=12";
+import { createAlbumModule, createLightboxController } from "./album.js?v=12";
+import { createNotesModule } from "./notes.js?v=12";
+import { createAuthModule } from "./auth.js?v=12";
 import {
+  getUserDisplayName,
   fetchUserQtRecords,
   fetchSharedQtDates,
   fetchAllMembers,
   fetchUserReminderSetting
-} from "./supabaseSync.js?v=11";
+} from "./supabaseSync.js?v=12";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
-const FONT_SIZE_LABELS = {
-  sm: "작게",
-  md: "보통",
-  ml: "약간 크게",
-  lg: "크게",
-  xl: "아주 크게"
-};
 const VALID_TABS = ["qt", "grace", "prayer", "notes"];
 
 const htmlEl = document.documentElement;
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 const brandHomeBtn = document.getElementById("brandHomeBtn");
-const fontDecBtn = document.getElementById("fontDecBtn");
-const fontIncBtn = document.getElementById("fontIncBtn");
-const fontSizeLabel = document.getElementById("fontSizeLabel");
+const fontPopoverBtn = document.getElementById("fontPopoverBtn");
+const fontPopoverMenu = document.getElementById("fontPopoverMenu");
+const fontChoiceBtns = document.querySelectorAll(".font-choice-btn[data-font-choice]");
 const themeToggleBtn = document.getElementById("themeToggleBtn");
+const topProfileBtn = document.getElementById("topProfileBtn");
+const topProfileInitial = document.getElementById("topProfileInitial");
 const navTabs = document.querySelectorAll(".nav-tab");
 const tabPanels = document.querySelectorAll(".tab-panel");
 const authOverlayEl = document.getElementById("authScreenOverlay");
@@ -130,6 +126,7 @@ const notesModule = createNotesModule(
     onSignOut: () => authModule.signOut(),
     onOpenInstallGuide: () => openInstallGuideModal(),
     onMemberNameUpdated: () => {
+      updateTopProfileAvatar();
       graceModule.refresh();
       prayerModule.refresh();
     },
@@ -151,18 +148,46 @@ function applyTheme(theme) {
   writeStorage(STORAGE_KEYS.theme, safeTheme);
 }
 
+function setFontPopoverOpen(isOpen) {
+  if (!fontPopoverMenu || !fontPopoverBtn) return;
+  fontPopoverMenu.hidden = !isOpen;
+  fontPopoverBtn.classList.toggle("is-open", isOpen);
+  fontPopoverBtn.setAttribute("aria-expanded", String(isOpen));
+}
+
+function updateTopProfileAvatar() {
+  if (!topProfileBtn || !topProfileInitial) return;
+  if (state.currentUser && state.member) {
+    const name = getUserDisplayName(state.currentUser, state.member);
+    topProfileInitial.textContent = getInitials(name);
+    topProfileBtn.style.background = state.member.avatar_color || "#1B2A4A";
+    topProfileBtn.hidden = false;
+  } else {
+    topProfileBtn.hidden = true;
+  }
+}
+
 function applyFontSize(size) {
   const safeSize = VALID_FONT_SIZES.includes(size) ? size : "md";
-  const idx = VALID_FONT_SIZES.indexOf(safeSize);
   htmlEl.setAttribute("data-font-size", safeSize);
-  if (fontSizeLabel) fontSizeLabel.textContent = FONT_SIZE_LABELS[safeSize] || "보통";
-  if (fontDecBtn) fontDecBtn.disabled = idx <= 0;
-  if (fontIncBtn) fontIncBtn.disabled = idx >= VALID_FONT_SIZES.length - 1;
+  fontChoiceBtns.forEach((btn) => {
+    const isSelected = btn.dataset.fontChoice === safeSize;
+    btn.classList.toggle("is-active", isSelected);
+    btn.setAttribute("aria-pressed", String(isSelected));
+  });
   writeStorage(STORAGE_KEYS.fontSize, safeSize);
+}
+
+let installBannerEligible = false;
+function syncInstallBannerVisibility() {
+  const banner = document.getElementById("installGuideBanner");
+  if (!banner) return;
+  banner.hidden = !(installBannerEligible && currentTab === "qt");
 }
 
 function applyTab(tabName, { pushHistory = true } = {}) {
   const safeTab = VALID_TABS.includes(tabName) ? tabName : "qt";
+  setFontPopoverOpen(false);
   if (pushHistory && currentTab !== safeTab) {
     if (tabHistory[tabHistory.length - 1] !== safeTab) {
       tabHistory.push(safeTab);
@@ -183,6 +208,7 @@ function applyTab(tabName, { pushHistory = true } = {}) {
     panel.hidden = !isSelected;
   });
   writeStorage(STORAGE_KEYS.activeTab, safeTab);
+  syncInstallBannerVisibility();
 
   if (safeTab === "grace") graceModule.refresh();
   else if (safeTab === "prayer") prayerModule.refresh();
@@ -196,17 +222,43 @@ if (brandHomeBtn) {
   });
 }
 
-if (fontDecBtn) {
-  fontDecBtn.addEventListener("click", () => {
-    const idx = VALID_FONT_SIZES.indexOf(htmlEl.getAttribute("data-font-size") || "md");
-    if (idx > 0) applyFontSize(VALID_FONT_SIZES[idx - 1]);
+if (fontPopoverBtn) {
+  fontPopoverBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setFontPopoverOpen(fontPopoverMenu ? fontPopoverMenu.hidden : false);
   });
 }
 
-if (fontIncBtn) {
-  fontIncBtn.addEventListener("click", () => {
-    const idx = VALID_FONT_SIZES.indexOf(htmlEl.getAttribute("data-font-size") || "md");
-    if (idx < VALID_FONT_SIZES.length - 1) applyFontSize(VALID_FONT_SIZES[idx + 1]);
+fontChoiceBtns.forEach((btn) => {
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    applyFontSize(btn.dataset.fontChoice);
+    setFontPopoverOpen(false);
+  });
+});
+
+document.addEventListener("click", (e) => {
+  if (!fontPopoverMenu || fontPopoverMenu.hidden) return;
+  if (
+    fontPopoverMenu.contains(e.target) ||
+    (fontPopoverBtn && fontPopoverBtn.contains(e.target))
+  ) {
+    return;
+  }
+  setFontPopoverOpen(false);
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && fontPopoverMenu && !fontPopoverMenu.hidden) {
+    setFontPopoverOpen(false);
+  }
+});
+
+if (topProfileBtn) {
+  topProfileBtn.addEventListener("click", () => {
+    applyTab("notes");
+    notesModule.openSection("profile");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 }
 
@@ -301,7 +353,8 @@ if (installGuideBanner) {
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
   const hideForever = readStorage(STORAGE_KEYS.hideInstallBanner, "0") === "1";
-  if (!isStandalone && !hideForever) installGuideBanner.hidden = false;
+  installBannerEligible = !isStandalone && !hideForever;
+  syncInstallBannerVisibility();
 
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
@@ -315,14 +368,23 @@ if (installGuideBanner) {
       const choice = await deferredInstallPrompt.userChoice;
       deferredInstallPrompt = null;
       installAppNowBtn.hidden = true;
-      if (choice && choice.outcome === "accepted") installGuideBanner.hidden = true;
+      if (choice && choice.outcome === "accepted") {
+        installBannerEligible = false;
+        syncInstallBannerVisibility();
+      }
     });
   }
-  if (installDismissOnceBtn) installDismissOnceBtn.addEventListener("click", () => { installGuideBanner.hidden = true; });
+  if (installDismissOnceBtn) {
+    installDismissOnceBtn.addEventListener("click", () => {
+      installBannerEligible = false;
+      syncInstallBannerVisibility();
+    });
+  }
   if (installDismissForeverBtn) {
     installDismissForeverBtn.addEventListener("click", () => {
       writeStorage(STORAGE_KEYS.hideInstallBanner, "1");
-      installGuideBanner.hidden = true;
+      installBannerEligible = false;
+      syncInstallBannerVisibility();
     });
   }
 }
@@ -403,6 +465,7 @@ if ("serviceWorker" in navigator) {
 const authModule = createAuthModule(state, {
   async onSignedIn(user, member) {
     state.member = member;
+    updateTopProfileAvatar();
     const [cloudQt, sharedDates, members, serverReminder] = await Promise.all([
       fetchUserQtRecords(user.id),
       fetchSharedQtDates(user.id),
@@ -427,6 +490,7 @@ const authModule = createAuthModule(state, {
     state.qtRecords = loadAllRecords();
     state.sharedQtDates = new Set();
     state.members = [];
+    updateTopProfileAvatar();
     tabHistory = ["qt"];
     applyTab("qt", { pushHistory: false });
     notesModule.showNotesMenu();

@@ -5,15 +5,15 @@ import {
   showToast,
   calcStreakDays,
   getBskoreaPassageUrl
-} from "./utils.js?v=11";
-import { getRecord, updateRecord } from "./storage.js?v=11";
+} from "./utils.js?v=12";
+import { getRecord, updateRecord } from "./storage.js?v=12";
 import {
   scheduleQtUpsert,
   syncQtDailyCheckin,
   getUserDisplayName,
   upsertQtGracePost,
   deleteQtGracePost
-} from "./supabaseSync.js?v=11";
+} from "./supabaseSync.js?v=12";
 
 export function createQtModule(state, callbacks = {}) {
   const { onQtUpdated = null } = callbacks;
@@ -280,6 +280,7 @@ export function createQtModule(state, callbacks = {}) {
           ${renderReadPassageLinkHtml(entry)}
         </div>
         <h2 class="card-title">${escapeHtml(entry.title || "")}</h2>
+        ${(entry.key_verse_ref || entry.passage_ref) ? `<p class="qt-hero-ref">${escapeHtml(entry.key_verse_ref || entry.passage_ref)}</p>` : ""}
         ${entry.passage_summary ? `<p class="qt-card-body-pre">${escapeHtml(entry.passage_summary)}</p>` : ""}
       </article>
 
@@ -335,6 +336,7 @@ export function createQtModule(state, callbacks = {}) {
           ${renderReadPassageLinkHtml(entry)}
         </div>
         <h2 class="card-title">${escapeHtml(entry.title || "")}</h2>
+        ${(entry.key_verse_ref || entry.passage_ref) ? `<p class="qt-hero-ref">${escapeHtml(entry.key_verse_ref || entry.passage_ref)}</p>` : ""}
         ${entry.passage_summary ? `<p class="qt-card-body-pre">${escapeHtml(entry.passage_summary)}</p>` : ""}
       </article>
 
@@ -350,10 +352,13 @@ export function createQtModule(state, callbacks = {}) {
       <article class="paper-card">
         <div class="card-header-row">
           <p class="card-eyebrow">한 구절 필사</p>
-          <span class="save-status" data-save-status="copy"></span>
+          <div class="blank-header-actions">
+            <span class="save-status" data-save-status="copy"></span>
+            <button type="button" id="toggleCopyGuideBtn" class="blank-hint-toggle-btn" aria-expanded="false">구절 보기</button>
+          </div>
         </div>
-        <div class="copy-guide-verse">${escapeHtml(entry.key_verse || "")}</div>
-        <textarea id="qtCopyInput" class="qt-textarea" placeholder="위의 오늘의 한 구절을 보며 천천히 따라 적어보세요.">${escapeHtml(record.copyText)}</textarea>
+        <div id="qtCopyGuideVerse" class="copy-guide-verse" hidden>${escapeHtml(entry.key_verse || "")}</div>
+        <textarea id="qtCopyInput" class="qt-textarea" placeholder="오늘의 한 구절을 기억하며 천천히 따라 적어보세요.">${escapeHtml(record.copyText)}</textarea>
         <div class="copy-progress-track" aria-hidden="true">
           <div id="qtCopyProgressFill" class="copy-progress-fill" style="width: ${copyPct}%;"></div>
         </div>
@@ -433,6 +438,18 @@ export function createQtModule(state, callbacks = {}) {
     const copyCount = document.getElementById("qtCopyCount");
     const copyProgressFill = document.getElementById("qtCopyProgressFill");
     const copyDoneBtn = document.getElementById("qtCopyDoneBtn");
+    const toggleCopyGuideBtn = document.getElementById("toggleCopyGuideBtn");
+    const qtCopyGuideVerse = document.getElementById("qtCopyGuideVerse");
+
+    if (toggleCopyGuideBtn && qtCopyGuideVerse) {
+      toggleCopyGuideBtn.addEventListener("click", () => {
+        const willShow = qtCopyGuideVerse.hidden;
+        qtCopyGuideVerse.hidden = !willShow;
+        toggleCopyGuideBtn.classList.toggle("is-on", willShow);
+        toggleCopyGuideBtn.setAttribute("aria-expanded", String(willShow));
+        toggleCopyGuideBtn.textContent = willShow ? "구절 숨기기" : "구절 보기";
+      });
+    }
 
     if (copyInput) {
       autoResizeTextarea(copyInput);
@@ -633,7 +650,7 @@ export function createQtModule(state, callbacks = {}) {
 
   async function loadQtData(onLoaded) {
     try {
-      const res = await fetch("data/qt_data.json?v=11");
+      const res = await fetch("data/qt_data.json?v=12");
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       state.qtEntries = Array.isArray(data.entries) ? data.entries : [];

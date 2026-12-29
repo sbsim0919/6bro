@@ -7,7 +7,7 @@ import {
   parseSafeWebUrl,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=11";
+} from "./utils.js?v=12";
 import {
   getUserDisplayName,
   fetchGracePosts,
@@ -18,7 +18,7 @@ import {
   deleteGraceComment,
   uploadMediaFile,
   createSignedMediaUrls
-} from "./supabaseSync.js?v=11";
+} from "./supabaseSync.js?v=12";
 
 const GRACE_CATEGORIES = [
   { key: "all", label: "전체" },
@@ -433,8 +433,7 @@ export function createGraceModule(state, callbacks = {}) {
         <div class="paper-card sixbro-empty-card">
           <p class="sixbro-empty-icon" aria-hidden="true">✨</p>
           <p class="sixbro-empty-title">아직 나눠진 은혜 글이 없어요</p>
-          <p class="sixbro-empty-desc">오늘 말씀이나 일상에서 감사했던 일을<br />형제들과 가볍게 나눠보세요!</p>
-          <button type="button" class="empty-cta-btn" data-open-grace-write="1">+ 첫 은혜 나누기</button>
+          <p class="sixbro-empty-desc">위 ‘+ 은혜 나누기’ 버튼으로<br />오늘 받은 은혜와 감사를 가볍게 나눠보세요.</p>
         </div>
       `;
     } else {
@@ -465,10 +464,6 @@ export function createGraceModule(state, callbacks = {}) {
   function bindEvents() {
     const openBtn = document.getElementById("openGraceWriteBtn");
     if (openBtn) openBtn.addEventListener("click", openWriteModal);
-
-    rootEl.querySelectorAll("[data-open-grace-write]").forEach((btn) => {
-      btn.addEventListener("click", openWriteModal);
-    });
 
     rootEl.querySelectorAll("[data-grace-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
