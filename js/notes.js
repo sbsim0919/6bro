@@ -8,13 +8,13 @@ import {
   getTodayLocalIso,
   showToast,
   calcStreakDays
-} from "./utils.js?v=10";
+} from "./utils.js?v=11";
 import {
   getRecord,
   hasAnyRecordActivity,
   persistRecords,
   saveQtReminder
-} from "./storage.js?v=10";
+} from "./storage.js?v=11";
 import {
   deleteQtRecordFromDb,
   getUserDisplayName,
@@ -28,8 +28,8 @@ import {
   fetchAllMembers,
   upsertPushSubscriptionInDb,
   updateReminderTimeInDb
-} from "./supabaseSync.js?v=10";
-import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=10";
+} from "./supabaseSync.js?v=11";
+import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=11";
 
 function formatKoreanTimeOption(timeStr) {
   const safe = typeof timeStr === "string" && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : "07:00";
@@ -602,7 +602,6 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     noticesRoot.innerHTML = `
       <div class="tab-hero-banner is-notices">
         <div class="tab-hero-copy">
-          <span class="tab-hero-kicker">6bro 안내 게시판</span>
           <h2 class="tab-hero-title">공지 · 안내사항</h2>
           <p class="tab-hero-sub">멤버 누구나 일정과 안내를 올릴 수 있어요</p>
         </div>

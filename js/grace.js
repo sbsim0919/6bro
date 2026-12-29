@@ -7,7 +7,7 @@ import {
   parseSafeWebUrl,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=10";
+} from "./utils.js?v=11";
 import {
   getUserDisplayName,
   fetchGracePosts,
@@ -18,7 +18,7 @@ import {
   deleteGraceComment,
   uploadMediaFile,
   createSignedMediaUrls
-} from "./supabaseSync.js?v=10";
+} from "./supabaseSync.js?v=11";
 
 const GRACE_CATEGORIES = [
   { key: "all", label: "전체" },
@@ -444,7 +444,6 @@ export function createGraceModule(state, callbacks = {}) {
     rootEl.innerHTML = `
       <div class="tab-hero-banner is-grace">
         <div class="tab-hero-copy">
-          <span class="tab-hero-kicker">6bro 은혜 기록</span>
           <h2 class="tab-hero-title">은혜 나눔</h2>
           <p class="tab-hero-sub">말씀과 일상에서 받은 은혜를 함께 나눠요</p>
         </div>
@@ -453,7 +452,7 @@ export function createGraceModule(state, callbacks = {}) {
         </div>
       </div>
 
-      <div class="sixbro-filter-wrap" role="tablist" aria-label="은혜 나눔 카테고리">
+      <div class="sixbro-filter-row-7" role="tablist" aria-label="은혜 나눔 카테고리">
         ${filterChipsHtml}
       </div>
 

@@ -5,7 +5,7 @@ import {
   getInitials,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=10";
+} from "./utils.js?v=11";
 import {
   getUserDisplayName,
   fetchAllMembers,
@@ -19,7 +19,7 @@ import {
   togglePrayerReaction,
   addPrayerComment,
   deletePrayerComment
-} from "./supabaseSync.js?v=10";
+} from "./supabaseSync.js?v=11";
 
 export function createPrayerModule(state, callbacks = {}) {
   const { onNavigateForward = null } = callbacks;
@@ -463,12 +463,8 @@ export function createPrayerModule(state, callbacks = {}) {
     return `
       <div class="tab-hero-banner is-prayer">
         <div class="tab-hero-copy">
-          <span class="tab-hero-kicker">6bro 중보기도</span>
           <h2 class="tab-hero-title">기도 나눔</h2>
-          <div class="tab-hero-stats">
-            <span class="tab-hero-stat-pill">🙏 기도중 ${prayingCount}건</span>
-            <span class="tab-hero-stat-pill">🎉 응답됨 ${answeredCount}건</span>
-          </div>
+          <p class="tab-hero-sub">서로의 삶을 품고 함께 기도해요</p>
         </div>
         <div class="tab-hero-actions-grid">
           <button type="button" id="openPinnedPrayerBtn" class="tab-hero-cta is-glass">📌 내 고정기도</button>

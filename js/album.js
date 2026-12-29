@@ -6,7 +6,7 @@ import {
   extractYoutubeVideoId,
   formatFileSize,
   showToast
-} from "./utils.js?v=10";
+} from "./utils.js?v=11";
 import {
   getUserDisplayName,
   fetchAlbumItems,
@@ -18,7 +18,7 @@ import {
   uploadMediaFile,
   createSignedMediaUrls,
   MAX_VIDEO_BYTES
-} from "./supabaseSync.js?v=10";
+} from "./supabaseSync.js?v=11";
 
 const ALBUM_TAGS = ["모임", "제자훈련", "식사/교제", "수련회/야외", "일상"];
 
@@ -547,7 +547,6 @@ export function createAlbumModule(state, callbacks = {}) {
     rootEl.innerHTML = `
       <div class="tab-hero-banner is-album">
         <div class="tab-hero-copy">
-          <span class="tab-hero-kicker">6bro 추억 아카이브</span>
           <h2 class="tab-hero-title">우리 사진첩</h2>
           <p class="tab-hero-sub">총 <strong>${allEntries.length}개</strong>의 추억 · 은혜 사진 자동 연동</p>
         </div>

@@ -11,9 +11,9 @@ import {
   signOutUser,
   translateAuthError,
   disablePushSubscriptionInDb
-} from "./supabaseSync.js?v=10";
-import { loadCachedMember, saveCachedMember } from "./storage.js?v=10";
-import { showToast } from "./utils.js?v=10";
+} from "./supabaseSync.js?v=11";
+import { loadCachedMember, saveCachedMember } from "./storage.js?v=11";
+import { showToast } from "./utils.js?v=11";
 
 const PENDING_INVITE_KEY = "sixbro_pending_invite_code";
 

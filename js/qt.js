@@ -5,15 +5,15 @@ import {
   showToast,
   calcStreakDays,
   getBskoreaPassageUrl
-} from "./utils.js?v=10";
-import { getRecord, updateRecord } from "./storage.js?v=10";
+} from "./utils.js?v=11";
+import { getRecord, updateRecord } from "./storage.js?v=11";
 import {
   scheduleQtUpsert,
   syncQtDailyCheckin,
   getUserDisplayName,
   upsertQtGracePost,
   deleteQtGracePost
-} from "./supabaseSync.js?v=10";
+} from "./supabaseSync.js?v=11";
 
 export function createQtModule(state, callbacks = {}) {
   const { onQtUpdated = null } = callbacks;
@@ -206,7 +206,7 @@ export function createQtModule(state, callbacks = {}) {
       <article class="paper-card qt-passage-hero-card">
         <div class="qt-hero-top">
           <div style="display:inline-flex;align-items:center;gap:6px;">
-            <span class="qt-day-badge is-sunday">주일 가정예배</span>
+            <span class="qt-hero-eyebrow">주일 가정예배</span>
             <span id="qtHeroDoneBadge" class="qt-done-pill"${record.completed ? "" : " hidden"}>완료 ✓</span>
           </div>
           ${renderReadPassageLinkHtml(entry)}
@@ -274,7 +274,7 @@ export function createQtModule(state, callbacks = {}) {
       <article class="paper-card qt-passage-hero-card">
         <div class="qt-hero-top">
           <div style="display:inline-flex;align-items:center;gap:6px;">
-            <span class="qt-day-badge is-sunday">주일 말씀 묵상</span>
+            <span class="qt-hero-eyebrow">주일 말씀 묵상</span>
             <span id="qtHeroDoneBadge" class="qt-done-pill"${record.completed ? "" : " hidden"}>완료 ✓</span>
           </div>
           ${renderReadPassageLinkHtml(entry)}
@@ -329,7 +329,7 @@ export function createQtModule(state, callbacks = {}) {
       <article class="paper-card qt-passage-hero-card">
         <div class="qt-hero-top">
           <div style="display:inline-flex;align-items:center;gap:6px;">
-            <span class="qt-day-badge">${escapeHtml(formatKoreanDate(entry))}</span>
+            <span class="qt-hero-eyebrow">오늘의 말씀</span>
             <span id="qtHeroDoneBadge" class="qt-done-pill"${record.completed ? "" : " hidden"}>완료 ✓</span>
           </div>
           ${renderReadPassageLinkHtml(entry)}
@@ -633,7 +633,7 @@ export function createQtModule(state, callbacks = {}) {
 
   async function loadQtData(onLoaded) {
     try {
-      const res = await fetch("data/qt_data.json?v=10");
+      const res = await fetch("data/qt_data.json?v=11");
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       state.qtEntries = Array.isArray(data.entries) ? data.entries : [];
