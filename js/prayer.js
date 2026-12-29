@@ -5,7 +5,7 @@ import {
   getInitials,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=7";
+} from "./utils.js?v=8";
 import {
   getUserDisplayName,
   fetchAllMembers,
@@ -19,7 +19,7 @@ import {
   togglePrayerReaction,
   addPrayerComment,
   deletePrayerComment
-} from "./supabaseSync.js?v=7";
+} from "./supabaseSync.js?v=8";
 
 export function createPrayerModule(state) {
   const rootEl = document.getElementById("prayerRoot");
@@ -768,5 +768,17 @@ export function createPrayerModule(state) {
     });
   }
 
-  return { render, refresh, showMainView };
+  function closeAllModals() {
+    let closed = false;
+    if (pinnedModal && !pinnedModal.hidden) { closePinnedModal(); closed = true; }
+    if (writeModal && !writeModal.hidden) { closeWriteModal(); closed = true; }
+    if (answerModal && !answerModal.hidden) { closeAnswerModal(); closed = true; }
+    return closed;
+  }
+
+  function isInDetailView() {
+    return Boolean(selectedMemberId);
+  }
+
+  return { render, refresh, showMainView, closeAllModals, isInDetailView };
 }

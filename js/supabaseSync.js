@@ -1,5 +1,5 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=7";
-import { showToast } from "./utils.js?v=7";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=8";
+import { showToast } from "./utils.js?v=8";
 
 export const MEDIA_BUCKET = "sixbro-media";
 export const MAX_VIDEO_BYTES = 40 * 1024 * 1024; // 40MB
@@ -22,7 +22,8 @@ export async function getSupabase() {
         auth: {
           persistSession: true,
           autoRefreshToken: true,
-          detectSessionInUrl: true
+          detectSessionInUrl: true,
+          storage: window.localStorage
         }
       });
       return supabaseClient;
@@ -110,16 +111,59 @@ export async function joinSixBroWithCode(code, displayName) {
   return data;
 }
 
-export async function fetchMyMembership(userId) {
+export async function ensureFreshSession() {
   const sb = await getSupabase();
-  if (!sb || !userId) return null;
-  const { data, error } = await sb
-    .from("group_members")
-    .select("*")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (error) return null;
-  return data || null;
+  if (!sb) return null;
+  try {
+    const { data, error } = await sb.auth.getSession();
+    const session = (data && data.session) || null;
+    if (error || !session) return null;
+    const nowSec = Math.floor(Date.now() / 1000);
+    const expiresAt = Number(session.expires_at) || 0;
+    if (!expiresAt || expiresAt - nowSec < 300) {
+      const { data: refreshed } = await sb.auth.refreshSession();
+      if (refreshed && refreshed.session) return refreshed.session;
+    }
+    return session;
+  } catch {
+    return null;
+  }
+}
+
+export async function handleAppVisibilityResume() {
+  const sb = await getSupabase();
+  if (!sb) return;
+  try {
+    if (document.visibilityState === "visible") {
+      if (typeof sb.auth.startAutoRefresh === "function") sb.auth.startAutoRefresh();
+      await ensureFreshSession();
+    } else if (typeof sb.auth.stopAutoRefresh === "function") {
+      sb.auth.stopAutoRefresh();
+    }
+  } catch {
+    // ignore transient visibility refresh failure
+  }
+}
+
+export async function fetchMyMembershipResult(userId) {
+  const sb = await getSupabase();
+  if (!sb || !userId) return { member: null, error: new Error("NO_CLIENT") };
+  try {
+    const { data, error } = await sb
+      .from("group_members")
+      .select("*")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (error) return { member: null, error };
+    return { member: data || null, error: null };
+  } catch (err) {
+    return { member: null, error: err };
+  }
+}
+
+export async function fetchMyMembership(userId) {
+  const res = await fetchMyMembershipResult(userId);
+  return res.member || null;
 }
 
 export async function fetchAllMembers() {

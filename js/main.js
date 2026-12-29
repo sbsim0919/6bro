@@ -1,4 +1,4 @@
-import { getTodayLocalIso } from "./utils.js?v=7";
+import { getTodayLocalIso, showToast } from "./utils.js?v=8";
 import {
   STORAGE_KEYS,
   readStorage,
@@ -6,19 +6,19 @@ import {
   loadAllRecords,
   loadQtReminder,
   saveQtReminder
-} from "./storage.js?v=7";
-import { createQtModule } from "./qt.js?v=7";
-import { createGraceModule } from "./grace.js?v=7";
-import { createPrayerModule } from "./prayer.js?v=7";
-import { createAlbumModule, createLightboxController } from "./album.js?v=7";
-import { createNotesModule } from "./notes.js?v=7";
-import { createAuthModule } from "./auth.js?v=7";
+} from "./storage.js?v=8";
+import { createQtModule } from "./qt.js?v=8";
+import { createGraceModule } from "./grace.js?v=8";
+import { createPrayerModule } from "./prayer.js?v=8";
+import { createAlbumModule, createLightboxController } from "./album.js?v=8";
+import { createNotesModule } from "./notes.js?v=8";
+import { createAuthModule } from "./auth.js?v=8";
 import {
   fetchUserQtRecords,
   fetchSharedQtDates,
   fetchAllMembers,
   fetchUserReminderSetting
-} from "./supabaseSync.js?v=7";
+} from "./supabaseSync.js?v=8";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -40,6 +40,7 @@ const fontSizeLabel = document.getElementById("fontSizeLabel");
 const themeToggleBtn = document.getElementById("themeToggleBtn");
 const navTabs = document.querySelectorAll(".nav-tab");
 const tabPanels = document.querySelectorAll(".tab-panel");
+const authOverlayEl = document.getElementById("authScreenOverlay");
 
 const state = {
   authReady: false,
@@ -54,6 +55,29 @@ const state = {
   selectedCalendarDate: getTodayLocalIso(),
   qtReminder: loadQtReminder()
 };
+
+let currentTab = "qt";
+let tabHistory = ["qt"];
+let lastRootBackAt = 0;
+
+function ensureHistoryGuard() {
+  try {
+    if (!history.state || history.state.guard !== "active") {
+      history.pushState({ sixbro: true, guard: "active" }, "");
+    }
+  } catch {
+    // ignore history API restriction
+  }
+}
+
+function initBackNavigationGuard() {
+  try {
+    history.replaceState({ sixbro: true, guard: "base" }, "");
+    history.pushState({ sixbro: true, guard: "active" }, "");
+  } catch {
+    // ignore
+  }
+}
 
 const lightbox = createLightboxController(state);
 
@@ -107,7 +131,7 @@ function applyTheme(theme) {
     themeToggleBtn.setAttribute("aria-label", isDark ? "라이트 모드로 전환" : "다크 모드로 전환");
   }
   if (themeColorMeta) {
-    themeColorMeta.setAttribute("content", isDark ? "#131720" : "#1B2A4A");
+    themeColorMeta.setAttribute("content", isDark ? "#131720" : "#F8F6F1");
   }
   writeStorage(STORAGE_KEYS.theme, safeTheme);
 }
@@ -122,8 +146,16 @@ function applyFontSize(size) {
   writeStorage(STORAGE_KEYS.fontSize, safeSize);
 }
 
-function applyTab(tabName) {
+function applyTab(tabName, { pushHistory = true } = {}) {
   const safeTab = VALID_TABS.includes(tabName) ? tabName : "qt";
+  if (pushHistory && currentTab !== safeTab) {
+    if (tabHistory[tabHistory.length - 1] !== safeTab) {
+      tabHistory.push(safeTab);
+      if (tabHistory.length > 20) tabHistory.shift();
+    }
+  }
+  currentTab = safeTab;
+
   navTabs.forEach((tab) => {
     const isSelected = tab.dataset.tab === safeTab;
     tab.classList.toggle("is-active", isSelected);
@@ -174,6 +206,8 @@ navTabs.forEach((tab) => {
     applyTab(targetTab);
     if (targetTab === "notes") notesModule.showNotesMenu();
     else if (targetTab === "prayer") prayerModule.showMainView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    ensureHistoryGuard();
   });
 });
 
@@ -229,6 +263,7 @@ function openInstallGuideModal() {
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   setInstallGuideOs(isIos ? "ios" : "android");
   installGuideModal.hidden = false;
+  ensureHistoryGuard();
 }
 
 function closeInstallGuideModal() {
@@ -277,6 +312,77 @@ if (installGuideBanner) {
   }
 }
 
+// 앱 내 뒤로 가기 제어: 모달 → 하위 화면 → 이전 탭 → 첫 화면(2초 내 재입력 시 종료)
+function closeTopOpenModal() {
+  const lb = document.getElementById("mediaLightboxModal");
+  if (lb && !lb.hidden) { lightbox.close(); return true; }
+  if (installGuideModal && !installGuideModal.hidden) { closeInstallGuideModal(); return true; }
+  const gw = document.getElementById("graceWriteModal");
+  if (gw && !gw.hidden) { graceModule.closeWriteModal(); return true; }
+  if (prayerModule.closeAllModals()) return true;
+  const nw = document.getElementById("noticeWriteModal");
+  if (nw && !nw.hidden) { notesModule.closeNoticeModal(); return true; }
+  const aw = document.getElementById("albumUploadModal");
+  if (aw && !aw.hidden) { albumModule.closeUploadModal(); return true; }
+  return false;
+}
+
+window.addEventListener("popstate", () => {
+  if (authOverlayEl && !authOverlayEl.hidden) {
+    // 로그인 화면에서 실수 종료 방지
+    return;
+  }
+
+  // 1) 열려 있는 모달 닫기
+  if (closeTopOpenModal()) {
+    ensureHistoryGuard();
+    return;
+  }
+
+  // 2) 기도 나눔 형제별 상세 → 형제 목록 복귀
+  if (currentTab === "prayer" && prayerModule.isInDetailView()) {
+    prayerModule.showMainView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    ensureHistoryGuard();
+    return;
+  }
+
+  // 3) 우리의 노트 하위 화면 → 4카드 허브 복귀
+  if (currentTab === "notes" && notesModule.isInDetailView()) {
+    notesModule.showNotesMenu();
+    ensureHistoryGuard();
+    return;
+  }
+
+  // 4) 직전에 열었던 탭으로 복귀
+  if (tabHistory.length > 1) {
+    tabHistory.pop();
+    const prevTab = tabHistory[tabHistory.length - 1] || "qt";
+    applyTab(prevTab, { pushHistory: false });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    ensureHistoryGuard();
+    return;
+  }
+
+  // 5) 홈(한구절 묵상)이 아니면 먼저 홈으로 이동
+  if (currentTab !== "qt") {
+    tabHistory = ["qt"];
+    applyTab("qt", { pushHistory: false });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    ensureHistoryGuard();
+    return;
+  }
+
+  // 6) 최상단 홈 화면: 2초 내 한 번 더 누르면 종료
+  const now = Date.now();
+  if (now - lastRootBackAt < 2000) {
+    return; // guard를 다시 push하지 않아 자연 종료 허용
+  }
+  lastRootBackAt = now;
+  showToast("한 번 더 누르면 앱이 종료됩니다");
+  ensureHistoryGuard();
+});
+
 // PWA 서비스 워커 등록
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -304,15 +410,15 @@ const authModule = createAuthModule(state, {
     }
     qtModule.renderCurrentQt();
     await notesModule.refreshHubData();
-    const curTab = readStorage(STORAGE_KEYS.activeTab, "qt");
-    if (curTab === "grace") graceModule.refresh();
-    else if (curTab === "prayer") prayerModule.refresh();
+    if (currentTab === "grace") graceModule.refresh();
+    else if (currentTab === "prayer") prayerModule.refresh();
   },
   onSignedOut() {
     state.qtRecords = loadAllRecords();
     state.sharedQtDates = new Set();
     state.members = [];
-    applyTab("qt");
+    tabHistory = ["qt"];
+    applyTab("qt", { pushHistory: false });
     notesModule.showNotesMenu();
     qtModule.renderCurrentQt();
     graceModule.render();
@@ -322,9 +428,13 @@ const authModule = createAuthModule(state, {
 });
 
 // 초기 설정 복원 및 데이터 로드
+const initialTab = readStorage(STORAGE_KEYS.activeTab, "qt");
+const safeInitialTab = VALID_TABS.includes(initialTab) ? initialTab : "qt";
+tabHistory = safeInitialTab === "qt" ? ["qt"] : ["qt", safeInitialTab];
+initBackNavigationGuard();
 applyTheme(readStorage(STORAGE_KEYS.theme, "light"));
 applyFontSize(readStorage(STORAGE_KEYS.fontSize, "md"));
-applyTab(readStorage(STORAGE_KEYS.activeTab, "qt"));
+applyTab(safeInitialTab, { pushHistory: false });
 qtModule.loadQtData(() => {
   notesModule.renderNotesTab();
 });

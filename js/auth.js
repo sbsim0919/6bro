@@ -3,14 +3,17 @@ import {
   getUserDisplayName,
   verifyInviteCode,
   joinSixBroWithCode,
-  fetchMyMembership,
+  fetchMyMembershipResult,
+  ensureFreshSession,
+  handleAppVisibilityResume,
   signInWithEmail,
   signUpWithEmail,
   signOutUser,
   translateAuthError,
   disablePushSubscriptionInDb
-} from "./supabaseSync.js?v=7";
-import { showToast } from "./utils.js?v=7";
+} from "./supabaseSync.js?v=8";
+import { loadCachedMember, saveCachedMember } from "./storage.js?v=8";
+import { showToast } from "./utils.js?v=8";
 
 const PENDING_INVITE_KEY = "sixbro_pending_invite_code";
 
@@ -105,8 +108,22 @@ export function createAuthModule(state, callbacks) {
   }
 
   async function finalizeMemberAndEnter(user, pendingCode = "", pendingName = "") {
-    let member = await fetchMyMembership(user.id);
-    if (!member) {
+    let memRes = await fetchMyMembershipResult(user.id);
+    if (memRes.error) {
+      await ensureFreshSession();
+      memRes = await fetchMyMembershipResult(user.id);
+    }
+
+    let member = memRes.member;
+    if (!member && memRes.error) {
+      // 일시적 통신 장애/오프라인 시 로컬 캐시된 멤버 정보로 세션 안전 유지
+      const cached = loadCachedMember(user.id);
+      if (cached) {
+        member = cached;
+      }
+    }
+
+    if (!member && !memRes.error) {
       let storedCode = pendingCode || (pendingSignupMeta && pendingSignupMeta.code) || "";
       let storedName = pendingName || (pendingSignupMeta && pendingSignupMeta.name) || "";
       if (!storedCode) {
@@ -146,6 +163,7 @@ export function createAuthModule(state, callbacks) {
     }
 
     pendingSignupMeta = null;
+    saveCachedMember(member);
     state.currentUser = user;
     state.member = member;
     state.authReady = true;
@@ -178,6 +196,7 @@ export function createAuthModule(state, callbacks) {
       isHandlingSignOut = false;
     }
     pendingSignupMeta = null;
+    saveCachedMember(null);
     state.currentUser = null;
     state.member = null;
     if (authEmailInput) authEmailInput.value = "";
@@ -298,21 +317,60 @@ export function createAuthModule(state, callbacks) {
     });
   }
 
+  function readStoredAuthFallback() {
+    try {
+      const cachedMember = loadCachedMember("");
+      if (!cachedMember || !cachedMember.user_id) return null;
+      const raw = localStorage.getItem("sb-nxntydqxirmyrpnqfdrt-auth-token");
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      const user = (parsed && parsed.user) || (parsed && parsed.currentSession && parsed.currentSession.user) || null;
+      if (!user || user.id !== cachedMember.user_id) return null;
+      return { user, member: cachedMember };
+    } catch {
+      return null;
+    }
+  }
+
+  let authListenerBound = false;
   async function initAuth() {
     const sb = await getSupabase();
     if (!sb) {
+      const fallback = readStoredAuthFallback();
+      if (fallback) {
+        state.currentUser = fallback.user;
+        state.member = fallback.member;
+        state.authReady = true;
+        closeAuthOverlay();
+        showToast("오프라인 상태입니다. 저장된 로그인 정보로 열었습니다.");
+        window.addEventListener("online", () => { initAuth(); }, { once: true });
+        return;
+      }
       state.authReady = true;
       openAuthOverlay("login");
       setAuthError("서버에 연결할 수 없습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.");
       return;
     }
 
-    const { data } = await sb.auth.getSession();
-    const user = data && data.session ? data.session.user : null;
+    // 백그라운드 복귀 시 토큰 자동 갱신 재개
+    if (!authListenerBound) {
+      document.addEventListener("visibilitychange", () => {
+        handleAppVisibilityResume();
+      });
+    }
+
+    // 세션 확인 (만료 임박 시 선제적으로 refreshSession)
+    let session = await ensureFreshSession();
+    if (!session) {
+      const { data } = await sb.auth.getSession();
+      session = (data && data.session) || null;
+    }
+    const user = session ? session.user : null;
 
     if (user) {
       await finalizeMemberAndEnter(user);
     } else {
+      saveCachedMember(null);
       state.currentUser = null;
       state.member = null;
       state.authReady = true;
@@ -320,18 +378,28 @@ export function createAuthModule(state, callbacks) {
       openAuthOverlay("login");
     }
 
-    sb.auth.onAuthStateChange(async (event, session) => {
+    if (authListenerBound) return;
+    authListenerBound = true;
+
+    sb.auth.onAuthStateChange(async (event, nextSession) => {
       if (isSubmittingAuth) return;
+      if (event === "TOKEN_REFRESHED") {
+        if (nextSession && nextSession.user) {
+          state.currentUser = nextSession.user;
+        }
+        return;
+      }
       if (event === "SIGNED_OUT") {
         if (!isHandlingSignOut && state.currentUser) {
+          saveCachedMember(null);
           state.currentUser = null;
           state.member = null;
           if (callbacks && callbacks.onSignedOut) callbacks.onSignedOut();
           openAuthOverlay("login");
         }
-      } else if (event === "SIGNED_IN" && session && session.user) {
-        if (!state.currentUser || state.currentUser.id !== session.user.id) {
-          await finalizeMemberAndEnter(session.user);
+      } else if (event === "SIGNED_IN" && nextSession && nextSession.user) {
+        if (!state.currentUser || state.currentUser.id !== nextSession.user.id) {
+          await finalizeMemberAndEnter(nextSession.user);
         }
       }
     });

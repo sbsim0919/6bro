@@ -1,4 +1,4 @@
-import { showToast } from "./utils.js?v=7";
+import { showToast } from "./utils.js?v=8";
 
 export const STORAGE_KEYS = {
   theme: "sixbro_theme",
@@ -6,7 +6,8 @@ export const STORAGE_KEYS = {
   activeTab: "sixbro_active_tab",
   records: "sixbro_records_v1",
   hideInstallBanner: "sixbro_hide_install_banner",
-  qtReminder: "sixbro_qt_reminder_v1"
+  qtReminder: "sixbro_qt_reminder_v1",
+  cachedMember: "sixbro_cached_member_v1"
 };
 
 let warnedStorageError = false;
@@ -106,4 +107,29 @@ export function saveQtReminder(reminder) {
       : "07:00"
   };
   return writeStorage(STORAGE_KEYS.qtReminder, JSON.stringify(safe));
+}
+
+export function loadCachedMember(expectedUserId = "") {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.cachedMember);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || !parsed.user_id) return null;
+    if (expectedUserId && parsed.user_id !== expectedUserId) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveCachedMember(member) {
+  try {
+    if (!member) {
+      localStorage.removeItem(STORAGE_KEYS.cachedMember);
+      return true;
+    }
+    return writeStorage(STORAGE_KEYS.cachedMember, JSON.stringify(member));
+  } catch {
+    return false;
+  }
 }

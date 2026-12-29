@@ -7774,3 +7774,151 @@ html[data-theme="dark"] .pinned-edit-btn {
   padding: 0 4px;
   white-space: nowrap;
 }
+
+/* ============================================================================
+   v8 리디자인: 슬림 상단 바 + 하단 고정 탭 바 (YouVersion·초원·토스 스타일)
+   + 로그인 첫 화면 로고 배치·크기 업그레이드
+   ============================================================================ */
+
+/* 상단 바 1줄 슬림화 */
+.top-bar.is-slim {
+  padding-bottom: 10px;
+}
+
+/* 본문 하단 여백 (하단 고정 네비게이션 바 가림 방지) */
+.main-content {
+  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+}
+
+/* 토스트를 슬림 상단 바 바로 아래 배치 */
+.app-toast {
+  top: calc(env(safe-area-inset-top, 0px) + 60px);
+}
+
+/* 하단 고정 탭 바 */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--app-max-width);
+  z-index: 95;
+  padding: 5px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg-header);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 20px rgba(27, 42, 74, 0.06);
+}
+
+html[data-theme="dark"] .bottom-nav {
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.36);
+}
+
+.bottom-nav-track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.bottom-nav .nav-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 52px;
+  padding: 3px 2px 4px;
+  border-radius: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.16s ease, transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bottom-nav .nav-tab:active {
+  transform: scale(0.94);
+  opacity: 0.85;
+}
+
+.bottom-nav .nav-tab.is-active {
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .bottom-nav .nav-tab.is-active {
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent-gold);
+}
+
+.nav-tab-indicator {
+  width: 22px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: transparent;
+  margin-bottom: 2px;
+  transition: background-color 0.18s ease, width 0.18s ease;
+}
+
+.bottom-nav .nav-tab.is-active .nav-tab-indicator {
+  background: var(--accent-gold);
+}
+
+.nav-tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.bottom-nav .nav-tab.is-active .icon-outline {
+  display: none;
+}
+
+.bottom-nav .nav-tab:not(.is-active) .icon-solid {
+  display: none;
+}
+
+.nav-tab-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.bottom-nav .nav-tab.is-active .nav-tab-label {
+  font-weight: 800;
+}
+
+/* 글씨 크기 확대 시에도 하단 탭 라벨 깨짐 방지 */
+html[data-font-size="lg"] .nav-tab-label,
+html[data-font-size="xl"] .nav-tab-label {
+  font-size: 0.76rem;
+}
+
+/* 로그인 · 회원가입 첫 화면 로고 하향 이동 & 확대 */
+.auth-brand-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 16px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.auth-logo {
+  height: 58px;
+  width: auto;
+  max-width: 82%;
+  object-fit: contain;
+  margin: 8px auto 18px;
+}

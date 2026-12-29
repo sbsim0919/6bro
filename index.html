@@ -11,18 +11,18 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=7" />
-  <link rel="modulepreload" href="js/main.js?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="modulepreload" href="js/main.js?v=8" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- 상단 바: 1줄(6bro 로고 + 글씨 크기 + 다크모드) / 2줄(4탭 메뉴) -->
-    <header class="top-bar" role="banner">
+    <!-- 상단 바: 1줄(6bro 로고 + 글씨 크기 + 다크모드) -->
+    <header class="top-bar is-slim" role="banner">
       <div class="top-bar-inner">
         <div class="top-brand-group">
           <button type="button" id="brandHomeBtn" class="brand-home-btn" aria-label="6bro 첫 화면으로 이동" title="한구절 묵상으로 이동">
-            <img src="assets/6bro-logo-light.png?v=7" alt="6bro" class="brand-logo logo-light" />
-            <img src="assets/6bro-logo-dark.png?v=7" alt="6bro" class="brand-logo logo-dark" />
+            <img src="assets/6bro-logo-light.png?v=8" alt="6bro" class="brand-logo logo-light" />
+            <img src="assets/6bro-logo-dark.png?v=8" alt="6bro" class="brand-logo logo-dark" />
           </button>
         </div>
 
@@ -44,42 +44,6 @@
           </button>
         </div>
       </div>
-
-      <nav class="top-nav" role="tablist" aria-label="주요 메뉴">
-        <div class="top-nav-track">
-          <button type="button" id="tab-qt" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="panel-qt" data-tab="qt">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-            </svg>
-            <span>한구절 묵상</span>
-          </button>
-
-          <button type="button" id="tab-grace" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-grace" data-tab="grace">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3l1.9 5.2L19 10l-5.1 1.8L12 17l-1.9-5.2L5 10l5.1-1.8L12 3z"></path>
-            </svg>
-            <span>은혜 나눔</span>
-          </button>
-
-          <button type="button" id="tab-prayer" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-prayer" data-tab="prayer">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-            </svg>
-            <span>기도나눔</span>
-          </button>
-
-          <button type="button" id="tab-notes" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-notes" data-tab="notes">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-            <span>우리의 노트</span>
-          </button>
-        </div>
-      </nav>
     </header>
 
     <!-- 앱 설치 안내 배너 -->
@@ -339,16 +303,81 @@
         </div>
       </section>
     </main>
+
+    <!-- 하단 고정 네비게이션 바 (YouVersion · 초원 · 토스 스타일) -->
+    <nav class="bottom-nav" role="tablist" aria-label="주요 메뉴">
+      <div class="bottom-nav-track">
+        <button type="button" id="tab-qt" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="panel-qt" data-tab="qt">
+          <span class="nav-tab-indicator" aria-hidden="true"></span>
+          <span class="nav-tab-icon" aria-hidden="true">
+            <svg class="icon-outline" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H9a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H4.5A2.5 2.5 0 0 1 2 15V5.5z"></path>
+              <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H15a3 3 0 0 0-3 3v14a2.5 2.5 0 0 1 2.5-2.5h5A2.5 2.5 0 0 0 22 15V5.5z"></path>
+            </svg>
+            <svg class="icon-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M4.5 2.5A2.75 2.75 0 0 0 1.75 5.25v10.25A2.75 2.75 0 0 0 4.5 18.25h4.88c.8 0 1.54.37 2.02.98.18.23.43.27.6.27s.42-.04.6-.27c.48-.61 1.22-.98 2.02-.98h4.88a2.75 2.75 0 0 0 2.75-2.75V5.25A2.75 2.75 0 0 0 19.5 2.5h-4.75a3.5 3.5 0 0 0-2.75 1.34A3.5 3.5 0 0 0 9.25 2.5H4.5Zm6.75 4.25v9.8a4.2 4.2 0 0 0-1.87-.44H4.5a.75.75 0 0 1-.75-.75V5.25c0-.41.34-.75.75-.75h4.75c1.1 0 2 .9 2 2.25Zm1.5 0c0-1.35.9-2.25 2-2.25h4.75c.41 0 .75.34.75.75v10.11c0 .41-.34.75-.75.75h-4.88c-.66 0-1.3.16-1.87.44V6.75Z" fill-rule="evenodd" clip-rule="evenodd"></path>
+              <path d="M4.5 4.2h4.75c1.24 0 2.25 1.01 2.25 2.25v10.4a3.6 3.6 0 0 0-2.12-.68H4.5a1 1 0 0 1-1-1V5.2a1 1 0 0 1 1-1Zm10.25 0h4.75a1 1 0 0 1 1 1v9.97a1 1 0 0 1-1 1h-4.88c-.78 0-1.5.24-2.12.68V6.45c0-1.24 1.01-2.25 2.25-2.25Z"></path>
+            </svg>
+          </span>
+          <span class="nav-tab-label">한구절 묵상</span>
+        </button>
+
+        <button type="button" id="tab-grace" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-grace" data-tab="grace">
+          <span class="nav-tab-indicator" aria-hidden="true"></span>
+          <span class="nav-tab-icon" aria-hidden="true">
+            <svg class="icon-outline" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+              <path d="M12 8.2v6.6M8.7 11.5h6.6" stroke-width="1.8"></path>
+            </svg>
+            <svg class="icon-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M12.5 2.5a9.1 9.1 0 0 0-9.1 9.1c0 1.4.32 2.72.9 3.9l-1.76 5.28a.9.9 0 0 0 1.14 1.14l5.28-1.76a9.06 9.06 0 0 0 3.9.9 9.1 9.1 0 0 0 9.1-9.1V11.5a9 9 0 0 0-9-9h-.46Zm-.5 5.4a.9.9 0 0 1 .9.9v2.2h2.2a.9.9 0 0 1 0 1.8h-2.2V15a.9.9 0 0 1-1.8 0v-2.2H8.9a.9.9 0 0 1 0-1.8h2.2V8.8a.9.9 0 0 1 .9-.9Z"></path>
+            </svg>
+          </span>
+          <span class="nav-tab-label">은혜 나눔</span>
+        </button>
+
+        <button type="button" id="tab-prayer" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-prayer" data-tab="prayer">
+          <span class="nav-tab-indicator" aria-hidden="true"></span>
+          <span class="nav-tab-icon" aria-hidden="true">
+            <svg class="icon-outline" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3.2v12.3"></path>
+              <path d="M12 3.5c-1.15 0-2 .85-2 2.1v6.2L6.9 14.3a2.2 2.2 0 0 0-.4 3.1l1.2 1.5c.7.9 1.9 1.2 2.95.75L12 19"></path>
+              <path d="M12 3.5c1.15 0 2 .85 2 2.1v6.2l3.1 2.5a2.2 2.2 0 0 1 .4 3.1l-1.2 1.5c-.7.9-1.9 1.2-2.95.75L12 19"></path>
+              <path d="M4.5 21h15" stroke-opacity="0.4"></path>
+            </svg>
+            <svg class="icon-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M11.2 3.4a1.9 1.9 0 0 0-2.05 1.95v5.95L6.1 13.75a2.35 2.35 0 0 0-.4 3.3l1.15 1.45a2.6 2.6 0 0 0 3.05.78l1.3-.56V3.4Zm1.6 0v15.32l1.3.56a2.6 2.6 0 0 0 3.05-.78l1.15-1.45a2.35 2.35 0 0 0-.4-3.3L14.85 11.3V5.35A1.9 1.9 0 0 0 12.8 3.4Z"></path>
+            </svg>
+          </span>
+          <span class="nav-tab-label">기도 나눔</span>
+        </button>
+
+        <button type="button" id="tab-notes" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-notes" data-tab="notes">
+          <span class="nav-tab-indicator" aria-hidden="true"></span>
+          <span class="nav-tab-icon" aria-hidden="true">
+            <svg class="icon-outline" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3.5" width="16" height="17" rx="3"></rect>
+              <line x1="8.5" y1="8.5" x2="15.5" y2="8.5"></line>
+              <line x1="8.5" y1="12.5" x2="15.5" y2="12.5"></line>
+              <line x1="8.5" y1="16.5" x2="12.5" y2="16.5"></line>
+            </svg>
+            <svg class="icon-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M7 2.75A3.75 3.75 0 0 0 3.25 6.5v11A3.75 3.75 0 0 0 7 21.25h10a3.75 3.75 0 0 0 3.75-3.75v-11A3.75 3.75 0 0 0 17 2.75H7Zm1.5 4.85a.9.9 0 0 0 0 1.8h7a.9.9 0 0 0 0-1.8h-7Zm0 4a.9.9 0 0 0 0 1.8h7a.9.9 0 0 0 0-1.8h-7Zm0 4a.9.9 0 0 0 0 1.8h4a.9.9 0 0 0 0-1.8h-4Z"></path>
+            </svg>
+          </span>
+          <span class="nav-tab-label">우리의 노트</span>
+        </button>
+      </div>
+    </nav>
   </div>
 
   <!-- 로그인 / 초대코드 회원가입 오버레이 (6bro 멤버 전용) -->
-  <div id="authScreenOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="authScreenTitle" hidden>
+  <div id="authScreenOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-label="6bro 로그인 및 회원가입" hidden>
     <div class="auth-card">
       <div class="auth-brand-wrap">
-        <img src="assets/6bro-logo-light.png?v=7" alt="6bro" class="auth-logo logo-light" />
-        <img src="assets/6bro-logo-dark.png?v=7" alt="6bro" class="auth-logo logo-dark" />
-        <h2 id="authScreenTitle" class="auth-title">26년 남자반 제자훈련</h2>
-        <p class="auth-subtitle auth-verse">"철이 철을 날카롭게 하는 것 같이 사람이 그 친구의 얼굴을 빛나게 하느니라"<span class="auth-verse-ref">잠언 27:17</span></p>
+        <img src="assets/6bro-logo-light.png?v=8" alt="6bro" class="auth-logo logo-light" />
+        <img src="assets/6bro-logo-dark.png?v=8" alt="6bro" class="auth-logo logo-dark" />
+        <p class="auth-subtitle auth-verse">"내가 그리스도를 본받는 자가 된 것 같이 너희는 나를 본받는 자가 되라"<span class="auth-verse-ref">고린도전서 11:1</span></p>
       </div>
 
       <div id="authModeTabs" class="auth-mode-tabs" role="group" aria-label="로그인 또는 회원가입 선택">
@@ -654,6 +683,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=7"></script>
+  <script type="module" src="js/main.js?v=8"></script>
 </body>
 </html>

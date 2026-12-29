@@ -8,13 +8,13 @@ import {
   getTodayLocalIso,
   showToast,
   calcStreakDays
-} from "./utils.js?v=7";
+} from "./utils.js?v=8";
 import {
   getRecord,
   hasAnyRecordActivity,
   persistRecords,
   saveQtReminder
-} from "./storage.js?v=7";
+} from "./storage.js?v=8";
 import {
   deleteQtRecordFromDb,
   getUserDisplayName,
@@ -28,8 +28,8 @@ import {
   fetchAllMembers,
   upsertPushSubscriptionInDb,
   updateReminderTimeInDb
-} from "./supabaseSync.js?v=7";
-import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=7";
+} from "./supabaseSync.js?v=8";
+import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=8";
 
 function formatKoreanTimeOption(timeStr) {
   const safe = typeof timeStr === "string" && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : "07:00";
@@ -912,5 +912,9 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     });
   }
 
-  return { renderNotesTab, showNotesMenu, refreshHubData, renderOverviewCards };
+  function isInDetailView() {
+    return activeSection !== "menu";
+  }
+
+  return { renderNotesTab, showNotesMenu, refreshHubData, renderOverviewCards, closeNoticeModal, isInDetailView };
 }

@@ -5,15 +5,15 @@ import {
   showToast,
   calcStreakDays,
   getBskoreaPassageUrl
-} from "./utils.js?v=7";
-import { getRecord, updateRecord } from "./storage.js?v=7";
+} from "./utils.js?v=8";
+import { getRecord, updateRecord } from "./storage.js?v=8";
 import {
   scheduleQtUpsert,
   syncQtDailyCheckin,
   getUserDisplayName,
   upsertQtGracePost,
   deleteQtGracePost
-} from "./supabaseSync.js?v=7";
+} from "./supabaseSync.js?v=8";
 
 export function createQtModule(state, callbacks = {}) {
   const { onQtUpdated = null } = callbacks;
@@ -633,7 +633,7 @@ export function createQtModule(state, callbacks = {}) {
 
   async function loadQtData(onLoaded) {
     try {
-      const res = await fetch("data/qt_data.json?v=7");
+      const res = await fetch("data/qt_data.json?v=8");
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       state.qtEntries = Array.isArray(data.entries) ? data.entries : [];

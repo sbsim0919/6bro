@@ -6,7 +6,7 @@ import {
   extractYoutubeVideoId,
   formatFileSize,
   showToast
-} from "./utils.js?v=7";
+} from "./utils.js?v=8";
 import {
   getUserDisplayName,
   fetchAlbumItems,
@@ -18,7 +18,7 @@ import {
   uploadMediaFile,
   createSignedMediaUrls,
   MAX_VIDEO_BYTES
-} from "./supabaseSync.js?v=7";
+} from "./supabaseSync.js?v=8";
 
 const ALBUM_TAGS = ["모임", "제자훈련", "식사/교제", "수련회/야외", "일상"];
 
@@ -731,5 +731,5 @@ export function createAlbumModule(state, callbacks = {}) {
     });
   }
 
-  return { render, refresh, refreshSummaryOnly, getCachedSummary };
+  return { render, refresh, refreshSummaryOnly, getCachedSummary, closeUploadModal };
 }
