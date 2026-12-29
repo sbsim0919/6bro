@@ -8,13 +8,13 @@ import {
   getTodayLocalIso,
   showToast,
   calcStreakDays
-} from "./utils.js?v=8";
+} from "./utils.js?v=9";
 import {
   getRecord,
   hasAnyRecordActivity,
   persistRecords,
   saveQtReminder
-} from "./storage.js?v=8";
+} from "./storage.js?v=9";
 import {
   deleteQtRecordFromDb,
   getUserDisplayName,
@@ -28,8 +28,8 @@ import {
   fetchAllMembers,
   upsertPushSubscriptionInDb,
   updateReminderTimeInDb
-} from "./supabaseSync.js?v=8";
-import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=8";
+} from "./supabaseSync.js?v=9";
+import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=9";
 
 function formatKoreanTimeOption(timeStr) {
   const safe = typeof timeStr === "string" && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : "07:00";
@@ -67,7 +67,8 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     onSignOut = null,
     onOpenInstallGuide = null,
     albumModule = null,
-    onMemberNameUpdated = null
+    onMemberNameUpdated = null,
+    onNavigateForward = null
   } = callbacks;
 
   const menuSection = document.getElementById("myNoteMenuSection");
@@ -256,7 +257,11 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
 
   async function setActiveSection(section, { scrollTop = true } = {}) {
     if (!["menu", "calendar", "notices", "album", "profile"].includes(section)) return;
+    const wasMenu = activeSection === "menu";
     activeSection = section;
+    if (wasMenu && section !== "menu" && typeof onNavigateForward === "function") {
+      onNavigateForward("notes-detail");
+    }
     applyVisibility();
     if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -537,6 +542,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       noticeError.hidden = true;
     }
     noticeModal.hidden = false;
+    if (typeof onNavigateForward === "function") onNavigateForward("modal");
     if (noticeTitleInput) noticeTitleInput.focus();
   }
 

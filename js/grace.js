@@ -7,7 +7,7 @@ import {
   formatFileSize,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=8";
+} from "./utils.js?v=9";
 import {
   getUserDisplayName,
   fetchGracePosts,
@@ -19,7 +19,7 @@ import {
   uploadMediaFile,
   createSignedMediaUrls,
   MAX_VIDEO_BYTES
-} from "./supabaseSync.js?v=8";
+} from "./supabaseSync.js?v=9";
 
 const GRACE_CATEGORIES = [
   { key: "all", label: "전체" },
@@ -55,7 +55,7 @@ const REACTION_TYPES = [
 ];
 
 export function createGraceModule(state, callbacks = {}) {
-  const { onOpenLightbox = null, onGraceChanged = null } = callbacks;
+  const { onOpenLightbox = null, onGraceChanged = null, onModalOpened = null } = callbacks;
   const rootEl = document.getElementById("graceRoot");
 
   // Write modal elements
@@ -205,6 +205,7 @@ export function createGraceModule(state, callbacks = {}) {
     renderModalDraftChips();
     renderMediaPreview();
     writeModal.hidden = false;
+    if (typeof onModalOpened === "function") onModalOpened();
     if (contentInput) contentInput.focus();
   }
 

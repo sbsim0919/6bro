@@ -6,7 +6,7 @@ import {
   extractYoutubeVideoId,
   formatFileSize,
   showToast
-} from "./utils.js?v=8";
+} from "./utils.js?v=9";
 import {
   getUserDisplayName,
   fetchAlbumItems,
@@ -18,12 +18,12 @@ import {
   uploadMediaFile,
   createSignedMediaUrls,
   MAX_VIDEO_BYTES
-} from "./supabaseSync.js?v=8";
+} from "./supabaseSync.js?v=9";
 
 const ALBUM_TAGS = ["모임", "제자훈련", "식사/교제", "수련회/야외", "일상"];
 
 export function createLightboxController(state, callbacks = {}) {
-  const { onDeletedAlbumItem = null } = callbacks;
+  const { onDeletedAlbumItem = null, onOpened = null } = callbacks;
   const modal = document.getElementById("mediaLightboxModal");
   const closeBtn = document.getElementById("lightboxCloseBtn");
   const stageEl = document.getElementById("lightboxStage");
@@ -171,6 +171,7 @@ export function createLightboxController(state, callbacks = {}) {
       index: Math.max(0, Math.min(opts.items.length - 1, Number(opts.startIndex) || 0))
     };
     modal.hidden = false;
+    if (typeof onOpened === "function") onOpened();
     renderSlide();
   }
 
@@ -215,7 +216,7 @@ export function createLightboxController(state, callbacks = {}) {
 }
 
 export function createAlbumModule(state, callbacks = {}) {
-  const { onOpenLightbox = null, onAlbumSummaryChanged = null } = callbacks;
+  const { onOpenLightbox = null, onAlbumSummaryChanged = null, onModalOpened = null } = callbacks;
   const rootEl = document.getElementById("myNoteAlbumRoot");
 
   // Upload modal
@@ -345,6 +346,7 @@ export function createAlbumModule(state, callbacks = {}) {
     renderDraftTags();
     renderDraftPreview();
     uploadModal.hidden = false;
+    if (typeof onModalOpened === "function") onModalOpened();
   }
 
   function closeUploadModal() {

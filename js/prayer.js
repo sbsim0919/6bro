@@ -5,7 +5,7 @@ import {
   getInitials,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=8";
+} from "./utils.js?v=9";
 import {
   getUserDisplayName,
   fetchAllMembers,
@@ -19,9 +19,10 @@ import {
   togglePrayerReaction,
   addPrayerComment,
   deletePrayerComment
-} from "./supabaseSync.js?v=8";
+} from "./supabaseSync.js?v=9";
 
-export function createPrayerModule(state) {
+export function createPrayerModule(state, callbacks = {}) {
+  const { onNavigateForward = null } = callbacks;
   const rootEl = document.getElementById("prayerRoot");
 
   // Pinned personal prayer modal
@@ -95,6 +96,7 @@ export function createPrayerModule(state) {
     if (pinnedInput) pinnedInput.value = (mine && mine.content) || "";
     setError(pinnedError, "");
     pinnedModal.hidden = false;
+    if (typeof onNavigateForward === "function") onNavigateForward("modal");
     if (pinnedInput) pinnedInput.focus();
   }
 
@@ -112,6 +114,7 @@ export function createPrayerModule(state) {
     if (urgentChk) urgentChk.checked = false;
     setError(writeError, "");
     writeModal.hidden = false;
+    if (typeof onNavigateForward === "function") onNavigateForward("modal");
     if (contentInput) contentInput.focus();
   }
 
@@ -126,6 +129,7 @@ export function createPrayerModule(state) {
     if (answerRevertBtn) answerRevertBtn.hidden = prayer.status !== "answered";
     setError(answerError, "");
     answerModal.hidden = false;
+    if (typeof onNavigateForward === "function") onNavigateForward("modal");
     if (answerNoteInput) answerNoteInput.focus();
   }
 
@@ -527,7 +531,11 @@ export function createPrayerModule(state) {
 
     rootEl.querySelectorAll("[data-open-member]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const wasMain = !selectedMemberId;
         selectedMemberId = btn.dataset.openMember;
+        if (wasMain && typeof onNavigateForward === "function") {
+          onNavigateForward("prayer-detail");
+        }
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });

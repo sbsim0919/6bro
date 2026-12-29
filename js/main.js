@@ -1,4 +1,4 @@
-import { getTodayLocalIso, showToast } from "./utils.js?v=8";
+import { getTodayLocalIso, showToast } from "./utils.js?v=9";
 import {
   STORAGE_KEYS,
   readStorage,
@@ -6,19 +6,19 @@ import {
   loadAllRecords,
   loadQtReminder,
   saveQtReminder
-} from "./storage.js?v=8";
-import { createQtModule } from "./qt.js?v=8";
-import { createGraceModule } from "./grace.js?v=8";
-import { createPrayerModule } from "./prayer.js?v=8";
-import { createAlbumModule, createLightboxController } from "./album.js?v=8";
-import { createNotesModule } from "./notes.js?v=8";
-import { createAuthModule } from "./auth.js?v=8";
+} from "./storage.js?v=9";
+import { createQtModule } from "./qt.js?v=9";
+import { createGraceModule } from "./grace.js?v=9";
+import { createPrayerModule } from "./prayer.js?v=9";
+import { createAlbumModule, createLightboxController } from "./album.js?v=9";
+import { createNotesModule } from "./notes.js?v=9";
+import { createAuthModule } from "./auth.js?v=9";
 import {
   fetchUserQtRecords,
   fetchSharedQtDates,
   fetchAllMembers,
   fetchUserReminderSetting
-} from "./supabaseSync.js?v=8";
+} from "./supabaseSync.js?v=9";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -60,6 +60,14 @@ let currentTab = "qt";
 let tabHistory = ["qt"];
 let lastRootBackAt = 0;
 
+function pushNavEntry(kind = "nav") {
+  try {
+    history.pushState({ sixbro: true, guard: "step", kind, t: Date.now() }, "");
+  } catch {
+    // ignore history API restriction
+  }
+}
+
 function ensureHistoryGuard() {
   try {
     if (!history.state || history.state.guard !== "active") {
@@ -79,11 +87,14 @@ function initBackNavigationGuard() {
   }
 }
 
-const lightbox = createLightboxController(state);
+const lightbox = createLightboxController(state, {
+  onOpened: () => pushNavEntry("modal")
+});
 
 const albumModule = createAlbumModule(state, {
   onOpenLightbox: (opts) => lightbox.open(opts),
-  onAlbumSummaryChanged: () => notesModule.renderOverviewCards()
+  onAlbumSummaryChanged: () => notesModule.renderOverviewCards(),
+  onModalOpened: () => pushNavEntry("modal")
 });
 
 const graceModule = createGraceModule(state, {
@@ -91,10 +102,13 @@ const graceModule = createGraceModule(state, {
   onGraceChanged: () => {
     qtModule.renderCurrentQt();
     notesModule.renderOverviewCards();
-  }
+  },
+  onModalOpened: () => pushNavEntry("modal")
 });
 
-const prayerModule = createPrayerModule(state);
+const prayerModule = createPrayerModule(state, {
+  onNavigateForward: (kind) => pushNavEntry(kind || "detail")
+});
 
 const qtModule = createQtModule(state, {
   onQtUpdated: () => {
@@ -118,7 +132,8 @@ const notesModule = createNotesModule(
     onMemberNameUpdated: () => {
       graceModule.refresh();
       prayerModule.refresh();
-    }
+    },
+    onNavigateForward: (kind) => pushNavEntry(kind || "detail")
   }
 );
 
@@ -152,6 +167,7 @@ function applyTab(tabName, { pushHistory = true } = {}) {
     if (tabHistory[tabHistory.length - 1] !== safeTab) {
       tabHistory.push(safeTab);
       if (tabHistory.length > 20) tabHistory.shift();
+      pushNavEntry("tab");
     }
   }
   currentTab = safeTab;
@@ -207,7 +223,6 @@ navTabs.forEach((tab) => {
     if (targetTab === "notes") notesModule.showNotesMenu();
     else if (targetTab === "prayer") prayerModule.showMainView();
     window.scrollTo({ top: 0, behavior: "smooth" });
-    ensureHistoryGuard();
   });
 });
 
@@ -329,13 +344,11 @@ function closeTopOpenModal() {
 
 window.addEventListener("popstate", () => {
   if (authOverlayEl && !authOverlayEl.hidden) {
-    // 로그인 화면에서 실수 종료 방지
     return;
   }
 
-  // 1) 열려 있는 모달 닫기
+  // 1) 열려 있는 모달 닫기 (push했던 실제 step 엔트리가 pop되었으므로 중복 push 불필요)
   if (closeTopOpenModal()) {
-    ensureHistoryGuard();
     return;
   }
 
@@ -343,14 +356,12 @@ window.addEventListener("popstate", () => {
   if (currentTab === "prayer" && prayerModule.isInDetailView()) {
     prayerModule.showMainView();
     window.scrollTo({ top: 0, behavior: "smooth" });
-    ensureHistoryGuard();
     return;
   }
 
   // 3) 우리의 노트 하위 화면 → 4카드 허브 복귀
   if (currentTab === "notes" && notesModule.isInDetailView()) {
     notesModule.showNotesMenu();
-    ensureHistoryGuard();
     return;
   }
 
@@ -360,7 +371,6 @@ window.addEventListener("popstate", () => {
     const prevTab = tabHistory[tabHistory.length - 1] || "qt";
     applyTab(prevTab, { pushHistory: false });
     window.scrollTo({ top: 0, behavior: "smooth" });
-    ensureHistoryGuard();
     return;
   }
 
@@ -376,7 +386,7 @@ window.addEventListener("popstate", () => {
   // 6) 최상단 홈 화면: 2초 내 한 번 더 누르면 종료
   const now = Date.now();
   if (now - lastRootBackAt < 2000) {
-    return; // guard를 다시 push하지 않아 자연 종료 허용
+    return;
   }
   lastRootBackAt = now;
   showToast("한 번 더 누르면 앱이 종료됩니다");
