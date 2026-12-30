@@ -14,8 +14,8 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=14" />
-  <link rel="modulepreload" href="js/main.js?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="modulepreload" href="js/main.js?v=15" />
 </head>
 <body>
   <div class="app-shell">
@@ -23,9 +23,9 @@
     <header class="top-bar is-slim" role="banner">
       <div class="top-bar-inner">
         <div class="top-brand-group">
-          <button type="button" id="brandHomeBtn" class="brand-home-btn" aria-label="6bro 첫 화면으로 이동" title="한구절 묵상으로 이동">
-            <img src="assets/6bro-logo-light.png?v=14" alt="6bro" class="brand-logo logo-light" />
-            <img src="assets/6bro-logo-dark.png?v=14" alt="6bro" class="brand-logo logo-dark" />
+          <button type="button" id="brandHomeBtn" class="brand-home-btn" aria-label="6bro 홈 화면으로 이동" title="홈으로 이동">
+            <img src="assets/6bro-logo-light.png?v=15" alt="6bro" class="brand-logo logo-light" />
+            <img src="assets/6bro-logo-dark.png?v=15" alt="6bro" class="brand-logo logo-dark" />
           </button>
         </div>
 
@@ -67,8 +67,13 @@
 
     <!-- 메인 본문 영역 -->
     <main class="main-content" id="mainContent">
+      <!-- 탭 0: 홈 -->
+      <section id="panel-home" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-home">
+        <div id="homeRoot" class="home-stack"></div>
+      </section>
+
       <!-- 탭 1: 한구절 묵상 -->
-      <section id="panel-qt" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-qt">
+      <section id="panel-qt" class="tab-panel" role="tabpanel" aria-labelledby="tab-qt" hidden>
         <div class="qt-top-hub-card">
           <div class="date-nav-row" aria-label="묵상 날짜 이동">
             <button type="button" id="prevDateBtn" class="date-arrow-btn" aria-label="이전 날짜">
@@ -312,10 +317,25 @@
       </section>
     </main>
 
-    <!-- 하단 고정 네비게이션 바 (YouVersion · 초원 · 토스 스타일) -->
+    <!-- 하단 고정 네비게이션 바 (5탭: 홈 · 묵상 · 은혜 · 기도 · 노트) -->
     <nav class="bottom-nav" role="tablist" aria-label="주요 메뉴">
-      <div class="bottom-nav-track">
-        <button type="button" id="tab-qt" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="panel-qt" data-tab="qt">
+      <div class="bottom-nav-track is-five">
+        <button type="button" id="tab-home" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="panel-home" data-tab="home">
+          <span class="nav-tab-indicator" aria-hidden="true"></span>
+          <span class="nav-tab-icon" aria-hidden="true">
+            <svg class="icon-outline" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5"></path>
+              <path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"></path>
+              <path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6"></path>
+            </svg>
+            <svg class="icon-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M11.36 2.75a1 1 0 0 1 1.28 0l8.75 7.29a1 1 0 0 1-1.28 1.54L19 10.65V19a2.5 2.5 0 0 1-2.5 2.5h-2a.5.5 0 0 1-.5-.5v-5.25a1.5 1.5 0 0 0-1.5-1.5h-1a1.5 1.5 0 0 0-1.5 1.5V21a.5.5 0 0 1-.5.5h-2A2.5 2.5 0 0 1 5 19v-8.35l-1.11.93a1 1 0 1 1-1.28-1.54l8.75-7.29Z"></path>
+            </svg>
+          </span>
+          <span class="nav-tab-label">홈</span>
+        </button>
+
+        <button type="button" id="tab-qt" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-qt" data-tab="qt">
           <span class="nav-tab-indicator" aria-hidden="true"></span>
           <span class="nav-tab-icon" aria-hidden="true">
             <svg class="icon-outline" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -327,7 +347,7 @@
               <path d="M4.5 4.2h4.75c1.24 0 2.25 1.01 2.25 2.25v10.4a3.6 3.6 0 0 0-2.12-.68H4.5a1 1 0 0 1-1-1V5.2a1 1 0 0 1 1-1Zm10.25 0h4.75a1 1 0 0 1 1 1v9.97a1 1 0 0 1-1 1h-4.88c-.78 0-1.5.24-2.12.68V6.45c0-1.24 1.01-2.25 2.25-2.25Z"></path>
             </svg>
           </span>
-          <span class="nav-tab-label">한구절 묵상</span>
+          <span class="nav-tab-label">묵상</span>
         </button>
 
         <button type="button" id="tab-grace" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-grace" data-tab="grace">
@@ -341,7 +361,7 @@
               <path d="M12.5 2.5a9.1 9.1 0 0 0-9.1 9.1c0 1.4.32 2.72.9 3.9l-1.76 5.28a.9.9 0 0 0 1.14 1.14l5.28-1.76a9.06 9.06 0 0 0 3.9.9 9.1 9.1 0 0 0 9.1-9.1V11.5a9 9 0 0 0-9-9h-.46Zm-.5 5.4a.9.9 0 0 1 .9.9v2.2h2.2a.9.9 0 0 1 0 1.8h-2.2V15a.9.9 0 0 1-1.8 0v-2.2H8.9a.9.9 0 0 1 0-1.8h2.2V8.8a.9.9 0 0 1 .9-.9Z"></path>
             </svg>
           </span>
-          <span class="nav-tab-label">은혜 나눔</span>
+          <span class="nav-tab-label">은혜</span>
         </button>
 
         <button type="button" id="tab-prayer" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-prayer" data-tab="prayer">
@@ -357,7 +377,7 @@
               <path d="M11.2 3.4a1.9 1.9 0 0 0-2.05 1.95v5.95L6.1 13.75a2.35 2.35 0 0 0-.4 3.3l1.15 1.45a2.6 2.6 0 0 0 3.05.78l1.3-.56V3.4Zm1.6 0v15.32l1.3.56a2.6 2.6 0 0 0 3.05-.78l1.15-1.45a2.35 2.35 0 0 0-.4-3.3L14.85 11.3V5.35A1.9 1.9 0 0 0 12.8 3.4Z"></path>
             </svg>
           </span>
-          <span class="nav-tab-label">기도 나눔</span>
+          <span class="nav-tab-label">기도</span>
         </button>
 
         <button type="button" id="tab-notes" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-notes" data-tab="notes">
@@ -373,7 +393,7 @@
               <path d="M7 2.75A3.75 3.75 0 0 0 3.25 6.5v11A3.75 3.75 0 0 0 7 21.25h10a3.75 3.75 0 0 0 3.75-3.75v-11A3.75 3.75 0 0 0 17 2.75H7Zm1.5 4.85a.9.9 0 0 0 0 1.8h7a.9.9 0 0 0 0-1.8h-7Zm0 4a.9.9 0 0 0 0 1.8h7a.9.9 0 0 0 0-1.8h-7Zm0 4a.9.9 0 0 0 0 1.8h4a.9.9 0 0 0 0-1.8h-4Z"></path>
             </svg>
           </span>
-          <span class="nav-tab-label">우리의 노트</span>
+          <span class="nav-tab-label">노트</span>
         </button>
       </div>
     </nav>
@@ -383,8 +403,8 @@
   <div id="authScreenOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-label="6bro 로그인 및 회원가입" hidden>
     <div class="auth-card">
       <div class="auth-brand-wrap">
-        <img src="assets/6bro-logo-light.png?v=13" alt="6bro" class="auth-logo logo-light" />
-        <img src="assets/6bro-logo-dark.png?v=13" alt="6bro" class="auth-logo logo-dark" />
+        <img src="assets/6bro-logo-light.png?v=15" alt="6bro" class="auth-logo logo-light" />
+        <img src="assets/6bro-logo-dark.png?v=15" alt="6bro" class="auth-logo logo-dark" />
         <p class="auth-subtitle auth-verse">"내가 그리스도를 본받는 자가 된 것 같이 너희는 나를 본받는 자가 되라"<span class="auth-verse-ref">고린도전서 11:1</span></p>
       </div>
 
@@ -693,6 +713,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=14"></script>
+  <script type="module" src="js/main.js?v=15"></script>
 </body>
 </html>

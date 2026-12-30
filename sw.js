@@ -1,4 +1,4 @@
-const CACHE_NAME = "sixbro-v14";
+const CACHE_NAME = "sixbro-v15";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -15,6 +15,7 @@ const CORE_ASSETS = [
   "./js/pushConfig.js",
   "./js/supabaseSync.js",
   "./js/auth.js",
+  "./js/home.js",
   "./js/qt.js",
   "./js/grace.js",
   "./js/prayer.js",

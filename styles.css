@@ -8929,3 +8929,535 @@ html[data-theme="dark"] .mynote-hub-card.is-profile .mynote-hub-icon {
     height: 36px;
   }
 }
+
+/* ============================================================================
+   v15 슬림 3단 미니멀 홈 화면 & 5탭 하단 네비게이션 바
+   (홈 · 묵상 · 은혜 · 기도 · 노트)
+   ============================================================================ */
+
+/* 하단 5탭 균등 그리드 */
+.bottom-nav-track.is-five {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.bottom-nav-track.is-five .nav-tab-label {
+  font-size: 0.72rem;
+}
+
+html[data-font-size="lg"] .bottom-nav-track.is-five .nav-tab-label,
+html[data-font-size="xl"] .bottom-nav-track.is-five .nav-tab-label {
+  font-size: 0.74rem;
+}
+
+/* 홈 화면 전체 스택 */
+.home-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 1. 상단 1줄 인사 + 연속일 */
+.home-greeting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 0;
+}
+
+.home-greeting-text {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+.home-greeting-text strong {
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
+.home-streak-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-gold-soft);
+  border: 1px solid rgba(184, 139, 62, 0.35);
+  color: #7D5817;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .home-streak-pill {
+  color: var(--accent-gold);
+  border-color: rgba(216, 178, 104, 0.32);
+}
+
+/* 1-B. 오늘의 말씀 대형 히어로 카드 (딥 네이비 + 웜 골드) */
+.home-qt-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 20px 18px 18px;
+  background: linear-gradient(135deg, #162441 0%, #223760 58%, #2B426E 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px rgba(21, 32, 56, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.home-qt-hero::after {
+  content: "";
+  position: absolute;
+  top: -40px;
+  right: -30px;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(216, 178, 104, 0.28) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.home-qt-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme="dark"] .home-qt-hero {
+  background: linear-gradient(135deg, #121D34 0%, #1C2E50 58%, #253A63 100%);
+  border-color: rgba(216, 178, 104, 0.28);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.44);
+}
+
+.home-qt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.home-qt-eyebrow {
+  color: #F2D696;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.home-qt-bros-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.home-qt-title {
+  margin: 6px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.48rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  word-break: keep-all;
+}
+
+.home-qt-ref {
+  margin: 0;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: #E7C882;
+}
+
+.home-qt-verse {
+  margin: 4px 0 8px;
+  font-family: var(--font-serif);
+  font-size: 0.94rem;
+  line-height: 1.62;
+  color: rgba(255, 255, 255, 0.88);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: keep-all;
+}
+
+.home-qt-cta {
+  appearance: none;
+  width: 100%;
+  min-height: 46px;
+  border: none;
+  border-radius: 13px;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.home-qt-cta:active {
+  transform: scale(0.98);
+}
+
+.home-qt-cta.is-gold {
+  background: linear-gradient(180deg, #E4C37F 0%, #D8B268 100%);
+  color: #152038;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+.home-qt-cta.is-done {
+  background: rgba(42, 157, 103, 0.92);
+  color: #FFFFFF;
+}
+
+/* 2. 공지 · 안내사항 1줄 슬림 바 */
+.home-notice-bar {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--accent-gold);
+  border-radius: 14px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.1s ease;
+}
+
+.home-notice-bar:active {
+  transform: scale(0.99);
+}
+
+.home-notice-icon {
+  font-size: 0.98rem;
+  flex-shrink: 0;
+}
+
+.home-notice-badge {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-gold-soft);
+  color: #825B18;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .home-notice-badge {
+  color: var(--accent-gold);
+}
+
+.home-notice-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-notice-bar.is-empty .home-notice-title {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.home-notice-sub-cta {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .home-notice-sub-cta {
+  color: var(--accent-gold);
+}
+
+.home-notice-arrow {
+  flex-shrink: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+/* 3. 하단 1영역 탭 전환 카드 (최근 은혜 | 함께 기도 | 사진첩) */
+.home-feed-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-feed-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border);
+}
+
+.home-feed-tab-btn {
+  appearance: none;
+  min-height: 36px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.home-feed-tab-btn.is-active {
+  background: var(--bg-surface);
+  color: var(--accent);
+  box-shadow: 0 2px 6px rgba(27, 42, 74, 0.08);
+}
+
+html[data-theme="dark"] .home-feed-tab-btn.is-active {
+  background: var(--accent-gold);
+  color: #152038;
+}
+
+.paper-card.home-feed-card {
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+
+.home-mini-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-mini-item {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 2px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.home-mini-item:first-child {
+  padding-top: 4px;
+}
+
+.home-mini-item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.home-mini-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.home-mini-avatar {
+  width: 22px;
+  height: 22px;
+  font-size: 0.68rem;
+}
+
+.home-mini-author {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.home-mini-cat,
+.home-mini-badge {
+  padding: 2px 7px;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.home-mini-time {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.home-mini-text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: keep-all;
+}
+
+.home-mini-thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
+/* 홈 기도 행 + 원터치 함께 기도해요 버튼 */
+.home-mini-prayer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.home-mini-prayer-row:first-child {
+  padding-top: 4px;
+}
+
+.home-mini-prayer-body {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.home-prayer-mini-btn {
+  appearance: none;
+  flex-shrink: 0;
+  min-width: 52px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-surface-soft);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.home-prayer-mini-btn.is-active {
+  background: var(--accent-gold-soft);
+  border-color: var(--accent-gold);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .home-prayer-mini-btn.is-active {
+  color: var(--accent-gold);
+}
+
+/* 홈 사진첩 3컷 그리드 */
+.home-album-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 2px 0 8px;
+}
+
+.home-album-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg-surface-soft);
+  cursor: pointer;
+}
+
+.home-album-tile img,
+.home-album-tile video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 하단 '전체 보기 ›' 버튼 */
+.home-feed-more-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 38px;
+  margin-top: 6px;
+  padding: 4px 0 0;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+html[data-theme="dark"] .home-feed-more-btn {
+  color: var(--accent-gold);
+}
+
+.home-feed-empty-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0 4px;
+}
+
+.home-feed-empty {
+  margin: 8px 0 4px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  text-align: center;
+}

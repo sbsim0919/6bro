@@ -1,4 +1,4 @@
-import { getTodayLocalIso, showToast } from "./utils.js?v=13";
+import { getTodayLocalIso, showToast } from "./utils.js?v=15";
 import {
   STORAGE_KEYS,
   readStorage,
@@ -6,19 +6,20 @@ import {
   loadAllRecords,
   loadQtReminder,
   saveQtReminder
-} from "./storage.js?v=13";
-import { createQtModule } from "./qt.js?v=13";
-import { createGraceModule } from "./grace.js?v=13";
-import { createPrayerModule } from "./prayer.js?v=13";
-import { createAlbumModule, createLightboxController } from "./album.js?v=13";
-import { createNotesModule } from "./notes.js?v=13";
-import { createAuthModule } from "./auth.js?v=13";
+} from "./storage.js?v=15";
+import { createHomeModule } from "./home.js?v=15";
+import { createQtModule } from "./qt.js?v=15";
+import { createGraceModule } from "./grace.js?v=15";
+import { createPrayerModule } from "./prayer.js?v=15";
+import { createAlbumModule, createLightboxController } from "./album.js?v=15";
+import { createNotesModule } from "./notes.js?v=15";
+import { createAuthModule } from "./auth.js?v=15";
 import {
   fetchUserQtRecords,
   fetchSharedQtDates,
   fetchAllMembers,
   fetchUserReminderSetting
-} from "./supabaseSync.js?v=13";
+} from "./supabaseSync.js?v=15";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -29,7 +30,7 @@ const FONT_SIZE_LABELS = {
   lg: "크게",
   xl: "아주 크게"
 };
-const VALID_TABS = ["qt", "grace", "prayer", "notes"];
+const VALID_TABS = ["home", "qt", "grace", "prayer", "notes"];
 
 const htmlEl = document.documentElement;
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
@@ -56,8 +57,8 @@ const state = {
   qtReminder: loadQtReminder()
 };
 
-let currentTab = "qt";
-let tabHistory = ["qt"];
+let currentTab = "home";
+let tabHistory = ["home"];
 let lastRootBackAt = 0;
 
 function pushNavEntry(kind = "nav") {
@@ -97,11 +98,26 @@ const albumModule = createAlbumModule(state, {
   onModalOpened: () => pushNavEntry("modal")
 });
 
+const homeModule = createHomeModule(state, {
+  onGoTab: (tabName) => {
+    applyTab(tabName);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  },
+  onOpenNotesSection: (section) => {
+    applyTab("notes");
+    notesModule.openSection(section);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  },
+  onOpenLightbox: (opts) => lightbox.open(opts),
+  onPrayerToggled: () => prayerModule.refresh()
+});
+
 const graceModule = createGraceModule(state, {
   onOpenLightbox: (opts) => lightbox.open(opts),
   onGraceChanged: () => {
     qtModule.renderCurrentQt();
     notesModule.renderOverviewCards();
+    homeModule.refresh();
   },
   onModalOpened: () => pushNavEntry("modal")
 });
@@ -113,6 +129,7 @@ const prayerModule = createPrayerModule(state, {
 const qtModule = createQtModule(state, {
   onQtUpdated: () => {
     notesModule.refreshHubData();
+    homeModule.refresh();
   }
 });
 
@@ -132,6 +149,7 @@ const notesModule = createNotesModule(
     onMemberNameUpdated: () => {
       graceModule.refresh();
       prayerModule.refresh();
+      homeModule.refresh();
     },
     onNavigateForward: (kind) => pushNavEntry(kind || "detail")
   }
@@ -165,11 +183,11 @@ let installBannerEligible = false;
 function syncInstallBannerVisibility() {
   const banner = document.getElementById("installGuideBanner");
   if (!banner) return;
-  banner.hidden = !(installBannerEligible && currentTab === "qt");
+  banner.hidden = !(installBannerEligible && currentTab === "home");
 }
 
 function applyTab(tabName, { pushHistory = true } = {}) {
-  const safeTab = VALID_TABS.includes(tabName) ? tabName : "qt";
+  const safeTab = VALID_TABS.includes(tabName) ? tabName : "home";
   if (pushHistory && currentTab !== safeTab) {
     if (tabHistory[tabHistory.length - 1] !== safeTab) {
       tabHistory.push(safeTab);
@@ -192,14 +210,15 @@ function applyTab(tabName, { pushHistory = true } = {}) {
   writeStorage(STORAGE_KEYS.activeTab, safeTab);
   syncInstallBannerVisibility();
 
-  if (safeTab === "grace") graceModule.refresh();
+  if (safeTab === "home") homeModule.refresh();
+  else if (safeTab === "grace") graceModule.refresh();
   else if (safeTab === "prayer") prayerModule.refresh();
   else if (safeTab === "notes") notesModule.refreshHubData();
 }
 
 if (brandHomeBtn) {
   brandHomeBtn.addEventListener("click", () => {
-    applyTab("qt");
+    applyTab("home");
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 }
@@ -386,16 +405,16 @@ window.addEventListener("popstate", () => {
   // 4) 직전에 열었던 탭으로 복귀
   if (tabHistory.length > 1) {
     tabHistory.pop();
-    const prevTab = tabHistory[tabHistory.length - 1] || "qt";
+    const prevTab = tabHistory[tabHistory.length - 1] || "home";
     applyTab(prevTab, { pushHistory: false });
     window.scrollTo({ top: 0, behavior: "smooth" });
     return;
   }
 
-  // 5) 홈(한구절 묵상)이 아니면 먼저 홈으로 이동
-  if (currentTab !== "qt") {
-    tabHistory = ["qt"];
-    applyTab("qt", { pushHistory: false });
+  // 5) 홈이 아니면 먼저 홈으로 이동
+  if (currentTab !== "home") {
+    tabHistory = ["home"];
+    applyTab("home", { pushHistory: false });
     window.scrollTo({ top: 0, behavior: "smooth" });
     ensureHistoryGuard();
     return;
@@ -437,7 +456,7 @@ const authModule = createAuthModule(state, {
       saveQtReminder(serverReminder);
     }
     qtModule.renderCurrentQt();
-    await notesModule.refreshHubData();
+    await Promise.all([notesModule.refreshHubData(), homeModule.refresh()]);
     if (currentTab === "grace") graceModule.refresh();
     else if (currentTab === "prayer") prayerModule.refresh();
   },
@@ -445,9 +464,10 @@ const authModule = createAuthModule(state, {
     state.qtRecords = loadAllRecords();
     state.sharedQtDates = new Set();
     state.members = [];
-    tabHistory = ["qt"];
-    applyTab("qt", { pushHistory: false });
+    tabHistory = ["home"];
+    applyTab("home", { pushHistory: false });
     notesModule.showNotesMenu();
+    homeModule.render();
     qtModule.renderCurrentQt();
     graceModule.render();
     prayerModule.render();
@@ -455,15 +475,14 @@ const authModule = createAuthModule(state, {
   }
 });
 
-// 초기 설정 복원 및 데이터 로드
-const initialTab = readStorage(STORAGE_KEYS.activeTab, "qt");
-const safeInitialTab = VALID_TABS.includes(initialTab) ? initialTab : "qt";
-tabHistory = safeInitialTab === "qt" ? ["qt"] : ["qt", safeInitialTab];
+// 초기 설정 복원 및 데이터 로드 (항상 '홈'으로 시작)
+tabHistory = ["home"];
 initBackNavigationGuard();
 applyTheme(readStorage(STORAGE_KEYS.theme, "light"));
 applyFontSize(readStorage(STORAGE_KEYS.fontSize, "md"));
-applyTab(safeInitialTab, { pushHistory: false });
+applyTab("home", { pushHistory: false });
 qtModule.loadQtData(() => {
   notesModule.renderNotesTab();
+  homeModule.render();
 });
 authModule.initAuth();
