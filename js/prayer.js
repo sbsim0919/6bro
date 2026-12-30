@@ -5,7 +5,7 @@ import {
   getInitials,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=16";
+} from "./utils.js?v=17";
 import {
   getUserDisplayName,
   fetchAllMembers,
@@ -19,7 +19,7 @@ import {
   togglePrayerReaction,
   addPrayerComment,
   deletePrayerComment
-} from "./supabaseSync.js?v=16";
+} from "./supabaseSync.js?v=17";
 
 export function createPrayerModule(state, callbacks = {}) {
   const { onNavigateForward = null } = callbacks;

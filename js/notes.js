@@ -8,13 +8,13 @@ import {
   getTodayLocalIso,
   showToast,
   calcStreakDays
-} from "./utils.js?v=16";
+} from "./utils.js?v=17";
 import {
   getRecord,
   hasAnyRecordActivity,
   persistRecords,
   saveQtReminder
-} from "./storage.js?v=16";
+} from "./storage.js?v=17";
 import {
   deleteQtRecordFromDb,
   getUserDisplayName,
@@ -28,8 +28,8 @@ import {
   fetchAllMembers,
   upsertPushSubscriptionInDb,
   updateReminderTimeInDb
-} from "./supabaseSync.js?v=16";
-import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=16";
+} from "./supabaseSync.js?v=17";
+import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=17";
 
 function formatKoreanTimeOption(timeStr) {
   const safe = typeof timeStr === "string" && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : "07:00";

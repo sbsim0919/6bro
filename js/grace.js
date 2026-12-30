@@ -7,7 +7,7 @@ import {
   parseSafeWebUrl,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=16";
+} from "./utils.js?v=17";
 import {
   getUserDisplayName,
   fetchGracePosts,
@@ -18,7 +18,7 @@ import {
   deleteGraceComment,
   uploadMediaFile,
   createSignedMediaUrls
-} from "./supabaseSync.js?v=16";
+} from "./supabaseSync.js?v=17";
 
 const GRACE_CATEGORIES = [
   { key: "all", label: "전체" },

@@ -6,7 +6,7 @@ import {
   getTodayLocalIso,
   calcStreakDays,
   showToast
-} from "./utils.js?v=16";
+} from "./utils.js?v=17";
 import {
   getUserDisplayName,
   fetchMonthQtCheckins,
@@ -16,7 +16,7 @@ import {
   togglePrayerReaction,
   fetchAlbumItems,
   createSignedMediaUrls
-} from "./supabaseSync.js?v=16";
+} from "./supabaseSync.js?v=17";
 
 const GRACE_CATEGORY_LABELS = {
   qt: "QT",
