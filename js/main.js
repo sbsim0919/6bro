@@ -1,4 +1,4 @@
-import { getTodayLocalIso, showToast } from "./utils.js?v=15";
+import { getTodayLocalIso, showToast } from "./utils.js?v=16";
 import {
   STORAGE_KEYS,
   readStorage,
@@ -6,20 +6,20 @@ import {
   loadAllRecords,
   loadQtReminder,
   saveQtReminder
-} from "./storage.js?v=15";
-import { createHomeModule } from "./home.js?v=15";
-import { createQtModule } from "./qt.js?v=15";
-import { createGraceModule } from "./grace.js?v=15";
-import { createPrayerModule } from "./prayer.js?v=15";
-import { createAlbumModule, createLightboxController } from "./album.js?v=15";
-import { createNotesModule } from "./notes.js?v=15";
-import { createAuthModule } from "./auth.js?v=15";
+} from "./storage.js?v=16";
+import { createHomeModule } from "./home.js?v=16";
+import { createQtModule } from "./qt.js?v=16";
+import { createGraceModule } from "./grace.js?v=16";
+import { createPrayerModule } from "./prayer.js?v=16";
+import { createAlbumModule, createLightboxController } from "./album.js?v=16";
+import { createNotesModule } from "./notes.js?v=16";
+import { createAuthModule } from "./auth.js?v=16";
 import {
   fetchUserQtRecords,
   fetchSharedQtDates,
   fetchAllMembers,
   fetchUserReminderSetting
-} from "./supabaseSync.js?v=15";
+} from "./supabaseSync.js?v=16";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -109,7 +109,15 @@ const homeModule = createHomeModule(state, {
     window.scrollTo({ top: 0, behavior: "smooth" });
   },
   onOpenLightbox: (opts) => lightbox.open(opts),
-  onPrayerToggled: () => prayerModule.refresh()
+  onPrayerToggled: () => prayerModule.refresh(),
+  onStartGraceWrite: () => {
+    applyTab("grace");
+    graceModule.openWriteModal();
+  },
+  onStartPrayerWrite: () => {
+    applyTab("prayer");
+    prayerModule.openWriteModal();
+  }
 });
 
 const graceModule = createGraceModule(state, {
@@ -117,7 +125,7 @@ const graceModule = createGraceModule(state, {
   onGraceChanged: () => {
     qtModule.renderCurrentQt();
     notesModule.renderOverviewCards();
-    homeModule.refresh();
+    homeModule.refresh({ force: true });
   },
   onModalOpened: () => pushNavEntry("modal")
 });
@@ -129,7 +137,7 @@ const prayerModule = createPrayerModule(state, {
 const qtModule = createQtModule(state, {
   onQtUpdated: () => {
     notesModule.refreshHubData();
-    homeModule.refresh();
+    homeModule.refresh({ force: true });
   }
 });
 
@@ -149,7 +157,7 @@ const notesModule = createNotesModule(
     onMemberNameUpdated: () => {
       graceModule.refresh();
       prayerModule.refresh();
-      homeModule.refresh();
+      homeModule.refresh({ force: true });
     },
     onNavigateForward: (kind) => pushNavEntry(kind || "detail")
   }
@@ -456,7 +464,7 @@ const authModule = createAuthModule(state, {
       saveQtReminder(serverReminder);
     }
     qtModule.renderCurrentQt();
-    await Promise.all([notesModule.refreshHubData(), homeModule.refresh()]);
+    await Promise.all([notesModule.refreshHubData(), homeModule.refresh({ force: true })]);
     if (currentTab === "grace") graceModule.refresh();
     else if (currentTab === "prayer") prayerModule.refresh();
   },

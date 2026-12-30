@@ -8629,23 +8629,6 @@ html[data-theme="dark"] .top-bar::before {
   gap: 8px;
 }
 
-.brand-divider {
-  display: inline-block;
-  width: 1px;
-  height: 15px;
-  background: var(--accent-gold);
-  opacity: 0.5;
-  flex-shrink: 0;
-}
-
-.brand-class-tag {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-
 .top-controls {
   display: inline-flex;
   align-items: center;
@@ -8653,7 +8636,6 @@ html[data-theme="dark"] .top-bar::before {
   flex-shrink: 0;
 }
 
-.top-icon-btn,
 .theme-toggle-btn {
   appearance: none;
   width: 36px;
@@ -8672,92 +8654,8 @@ html[data-theme="dark"] .top-bar::before {
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
 }
 
-.top-icon-btn:active,
-.theme-toggle-btn:active,
-.top-profile-btn:active {
+.theme-toggle-btn:active {
   transform: scale(0.93);
-}
-
-.top-icon-btn.is-open {
-  border-color: var(--accent-gold);
-  background: var(--accent-gold-soft);
-  color: var(--accent);
-}
-
-html[data-theme="dark"] .top-icon-btn.is-open {
-  color: var(--accent-gold);
-}
-
-.top-font-glyph {
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1;
-}
-
-.top-profile-btn {
-  appearance: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 2px solid var(--accent-gold);
-  background: #1B2A4A;
-  color: #FFFFFF;
-  font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  cursor: pointer;
-  flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(27, 42, 74, 0.16);
-  transition: transform 0.1s ease, box-shadow 0.15s ease;
-}
-
-/* 5단계 글씨 크기 팝오버 바 */
-.font-popover-bar {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
-  padding: 9px 14px 11px;
-  border-top: 1px solid var(--border);
-  background: var(--bg-surface);
-  box-shadow: 0 8px 18px rgba(27, 42, 74, 0.08);
-}
-
-html[data-theme="dark"] .font-popover-bar {
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
-}
-
-.font-choice-btn {
-  appearance: none;
-  min-height: 34px;
-  padding: 0 3px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-surface-soft);
-  color: var(--text-secondary);
-  font-family: inherit;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
-}
-
-.font-choice-btn.is-active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #FFFFFF;
-}
-
-html[data-theme="dark"] .font-choice-btn.is-active {
-  background: var(--accent-gold);
-  border-color: var(--accent-gold);
-  color: #152038;
 }
 
 /* 2. 서체 페어링 (말씀은 명조, 대화·UI는 고딕) */
@@ -8910,9 +8808,6 @@ html[data-theme="dark"] .mynote-hub-card.is-profile .mynote-hub-icon {
   }
   .brand-logo {
     height: 27px;
-  }
-  .brand-class-tag {
-    font-size: 0.74rem;
   }
   .font-step-btn {
     min-width: 32px;
@@ -9460,4 +9355,357 @@ html[data-theme="dark"] .home-feed-more-btn {
   font-size: 0.88rem;
   color: var(--text-muted);
   text-align: center;
+}
+
+/* ============================================================================
+   v16 홈 화면 정밀 보완:
+   - 이름·인사말 가시성 대폭 강화 (38px 골드 링 아바타 + 1.16rem 굵은 이름 + 시간대 인사)
+   - 오늘의 말씀 카드 (글로우 재배치 + 반투명 골드 인용구 박스 + [복사] 버튼 + 클릭 배지)
+   - 모던 캘린더 D-Day 타일 공지 카드 (임박 D-7 강조 + 본문 2줄 + 스마트 2번째 공지)
+   - 하단 3탭 건수 배지 & 스마트 자동 탭
+   ============================================================================ */
+
+/* 1. 이름 · 시간대별 인사말 영역 */
+.home-greeting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 2px 2px;
+}
+
+.home-greeting-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+
+.home-user-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-gold);
+  color: #FFFFFF;
+  font-size: 0.96rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(27, 42, 74, 0.16);
+}
+
+.home-greeting-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.home-greeting-name {
+  font-size: 1.16rem;
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-greeting-sub {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 2. 오늘의 말씀 히어로: 글로우 하단 이동 + 클릭 배지 + 인용구 박스 + 복사 버튼 */
+.home-qt-hero::after {
+  top: auto;
+  bottom: -55px;
+  right: -30px;
+  width: 190px;
+  height: 190px;
+  background: radial-gradient(circle, rgba(216, 178, 104, 0.22) 0%, transparent 70%);
+}
+
+button.home-qt-bros-pill {
+  appearance: none;
+  font-family: inherit;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+button.home-qt-bros-pill:active {
+  transform: scale(0.95);
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.home-qt-verse-box {
+  margin: 4px 0 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-left: 2.5px solid #E4C37F;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.home-qt-verse-box .home-qt-verse {
+  margin: 0;
+}
+
+.home-qt-cta-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.home-qt-copy-btn {
+  appearance: none;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.home-qt-copy-btn:active {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* 3. 모던 캘린더 D-Day 타일 공지 카드 (꺾인 좌측 border 제거) */
+.home-notice-card {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+
+.home-notice-card:active {
+  transform: scale(0.99);
+}
+
+.home-notice-top-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.home-dday-tile {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, #162441 0%, #27406D 100%);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 4px 12px rgba(21, 32, 56, 0.18);
+}
+
+.home-dday-tile strong {
+  font-size: 0.94rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #F2D696;
+  white-space: nowrap;
+}
+
+.home-dday-tile span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.home-dday-tile.is-soon {
+  background: linear-gradient(145deg, #C94D28 0%, #E07834 100%);
+  box-shadow: 0 4px 14px rgba(201, 77, 40, 0.3);
+}
+
+.home-dday-tile.is-soon strong {
+  color: #FFFFFF;
+}
+
+.home-dday-tile.is-general {
+  background: var(--accent-gold-soft);
+  border: 1px solid rgba(184, 139, 62, 0.35);
+  box-shadow: none;
+}
+
+.home-dday-tile.is-general span {
+  font-size: 1.35rem;
+}
+
+html[data-theme="dark"] .home-dday-tile {
+  background: linear-gradient(145deg, #213459 0%, #2E4775 100%);
+  border: 1px solid rgba(216, 178, 104, 0.34);
+}
+
+html[data-theme="dark"] .home-dday-tile.is-soon {
+  background: linear-gradient(145deg, #C94D28 0%, #E07834 100%);
+  border-color: rgba(255, 200, 160, 0.32);
+}
+
+.home-notice-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.home-notice-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.home-notice-pin {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #825B18;
+}
+
+html[data-theme="dark"] .home-notice-pin {
+  color: var(--accent-gold);
+}
+
+.home-notice-more {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.home-notice-heading {
+  margin: 0;
+  font-size: 0.99rem;
+  font-weight: 800;
+  line-height: 1.32;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-notice-preview {
+  margin: 1px 0 0;
+  font-size: 0.83rem;
+  line-height: 1.44;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: keep-all;
+}
+
+.home-notice-second {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.home-notice-second-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-notice-extra {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-surface-soft);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+/* 공지 없을 때 슬림 카드도 꺾인 border-left 제거 */
+.home-notice-bar.is-empty {
+  border-left: 1px solid var(--border);
+}
+
+/* 4. 하단 3탭 건수 배지 */
+.home-feed-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.home-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(27, 42, 74, 0.08);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.home-feed-tab-btn.is-active .home-tab-count {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .home-tab-count {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .home-feed-tab-btn.is-active .home-tab-count {
+  background: rgba(21, 32, 56, 0.18);
+  color: #152038;
 }
