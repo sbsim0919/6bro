@@ -93,6 +93,43 @@ export function getEventCountdown(isoDate) {
   };
 }
 
+export function getUpcomingBirthdays(members = [], aheadDays = 7) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const curYear = today.getFullYear();
+  const results = [];
+
+  (members || []).forEach((m) => {
+    const bm = Number(m && m.birthday_month);
+    const bd = Number(m && m.birthday_day);
+    if (!bm || !bd || bm < 1 || bm > 12 || bd < 1 || bd > 31) return;
+
+    // Check current year, previous year (for Jan 1 viewing Dec 31), and next year (for Dec 28 viewing Jan 2)
+    let bestDiff = 9999;
+    for (const yr of [curYear - 1, curYear, curYear + 1]) {
+      const candidate = new Date(yr, bm - 1, bd);
+      const diff = Math.round((candidate.getTime() - today.getTime()) / 86400000);
+      if (Math.abs(diff) < Math.abs(bestDiff)) {
+        bestDiff = diff;
+      }
+    }
+
+    if (bestDiff >= -1 && bestDiff <= aheadDays) {
+      results.push({
+        userId: m.user_id,
+        displayName: m.display_name || "형제",
+        month: bm,
+        day: bd,
+        diffDays: bestDiff,
+        isToday: bestDiff === 0,
+        labelMd: `${bm}월 ${bd}일`
+      });
+    }
+  });
+
+  return results.sort((a, b) => a.diffDays - b.diffDays);
+}
+
 export function getInitials(name) {
   const clean = String(name || "").trim();
   if (!clean) return "형";

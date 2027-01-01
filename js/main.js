@@ -1,25 +1,13 @@
-import { getTodayLocalIso, showToast } from "./utils.js?v=18";
-import {
-  STORAGE_KEYS,
-  readStorage,
-  writeStorage,
-  loadAllRecords,
-  loadQtReminder,
-  saveQtReminder
-} from "./storage.js?v=18";
-import { createHomeModule } from "./home.js?v=18";
-import { createQtModule } from "./qt.js?v=18";
-import { createGraceModule } from "./grace.js?v=18";
-import { createPrayerModule } from "./prayer.js?v=18";
-import { createAlbumModule, createLightboxController } from "./album.js?v=18";
-import { createNotesModule } from "./notes.js?v=18";
-import { createAuthModule } from "./auth.js?v=18";
-import {
-  fetchUserQtRecords,
-  fetchSharedQtDates,
-  fetchAllMembers,
-  fetchUserReminderSetting
-} from "./supabaseSync.js?v=18";
+import { getTodayLocalIso, showToast } from "./utils.js?v=19";
+import { STORAGE_KEYS, readStorage, writeStorage } from "./storage.js?v=19";
+import { createHomeModule } from "./home.js?v=19";
+import { createSermonModule } from "./sermon.js?v=19";
+import { createGraceModule } from "./grace.js?v=19";
+import { createPrayerModule } from "./prayer.js?v=19";
+import { createAlbumModule, createLightboxController } from "./album.js?v=19";
+import { createNotesModule } from "./notes.js?v=19";
+import { createAuthModule } from "./auth.js?v=19";
+import { fetchAllMembers } from "./supabaseSync.js?v=19";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -30,7 +18,7 @@ const FONT_SIZE_LABELS = {
   lg: "크게",
   xl: "아주 크게"
 };
-const VALID_TABS = ["home", "qt", "grace", "prayer", "notes"];
+const VALID_TABS = ["home", "sermon", "grace", "prayer", "notes"];
 
 const htmlEl = document.documentElement;
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
@@ -48,13 +36,7 @@ const state = {
   currentUser: null,
   member: null,
   members: [],
-  sharedQtDates: new Set(),
-  qtEntries: [],
-  currentDateIndex: 0,
-  qtRecords: loadAllRecords(),
-  calendarMonthIndex: 1,
-  selectedCalendarDate: getTodayLocalIso(),
-  qtReminder: loadQtReminder()
+  sermonCatalog: { werye: [], bundang: [], custom: [], allByVideoId: new Map() }
 };
 
 let currentTab = "home";
@@ -101,11 +83,30 @@ const albumModule = createAlbumModule(state, {
   onModalOpened: () => pushNavEntry("modal")
 });
 
+const sermonModule = createSermonModule(state, {
+  onShareGraceFromSermon: (sermonContext) => {
+    graceModule.openWriteModal({ sermonContext });
+  },
+  onGoGraceTab: () => {
+    applyTab("grace");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  },
+  onSermonChanged: () => {
+    homeModule.refresh({ force: true });
+  },
+  onModalOpened: () => pushNavEntry("modal")
+});
+
 const homeModule = createHomeModule(state, {
   onGoTab: (tabName) => {
     applyTab(tabName);
     window.scrollTo({ top: 0, behavior: "smooth" });
   },
+  onOpenSermon: (videoId, churchKey) => {
+    applyTab("sermon");
+    sermonModule.openVideo(videoId, churchKey);
+  },
+  onEnsureSermonCatalog: (opts) => sermonModule.loadCatalog(opts),
   onOpenNotesSection: (section) => {
     applyTab("notes");
     notesModule.openSection(section);
@@ -113,10 +114,13 @@ const homeModule = createHomeModule(state, {
   },
   onOpenLightbox: (opts) => lightbox.open(opts),
   onPrayerToggled: () => prayerModule.refresh(),
+  onRsvpChanged: () => notesModule.refreshHubData(),
   onAlbumChanged: () => notesModule.refreshHubData(),
-  onStartGraceWrite: () => {
-    applyTab("grace");
-    graceModule.openWriteModal();
+  onStartGraceWrite: (opts) => {
+    if (!opts || (!opts.sermonContext && !opts.prefillText)) {
+      applyTab("grace");
+    }
+    graceModule.openWriteModal(opts);
   },
   onStartPrayerWrite: () => {
     applyTab("prayer");
@@ -126,8 +130,12 @@ const homeModule = createHomeModule(state, {
 
 const graceModule = createGraceModule(state, {
   onOpenLightbox: (opts) => lightbox.open(opts),
+  onOpenSermonVideo: (videoId) => {
+    applyTab("sermon");
+    sermonModule.openVideo(videoId);
+  },
   onGraceChanged: () => {
-    qtModule.renderCurrentQt();
+    sermonModule.refresh();
     notesModule.renderOverviewCards();
     homeModule.refresh({ force: true });
   },
@@ -139,36 +147,19 @@ const prayerModule = createPrayerModule(state, {
   onPrayerChanged: () => homeModule.refresh({ force: true })
 });
 
-const qtModule = createQtModule(state, {
-  onQtUpdated: () => {
-    notesModule.refreshHubData();
+const notesModule = createNotesModule(state, {
+  albumModule,
+  onSignOut: () => authModule.signOut(),
+  onOpenInstallGuide: () => openInstallGuideModal(),
+  onNoticeChanged: () => homeModule.refresh({ force: true }),
+  onMemberNameUpdated: () => {
+    graceModule.refresh();
+    prayerModule.refresh();
+    sermonModule.refresh();
     homeModule.refresh({ force: true });
-  }
+  },
+  onNavigateForward: (kind) => pushNavEntry(kind || "detail")
 });
-
-const notesModule = createNotesModule(
-  state,
-  (dateStr) => {
-    qtModule.openDate(dateStr);
-    applyTab("qt");
-  },
-  () => {
-    qtModule.renderCurrentQt();
-    homeModule.refresh({ force: true });
-  },
-  {
-    albumModule,
-    onSignOut: () => authModule.signOut(),
-    onOpenInstallGuide: () => openInstallGuideModal(),
-    onNoticeChanged: () => homeModule.refresh({ force: true }),
-    onMemberNameUpdated: () => {
-      graceModule.refresh();
-      prayerModule.refresh();
-      homeModule.refresh({ force: true });
-    },
-    onNavigateForward: (kind) => pushNavEntry(kind || "detail")
-  }
-);
 
 function applyTheme(theme) {
   const safeTheme = VALID_THEMES.includes(theme) ? theme : "light";
@@ -226,6 +217,7 @@ function applyTab(tabName, { pushHistory = true } = {}) {
   syncInstallBannerVisibility();
 
   if (safeTab === "home") homeModule.refresh();
+  else if (safeTab === "sermon") sermonModule.loadCatalog();
   else if (safeTab === "grace") graceModule.refresh();
   else if (safeTab === "prayer") prayerModule.refresh();
   else if (safeTab === "notes") notesModule.refreshHubData();
@@ -268,16 +260,12 @@ navTabs.forEach((tab) => {
   });
 });
 
-// 자정 경과 시 오늘 날짜 자동 갱신
+// 자정 경과 시 생일·D-Day·홈 자동 갱신
 let lastKnownTodayIso = getTodayLocalIso();
 function refreshIfDateChanged() {
   const nowIso = getTodayLocalIso();
   if (nowIso !== lastKnownTodayIso) {
-    const prevIso = lastKnownTodayIso;
     lastKnownTodayIso = nowIso;
-    state.selectedCalendarDate = nowIso;
-    notesModule.syncDefaultCalendarMonth();
-    qtModule.syncToTodayIfOnDate(prevIso);
     notesModule.renderNotesTab();
     homeModule.refresh({ force: true });
   }
@@ -336,9 +324,6 @@ if (installGuideModal) {
   if (installOsIosBtn) installOsIosBtn.addEventListener("click", () => setInstallGuideOs("ios"));
   if (closeInstallGuideModalBtn) closeInstallGuideModalBtn.addEventListener("click", closeInstallGuideModal);
   installGuideModal.addEventListener("click", (e) => { if (e.target === installGuideModal) closeInstallGuideModal(); });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !installGuideModal.hidden) closeInstallGuideModal();
-  });
 }
 
 if (installGuideBanner) {
@@ -387,6 +372,8 @@ function closeTopOpenModal() {
   const lb = document.getElementById("mediaLightboxModal");
   if (lb && !lb.hidden) { lightbox.close(); return true; }
   if (installGuideModal && !installGuideModal.hidden) { closeInstallGuideModal(); return true; }
+  const sm = document.getElementById("sermonAddModal");
+  if (sm && !sm.hidden) { sermonModule.closeAddModal(); return true; }
   const gw = document.getElementById("graceWriteModal");
   if (gw && !gw.hidden) { graceModule.closeWriteModal(); return true; }
   if (prayerModule.closeAllModals()) return true;
@@ -408,25 +395,21 @@ window.addEventListener("popstate", () => {
     return;
   }
 
-  // 1) 열려 있는 모달 닫기 (push했던 실제 step 엔트리가 pop되었으므로 중복 push 불필요)
   if (closeTopOpenModal()) {
     return;
   }
 
-  // 2) 기도 나눔 형제별 상세 → 형제 목록 복귀
   if (currentTab === "prayer" && prayerModule.isInDetailView()) {
     prayerModule.showMainView();
     window.scrollTo({ top: 0, behavior: "smooth" });
     return;
   }
 
-  // 3) 우리의 노트 하위 화면 → 4카드 허브 복귀
   if (currentTab === "notes" && notesModule.isInDetailView()) {
     notesModule.showNotesMenu();
     return;
   }
 
-  // 4) 직전에 열었던 탭으로 복귀
   if (tabHistory.length > 1) {
     tabHistory.pop();
     const prevTab = tabHistory[tabHistory.length - 1] || "home";
@@ -435,7 +418,6 @@ window.addEventListener("popstate", () => {
     return;
   }
 
-  // 5) 홈이 아니면 먼저 홈으로 이동
   if (currentTab !== "home") {
     tabHistory = ["home"];
     applyTab("home", { pushHistory: false });
@@ -444,7 +426,6 @@ window.addEventListener("popstate", () => {
     return;
   }
 
-  // 6) 최상단 홈 화면: 2초 내 한 번 더 누르면 종료
   const now = Date.now();
   if (now - lastRootBackAt < 2000) {
     return;
@@ -454,7 +435,6 @@ window.addEventListener("popstate", () => {
   ensureHistoryGuard();
 });
 
-// PWA 서비스 워커 등록
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -464,35 +444,23 @@ if ("serviceWorker" in navigator) {
 const authModule = createAuthModule(state, {
   async onSignedIn(user, member) {
     state.member = member;
-    const [cloudQt, sharedDates, members, serverReminder] = await Promise.all([
-      fetchUserQtRecords(user.id),
-      fetchSharedQtDates(user.id),
-      fetchAllMembers(),
-      fetchUserReminderSetting(user.id)
-    ]);
-    if (cloudQt && !cloudQt.error) {
-      state.qtRecords = cloudQt.qtRecords;
-    }
-    state.sharedQtDates = sharedDates instanceof Set ? sharedDates : new Set();
+    const members = await fetchAllMembers();
     state.members = Array.isArray(members) ? members : [];
-    if (serverReminder) {
-      state.qtReminder = serverReminder;
-      saveQtReminder(serverReminder);
-    }
-    qtModule.renderCurrentQt();
-    await Promise.all([notesModule.refreshHubData(), homeModule.refresh({ force: true })]);
+    await Promise.all([
+      sermonModule.loadCatalog({ force: true }),
+      notesModule.refreshHubData()
+    ]);
+    await homeModule.refresh({ force: true });
     if (currentTab === "grace") graceModule.refresh();
     else if (currentTab === "prayer") prayerModule.refresh();
   },
   onSignedOut() {
-    state.qtRecords = loadAllRecords();
-    state.sharedQtDates = new Set();
     state.members = [];
     tabHistory = ["home"];
     applyTab("home", { pushHistory: false });
     notesModule.showNotesMenu();
     homeModule.render();
-    qtModule.renderCurrentQt();
+    sermonModule.render();
     graceModule.render();
     prayerModule.render();
     notesModule.renderNotesTab();
@@ -505,9 +473,7 @@ initBackNavigationGuard();
 applyTheme(readStorage(STORAGE_KEYS.theme, "light"));
 applyFontSize(readStorage(STORAGE_KEYS.fontSize, "md"));
 applyTab("home", { pushHistory: false });
-qtModule.loadQtData(() => {
-  notesModule.syncDefaultCalendarMonth();
-  notesModule.renderNotesTab();
+sermonModule.loadCatalog().then(() => {
   homeModule.render();
 });
 authModule.initAuth();

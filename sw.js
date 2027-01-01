@@ -1,4 +1,4 @@
-const CACHE_NAME = "sixbro-v18";
+const CACHE_NAME = "sixbro-v19";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -8,15 +8,13 @@ const CORE_ASSETS = [
   "./assets/6bro-logo-dark.png",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
-  "./data/qt_data.json",
   "./js/storage.js",
   "./js/utils.js",
   "./js/supabaseConfig.js",
-  "./js/pushConfig.js",
   "./js/supabaseSync.js",
   "./js/auth.js",
   "./js/home.js",
-  "./js/qt.js",
+  "./js/sermon.js",
   "./js/grace.js",
   "./js/prayer.js",
   "./js/album.js",
@@ -80,36 +78,6 @@ self.addEventListener("fetch", (event) => {
       }).catch(() => cached);
 
       return cached || fetchPromise;
-    })
-  );
-});
-
-self.addEventListener("push", (event) => {
-  let payload = {};
-  if (event.data) {
-    try { payload = event.data.json(); } catch { payload = { body: event.data.text() }; }
-  }
-  event.waitUntil(
-    self.registration.showNotification(payload.title || "6bro 한구절 묵상", {
-      body: payload.body || "오늘의 한구절 말씀을 형제들과 함께 묵상해 보세요!",
-      icon: "./assets/icon-192.png",
-      badge: "./assets/icon-192.png",
-      tag: payload.tag || "sixbro-qt-daily",
-      data: { url: (payload.data && payload.data.url) || payload.url || "./" }
-    })
-  );
-});
-
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || "./";
-  event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
-      for (const client of windowClients) {
-        if ("focus" in client) return client.focus();
-      }
-      if (clients.openWindow) return clients.openWindow(targetUrl);
-      return undefined;
     })
   );
 });

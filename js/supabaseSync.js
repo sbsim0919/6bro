@@ -1,5 +1,5 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=18";
-import { showToast } from "./utils.js?v=18";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=19";
+import { showToast } from "./utils.js?v=19";
 
 export const MEDIA_BUCKET = "sixbro-media";
 export const MAX_VIDEO_BYTES = 40 * 1024 * 1024; // 40MB
@@ -182,6 +182,19 @@ export async function updateMyDisplayName(displayName) {
   if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
   const { data, error } = await sb.rpc("update_my_display_name", {
     p_display_name: String(displayName || "").trim()
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function updateMyBirthday(month, day) {
+  const sb = await getSupabase();
+  if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
+  const pMonth = month ? Number(month) : null;
+  const pDay = day ? Number(day) : null;
+  const { data, error } = await sb.rpc("update_my_birthday", {
+    p_month: pMonth,
+    p_day: pDay
   });
   if (error) throw error;
   return data;
@@ -558,7 +571,10 @@ export async function createGracePost({
   category = "word",
   mood = "",
   content,
-  mediaItems = []
+  mediaItems = [],
+  sermonVideoId = null,
+  sermonTitle = "",
+  sermonChurch = ""
 }) {
   const sb = await getSupabase();
   if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
@@ -570,7 +586,10 @@ export async function createGracePost({
       category,
       mood: mood || "",
       content: String(content || "").trim(),
-      media_items: Array.isArray(mediaItems) ? mediaItems : []
+      media_items: Array.isArray(mediaItems) ? mediaItems : [],
+      sermon_video_id: sermonVideoId || null,
+      sermon_title: String(sermonTitle || "").trim(),
+      sermon_church: String(sermonChurch || "").trim()
     })
     .select("*")
     .single();
@@ -578,18 +597,27 @@ export async function createGracePost({
   return data;
 }
 
-export async function updateGracePost(postId, { category, mood = "", content, mediaItems = [] }) {
+export async function updateGracePost(
+  postId,
+  { category, mood = "", content, mediaItems = [], sermonVideoId, sermonTitle, sermonChurch }
+) {
   const sb = await getSupabase();
   if (!sb || !postId) throw new Error("인터넷 연결을 확인해 주세요.");
+  const payload = {
+    category,
+    mood: mood || "",
+    content: String(content || "").trim(),
+    media_items: Array.isArray(mediaItems) ? mediaItems : [],
+    updated_at: new Date().toISOString()
+  };
+  if (sermonVideoId !== undefined) {
+    payload.sermon_video_id = sermonVideoId || null;
+    payload.sermon_title = String(sermonTitle || "").trim();
+    payload.sermon_church = String(sermonChurch || "").trim();
+  }
   const { data, error } = await sb
     .from("grace_posts")
-    .update({
-      category,
-      mood: mood || "",
-      content: String(content || "").trim(),
-      media_items: Array.isArray(mediaItems) ? mediaItems : [],
-      updated_at: new Date().toISOString()
-    })
+    .update(payload)
     .eq("id", postId)
     .select("*")
     .single();
@@ -927,21 +955,49 @@ export async function togglePinnedPrayerReaction({ targetUserId, userId, userNam
   return !error;
 }
 
-// ---------- Notices (공지·안내사항) ----------
+// ---------- Notices & Meeting RSVPs (공지·모임 및 참석 투표) ----------
 
 export async function fetchGroupNotices() {
   const sb = await getSupabase();
   if (!sb) return [];
-  const { data, error } = await sb
+  const { data: notices, error } = await sb
     .from("group_notices")
     .select("*")
     .order("is_pinned", { ascending: false })
     .order("created_at", { ascending: false });
-  if (error || !Array.isArray(data)) return [];
-  return data;
+  if (error || !Array.isArray(notices) || !notices.length) return [];
+
+  const noticeIds = notices.map((n) => n.id);
+  const { data: rsvps } = await sb
+    .from("notice_rsvps")
+    .select("*")
+    .in("notice_id", noticeIds)
+    .order("updated_at", { ascending: true });
+
+  const rsvpMap = new Map();
+  if (Array.isArray(rsvps)) {
+    rsvps.forEach((r) => {
+      if (!rsvpMap.has(r.notice_id)) rsvpMap.set(r.notice_id, []);
+      rsvpMap.get(r.notice_id).push(r);
+    });
+  }
+
+  return notices.map((n) => ({
+    ...n,
+    rsvps: rsvpMap.get(n.id) || []
+  }));
 }
 
-export async function createGroupNotice({ userId, authorName, title, content, eventDate, isPinned }) {
+export async function createGroupNotice({
+  userId,
+  authorName,
+  title,
+  content,
+  eventDate,
+  isPinned,
+  locationUrl = "",
+  rsvpEnabled = true
+}) {
   const sb = await getSupabase();
   if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
   const { data, error } = await sb
@@ -952,7 +1008,9 @@ export async function createGroupNotice({ userId, authorName, title, content, ev
       title: String(title || "").trim(),
       content: String(content || "").trim(),
       event_date: eventDate || null,
-      is_pinned: Boolean(isPinned)
+      is_pinned: Boolean(isPinned),
+      location_url: String(locationUrl || "").trim(),
+      rsvp_enabled: Boolean(rsvpEnabled)
     })
     .select("*")
     .single();
@@ -968,6 +1026,8 @@ export async function updateGroupNotice(noticeId, patch) {
   if (typeof patch.content === "string") payload.content = patch.content.trim();
   if ("event_date" in patch) payload.event_date = patch.event_date || null;
   if ("is_pinned" in patch) payload.is_pinned = Boolean(patch.is_pinned);
+  if ("location_url" in patch) payload.location_url = String(patch.location_url || "").trim();
+  if ("rsvp_enabled" in patch) payload.rsvp_enabled = Boolean(patch.rsvp_enabled);
   const { error } = await sb.from("group_notices").update(payload).eq("id", noticeId);
   return !error;
 }
@@ -976,6 +1036,142 @@ export async function deleteGroupNotice(noticeId) {
   const sb = await getSupabase();
   if (!sb || !noticeId) return false;
   const { error } = await sb.from("group_notices").delete().eq("id", noticeId);
+  return !error;
+}
+
+export async function toggleNoticeRsvp({ noticeId, userId, userName, status, currentStatus }) {
+  const sb = await getSupabase();
+  if (!sb || !noticeId || !userId) return false;
+  if (currentStatus === status) {
+    const { error } = await sb
+      .from("notice_rsvps")
+      .delete()
+      .eq("notice_id", noticeId)
+      .eq("user_id", userId);
+    return !error;
+  }
+  const { error } = await sb.from("notice_rsvps").upsert(
+    {
+      notice_id: noticeId,
+      user_id: userId,
+      user_name: userName || "형제",
+      status,
+      updated_at: new Date().toISOString()
+    },
+    { onConflict: "notice_id,user_id" }
+  );
+  return !error;
+}
+
+// ---------- Weekly Sermons (WE례교회 · 분당우리교회 자동 연동 + 수동 추가 + 댓글) ----------
+
+export async function fetchAutoSermons() {
+  try {
+    const res = await fetch("./api/sermons", { cache: "no-cache" });
+    if (!res.ok) return { werye: [], bundang: [] };
+    const data = await res.json();
+    return {
+      werye: Array.isArray(data && data.werye) ? data.werye : [],
+      bundang: Array.isArray(data && data.bundang) ? data.bundang : []
+    };
+  } catch {
+    return { werye: [], bundang: [] };
+  }
+}
+
+export async function fetchSermonEntries() {
+  const sb = await getSupabase();
+  if (!sb) return [];
+  const { data, error } = await sb
+    .from("sermon_entries")
+    .select("*")
+    .order("sermon_date", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false })
+    .limit(80);
+  if (error || !Array.isArray(data)) return [];
+  return data;
+}
+
+export async function upsertSermonEntry({
+  videoId,
+  churchKey = "custom",
+  title,
+  preacher = "",
+  passageRef = "",
+  sermonDate = null,
+  note = "",
+  userId,
+  authorName
+}) {
+  const sb = await getSupabase();
+  if (!sb || !videoId || !userId) throw new Error("인터넷 연결을 확인해 주세요.");
+  const { data, error } = await sb
+    .from("sermon_entries")
+    .upsert(
+      {
+        video_id: String(videoId).trim(),
+        church_key: churchKey,
+        title: String(title || "").trim(),
+        preacher: String(preacher || "").trim(),
+        passage_ref: String(passageRef || "").trim(),
+        sermon_date: sermonDate || null,
+        note: String(note || "").trim(),
+        user_id: userId,
+        author_name: authorName || "형제",
+        updated_at: new Date().toISOString()
+      },
+      { onConflict: "video_id" }
+    )
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteSermonEntry(entryId) {
+  const sb = await getSupabase();
+  if (!sb || !entryId) return false;
+  const { error } = await sb.from("sermon_entries").delete().eq("id", entryId);
+  return !error;
+}
+
+export async function fetchSermonComments(videoIds = []) {
+  const sb = await getSupabase();
+  if (!sb) return [];
+  let q = sb.from("sermon_comments").select("*").order("created_at", { ascending: true });
+  const cleanIds = [...new Set((videoIds || []).filter(Boolean))];
+  if (cleanIds.length) {
+    q = q.in("video_id", cleanIds);
+  } else {
+    q = q.limit(200);
+  }
+  const { data, error } = await q;
+  if (error || !Array.isArray(data)) return [];
+  return data;
+}
+
+export async function addSermonComment({ videoId, churchKey = "", userId, authorName, content }) {
+  const sb = await getSupabase();
+  if (!sb || !videoId || !userId) return null;
+  const { data, error } = await sb
+    .from("sermon_comments")
+    .insert({
+      video_id: String(videoId).trim(),
+      church_key: String(churchKey || "").trim(),
+      user_id: userId,
+      author_name: authorName || "형제",
+      content: String(content || "").trim()
+    })
+    .select("*")
+    .single();
+  if (error) return null;
+  return data;
+}
+
+export async function deleteSermonComment(commentId) {
+  const sb = await getSupabase();
+  if (!sb || !commentId) return false;
+  const { error } = await sb.from("sermon_comments").delete().eq("id", commentId);
   return !error;
 }
 

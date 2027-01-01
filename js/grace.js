@@ -7,7 +7,7 @@ import {
   parseSafeWebUrl,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=18";
+} from "./utils.js?v=19";
 import {
   getUserDisplayName,
   fetchGracePosts,
@@ -20,7 +20,7 @@ import {
   deleteGraceComment,
   uploadMediaFile,
   createSignedMediaUrls
-} from "./supabaseSync.js?v=18";
+} from "./supabaseSync.js?v=19";
 
 const GRACE_CATEGORIES = [
   { key: "all", label: "전체" },
@@ -57,12 +57,20 @@ const REACTION_TYPES = [
 ];
 
 export function createGraceModule(state, callbacks = {}) {
-  const { onOpenLightbox = null, onGraceChanged = null, onModalOpened = null } = callbacks;
+  const {
+    onOpenLightbox = null,
+    onGraceChanged = null,
+    onModalOpened = null,
+    onOpenSermonVideo = null
+  } = callbacks;
   const rootEl = document.getElementById("graceRoot");
 
   // Write modal elements
   const writeModal = document.getElementById("graceWriteModal");
   const writeTitleEl = document.getElementById("graceWriteTitle");
+  const sermonCiteBar = document.getElementById("graceSermonCiteBar");
+  const sermonCiteText = document.getElementById("graceSermonCiteText");
+  const sermonCiteClearBtn = document.getElementById("graceSermonCiteClearBtn");
   const catChipsWrap = document.getElementById("graceModalCatChips");
   const moodChipsWrap = document.getElementById("graceModalMoodChips");
   const contentInput = document.getElementById("graceContentInput");
@@ -88,8 +96,21 @@ export function createGraceModule(state, callbacks = {}) {
   let removedExistingPaths = []; // paths deleted on save
   let draftCategory = "word";
   let draftMood = "";
+  let draftSermon = null; // { videoId, title, churchName }
   let draftPhotos = []; // File[]
   let draftPhotoPreviewUrls = [];
+
+  function renderSermonCiteBar() {
+    if (!sermonCiteBar || !sermonCiteText) return;
+    if (!draftSermon || !draftSermon.videoId) {
+      sermonCiteBar.hidden = true;
+      sermonCiteText.textContent = "";
+      return;
+    }
+    const label = `${draftSermon.churchName ? `${draftSermon.churchName} · ` : ""}${draftSermon.title || "설교 말씀"}`;
+    sermonCiteText.textContent = label;
+    sermonCiteBar.hidden = false;
+  }
 
   function getMemberColor(userId) {
     const m = (state.members || []).find((x) => x.user_id === userId);
@@ -118,6 +139,8 @@ export function createGraceModule(state, callbacks = {}) {
     draftPhotos = [];
     editingExistingMedia = [];
     removedExistingPaths = [];
+    draftSermon = null;
+    renderSermonCiteBar();
     if (photoInput) photoInput.value = "";
     if (linkInput) linkInput.value = "";
     setLinkWrapOpen(false);
@@ -239,7 +262,7 @@ export function createGraceModule(state, callbacks = {}) {
     }
   }
 
-  function openWriteModal() {
+  function openWriteModal(opts = {}) {
     if (!writeModal) return;
     if (!state.currentUser || !state.member) {
       showToast("로그인 후 은혜 나눔을 작성할 수 있어요.");
@@ -248,10 +271,25 @@ export function createGraceModule(state, callbacks = {}) {
     editingPostId = null;
     if (writeTitleEl) writeTitleEl.textContent = "은혜 나누기";
     if (submitBtn) submitBtn.textContent = "은혜 올리기";
-    draftCategory = activeFilter !== "all" ? activeFilter : "word";
-    draftMood = "";
     clearDraftPreviews();
-    if (contentInput) contentInput.value = "";
+
+    const sermonCtx = opts && opts.sermonContext;
+    if (sermonCtx && sermonCtx.videoId) {
+      draftSermon = {
+        videoId: sermonCtx.videoId,
+        title: sermonCtx.title || "설교 말씀",
+        churchName: sermonCtx.churchName || ""
+      };
+      draftCategory = "word";
+    } else if (opts && opts.defaultCategory) {
+      draftCategory = opts.defaultCategory;
+    } else {
+      draftCategory = activeFilter !== "all" ? activeFilter : "word";
+    }
+    draftMood = (opts && opts.defaultMood) || "";
+    renderSermonCiteBar();
+
+    if (contentInput) contentInput.value = (opts && opts.prefillText) || "";
     setError("");
     renderModalDraftChips();
     renderMediaPreview();
@@ -269,6 +307,14 @@ export function createGraceModule(state, callbacks = {}) {
     if (submitBtn) submitBtn.textContent = "수정 저장";
     draftCategory = post.category || "word";
     draftMood = post.mood || "";
+    if (post.sermon_video_id) {
+      draftSermon = {
+        videoId: post.sermon_video_id,
+        title: post.sermon_title || "설교 말씀",
+        churchName: post.sermon_church || ""
+      };
+    }
+    renderSermonCiteBar();
     const existing = Array.isArray(post.media_items) ? post.media_items : [];
     editingExistingMedia = existing
       .filter((m) => m && (m.type === "image" || m.type === "video") && m.path)
@@ -410,6 +456,16 @@ export function createGraceModule(state, callbacks = {}) {
             ${moodObj ? `<span class="feed-mood-pill">${moodObj.emoji} ${escapeHtml(moodObj.key)}</span>` : ""}
           </div>
         </div>
+
+        ${post.sermon_video_id ? `
+          <button type="button" class="grace-sermon-cite-card" data-open-sermon-vid="${escapeHtml(post.sermon_video_id)}">
+            <span class="grace-sermon-cite-play" aria-hidden="true">▶</span>
+            <span class="grace-sermon-cite-body">
+              <span class="grace-sermon-cite-church">${escapeHtml(post.sermon_church || "설교 말씀")}</span>
+              <strong class="grace-sermon-cite-title">${escapeHtml(post.sermon_title || "설교 말씀 보러 가기")}</strong>
+            </span>
+            <span class="grace-sermon-cite-arrow" aria-hidden="true">›</span>
+          </button>` : ""}
 
         ${post.verse_text ? `
           <div class="grace-verse-card">
@@ -624,6 +680,14 @@ export function createGraceModule(state, callbacks = {}) {
       });
     });
 
+    rootEl.querySelectorAll("[data-open-sermon-vid]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (typeof onOpenSermonVideo === "function") {
+          onOpenSermonVideo(btn.dataset.openSermonVid);
+        }
+      });
+    });
+
     rootEl.querySelectorAll("[data-edit-post]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const post = posts.find((p) => p.id === btn.dataset.editPost);
@@ -704,6 +768,13 @@ export function createGraceModule(state, callbacks = {}) {
     linkInput.addEventListener("input", renderMediaPreview);
   }
 
+  if (sermonCiteClearBtn) {
+    sermonCiteClearBtn.addEventListener("click", () => {
+      draftSermon = null;
+      renderSermonCiteBar();
+    });
+  }
+
   if (cancelBtn) cancelBtn.addEventListener("click", closeWriteModal);
   if (writeModal) {
     writeModal.addEventListener("click", (e) => {
@@ -760,13 +831,19 @@ export function createGraceModule(state, callbacks = {}) {
 
         const wasEdit = Boolean(editingPostId);
         const pathsToDelete = [...removedExistingPaths];
+        const sermonVideoId = draftSermon ? draftSermon.videoId : null;
+        const sermonTitle = draftSermon ? draftSermon.title : "";
+        const sermonChurch = draftSermon ? draftSermon.churchName : "";
         submitBtn.textContent = "저장 중...";
         if (wasEdit) {
           await updateGracePost(editingPostId, {
             category: draftCategory,
             mood: draftMood,
             content,
-            mediaItems
+            mediaItems,
+            sermonVideoId,
+            sermonTitle,
+            sermonChurch
           });
           if (pathsToDelete.length) await deleteMediaFiles(pathsToDelete);
         } else {
@@ -776,7 +853,10 @@ export function createGraceModule(state, callbacks = {}) {
             category: draftCategory,
             mood: draftMood,
             content,
-            mediaItems
+            mediaItems,
+            sermonVideoId,
+            sermonTitle,
+            sermonChurch
           });
         }
 

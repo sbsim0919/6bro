@@ -1,24 +1,26 @@
 import {
   escapeHtml,
   formatShortDate,
+  formatKoreanEventDate,
   formatRelativeTime,
   getEventCountdown,
+  getUpcomingBirthdays,
+  parseSafeWebUrl,
   getInitials,
-  getTodayLocalIso,
-  calcStreakDays,
   showToast
-} from "./utils.js?v=18";
+} from "./utils.js?v=19";
 import {
   getUserDisplayName,
-  fetchMonthQtCheckins,
+  fetchAllMembers,
   fetchGroupNotices,
+  toggleNoticeRsvp,
   fetchGracePosts,
   fetchPrayerRequests,
   togglePrayerReaction,
   fetchAlbumItems,
   deleteAlbumItem,
   createSignedMediaUrls
-} from "./supabaseSync.js?v=18";
+} from "./supabaseSync.js?v=19";
 
 const GRACE_CATEGORY_LABELS = {
   qt: "QT",
@@ -29,15 +31,17 @@ const GRACE_CATEGORY_LABELS = {
   work: "직장"
 };
 
-const WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
 const HOME_REFRESH_COOLDOWN_MS = 15000;
 
 const ICON_SVG = {
-  sprout: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V11"></path><path d="M12 11C12 7 8.5 4.5 4 5c.5 4.5 3.5 7 8 6z"></path><path d="M12 13c0-4 3.5-6.5 8-6-.5 4.5-3.5 7-8 6z"></path></svg>`,
+  meet: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-3-3.87"></path><path d="M9 21v-2a4 4 0 0 0-4-4H4a4 4 0 0 0-3 1.5"></path><circle cx="9" cy="7" r="3.5"></circle><path d="M16 3.5a3.5 3.5 0 0 1 0 6.8"></path></svg>`,
   calendar: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2.5"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`,
   bell: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>`,
-  copy: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`,
-  pin: `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 0-2H8a1 1 0 0 0 0 2 1 1 0 0 1 1 1v3.76z"></path></svg>`
+  pin: `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 0-2H8a1 1 0 0 0 0 2 1 1 0 0 1 1 1v3.76z"></path></svg>`,
+  play: `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"></path></svg>`,
+  spark: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path></svg>`,
+  mapPin: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`,
+  check: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`
 };
 
 function getTimeGreeting() {
@@ -47,19 +51,15 @@ function getTimeGreeting() {
   return "오늘 하루도 수고하셨어요";
 }
 
-function getKoreanWeekday(isoDate) {
-  const parts = String(isoDate || "").split("-").map(Number);
-  if (parts.length !== 3) return "";
-  const d = new Date(parts[0], parts[1] - 1, parts[2]);
-  return WEEKDAYS_KO[d.getDay()] || "";
-}
-
 export function createHomeModule(state, callbacks = {}) {
   const {
     onGoTab = null,
+    onOpenSermon = null,
+    onEnsureSermonCatalog = null,
     onOpenNotesSection = null,
     onOpenLightbox = null,
     onPrayerToggled = null,
+    onRsvpChanged = null,
     onAlbumChanged = null,
     onStartGraceWrite = null,
     onStartPrayerWrite = null
@@ -67,11 +67,12 @@ export function createHomeModule(state, callbacks = {}) {
 
   const rootEl = document.getElementById("homeRoot");
 
+  let homeSermonChurch = "werye"; // "werye" | "bundang"
+  let homePlayingVideoId = "";
   let activeFeedTab = "grace"; // "grace" | "prayer" | "album"
   let userPickedFeedTab = false;
   let lastFetchedAt = 0;
 
-  let todayCheckins = [];
   let allNotices = [];
   let albumRawItems = [];
   let latestGraces = [];
@@ -88,14 +89,10 @@ export function createHomeModule(state, callbacks = {}) {
     return (m && m.avatar_color) || "#1B2A4A";
   }
 
-  function findTodayQtEntry() {
-    const list = Array.isArray(state.qtEntries) ? state.qtEntries : [];
-    if (!list.length) return null;
-    const todayIso = getTodayLocalIso();
-    const exact = list.find((e) => e.date === todayIso);
-    if (exact) return exact;
-    if (todayIso < list[0].date) return list[0];
-    return list[list.length - 1];
+  function getFeaturedHomeSermon() {
+    const catalog = state.sermonCatalog || { werye: [], bundang: [] };
+    const list = catalog[homeSermonChurch] || [];
+    return list[0] || null;
   }
 
   function buildAllMediaEntries(albumItems, gracePosts) {
@@ -184,7 +181,7 @@ export function createHomeModule(state, callbacks = {}) {
     if (!state.currentUser || !state.member) {
       userPickedFeedTab = false;
       lastFetchedAt = 0;
-      todayCheckins = [];
+      homePlayingVideoId = "";
       allNotices = [];
       albumRawItems = [];
       latestGraces = [];
@@ -211,17 +208,21 @@ export function createHomeModule(state, callbacks = {}) {
     render();
 
     try {
-      const todayIso = getTodayLocalIso();
-      const ym = todayIso.slice(0, 7);
-      const [monthCheckins, notices, graces, prayers, albums] = await Promise.all([
-        fetchMonthQtCheckins(ym),
+      const sermonCatalogPromise =
+        typeof onEnsureSermonCatalog === "function"
+          ? onEnsureSermonCatalog({ force })
+          : Promise.resolve();
+
+      const [members, notices, graces, prayers, albums] = await Promise.all([
+        fetchAllMembers(),
         fetchGroupNotices(),
         fetchGracePosts({ category: "all" }),
         fetchPrayerRequests({ status: "all" }),
-        fetchAlbumItems()
+        fetchAlbumItems(),
+        sermonCatalogPromise
       ]);
 
-      todayCheckins = (monthCheckins || []).filter((c) => c.qt_date === todayIso);
+      if (Array.isArray(members) && members.length) state.members = members;
       allNotices = notices || [];
       albumRawItems = albums || [];
 
@@ -263,7 +264,6 @@ export function createHomeModule(state, callbacks = {}) {
       totalPhotoCount = allMedia.length;
       latestPhotos = allMedia.slice(0, 3);
 
-      // 스마트 기본 탭: 사용자가 직접 고르기 전까지 비어 있지 않은 첫 탭 자동 오픈
       if (!userPickedFeedTab) {
         if (totalGraceCount > 0) activeFeedTab = "grace";
         else if (totalPrayerCount > 0) activeFeedTab = "prayer";
@@ -278,10 +278,118 @@ export function createHomeModule(state, callbacks = {}) {
     }
   }
 
+  function renderBirthdayRibbonHtml() {
+    const upcoming = getUpcomingBirthdays(state.members || [], 7);
+    if (!upcoming.length) return "";
+
+    const first = upcoming[0];
+    const headline = first.isToday
+      ? `오늘 ${escapeHtml(first.displayName)} 형제님 생일(${escapeHtml(first.labelMd)})이에요!`
+      : `이번 주 ${escapeHtml(first.displayName)} 형제님 생일(${escapeHtml(first.labelMd)})이에요`;
+    const extra = upcoming.length > 1 ? ` 외 ${upcoming.length - 1}명` : "";
+
+    return `
+      <button
+        type="button"
+        id="homeBirthdayBtn"
+        class="home-birthday-ribbon"
+        data-bday-name="${escapeHtml(first.displayName)}"
+      >
+        <span class="home-birthday-icon" aria-hidden="true">${ICON_SVG.spark}</span>
+        <span class="home-birthday-text">${headline}${escapeHtml(extra)}</span>
+        <span class="home-birthday-cta">축하 남기기 ›</span>
+      </button>
+    `;
+  }
+
+  function renderSermonHeroHtml() {
+    const sermon = getFeaturedHomeSermon();
+    const isPlaying = Boolean(sermon && homePlayingVideoId === sermon.videoId);
+    const dateLabel = sermon && sermon.sermonDate ? formatKoreanEventDate(sermon.sermonDate) : "";
+
+    let bodyHtml = "";
+    if (!sermon) {
+      bodyHtml = `
+        <div class="home-sermon-loading">
+          <p>이번 주 설교 말씀을 불러오고 있습니다...</p>
+        </div>
+      `;
+    } else {
+      const stageHtml = isPlaying
+        ? `
+            <div class="home-sermon-iframe-wrap">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(sermon.videoId)}?autoplay=1&rel=0"
+                title="${escapeHtml(sermon.title)}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+          `
+        : `
+            <button
+              type="button"
+              id="homePlaySermonBtn"
+              class="home-sermon-thumb"
+              aria-label="${escapeHtml(sermon.title)} 설교 재생"
+            >
+              <img src="${escapeHtml(sermon.thumbnailUrl)}" alt="${escapeHtml(sermon.title)}" decoding="async" />
+              <span class="home-sermon-scrim" aria-hidden="true"></span>
+              <span class="home-sermon-badge">${escapeHtml(sermon.serviceType || "주일설교")}</span>
+              <span class="home-sermon-play-pill">${ICON_SVG.play}<span>영상 재생</span></span>
+            </button>
+          `;
+
+      const metaParts = [];
+      if (dateLabel) metaParts.push(dateLabel);
+      if (sermon.preacher) metaParts.push(sermon.preacher);
+      if (sermon.passageRef) metaParts.push(sermon.passageRef);
+
+      bodyHtml = `
+        ${stageHtml}
+        <p class="home-sermon-meta">${escapeHtml(metaParts.join(" · "))}</p>
+        <h2 class="home-qt-title home-sermon-title">${escapeHtml(sermon.title)}</h2>
+        <div class="home-qt-cta-row">
+          <button type="button" id="homeOpenSermonBtn" class="home-qt-cta is-gold">
+            설교 · 댓글 보기 →
+          </button>
+          <button type="button" id="homeShareSermonGraceBtn" class="home-qt-copy-btn" aria-label="이 말씀으로 은혜 나누기">
+            ${ICON_SVG.spark}<span>은혜 나눔</span>
+          </button>
+        </div>
+      `;
+    }
+
+    return `
+      <article class="home-qt-hero home-sermon-hero">
+        <div class="home-sermon-top">
+          <div class="home-church-pills" role="tablist" aria-label="이번 주 설교 교회 선택">
+            <button
+              type="button"
+              class="home-church-pill${homeSermonChurch === "werye" ? " is-active" : ""}"
+              data-home-sermon-ch="werye"
+              role="tab"
+              aria-selected="${homeSermonChurch === "werye"}"
+            >WE례교회</button>
+            <button
+              type="button"
+              class="home-church-pill${homeSermonChurch === "bundang" ? " is-active" : ""}"
+              data-home-sermon-ch="bundang"
+              role="tab"
+              aria-selected="${homeSermonChurch === "bundang"}"
+            >분당우리교회</button>
+          </div>
+          <button type="button" id="homeAllSermonsBtn" class="home-qt-bros-pill">전체 설교 ›</button>
+        </div>
+        ${bodyHtml}
+      </article>
+    `;
+  }
+
   function renderNoticeCardHtml() {
     const headerHtml = `
       <div class="home-section-head">
-        <span class="home-section-label">${ICON_SVG.bell}공지 · 안내</span>
+        <span class="home-section-label">${ICON_SVG.bell}공지 · 모임</span>
         <button type="button" id="homeNoticeAllBtn" class="home-section-more-btn">
           ${allNotices.length ? "전체 보기 ›" : "등록하기 ›"}
         </button>
@@ -290,11 +398,11 @@ export function createHomeModule(state, callbacks = {}) {
 
     if (!allNotices.length) {
       return `
-        <section class="home-notice-section" aria-label="공지 및 안내사항">
+        <section class="home-notice-section" aria-label="공지 및 모임 일정">
           ${headerHtml}
           <button type="button" id="homeNoticeBtn" class="home-notice-editorial is-empty">
             <span class="home-notice-empty-icon" aria-hidden="true">${ICON_SVG.bell}</span>
-            <span class="home-notice-empty-copy">등록된 공지 · 안내가 없어요</span>
+            <span class="home-notice-empty-copy">등록된 모임 · 공지가 없어요</span>
             <span class="home-notice-empty-cta">등록하기 ›</span>
           </button>
         </section>
@@ -304,6 +412,7 @@ export function createHomeModule(state, callbacks = {}) {
     const top = allNotices[0];
     const second = allNotices[1] || null;
     const countdown = top.event_date ? getEventCountdown(top.event_date) : null;
+    const safeMap = top.location_url ? parseSafeWebUrl(top.location_url) : null;
 
     const topStripLeft = countdown
       ? `
@@ -319,18 +428,51 @@ export function createHomeModule(state, callbacks = {}) {
       ? `<span class="home-dday-pill${countdown.isSoon ? " is-soon" : countdown.isPast ? " is-past" : ""}">${escapeHtml(countdown.ddayLabel)}</span>`
       : "";
 
-    const bodyBoxHtml = top.content
-      ? `
-          <div class="home-notice-divider" aria-hidden="true"></div>
-          <div class="home-notice-body-box">
-            <p class="home-notice-preview">${escapeHtml(top.content)}</p>
+    const bodyBoxHtml =
+      top.content || safeMap
+        ? `
+            <div class="home-notice-divider" aria-hidden="true"></div>
+            <div class="home-notice-body-box${safeMap ? " has-map" : ""}">
+              ${top.content ? `<p class="home-notice-preview">${escapeHtml(top.content)}</p>` : ""}
+              ${safeMap ? `<a href="${escapeHtml(safeMap.url)}" target="_blank" rel="noopener noreferrer" class="notice-map-link-btn">${ICON_SVG.mapPin}<span>지도 ↗</span></a>` : ""}
+            </div>
+          `
+        : "";
+
+    // RSVP 참석 투표 영역 (rsvp_enabled 기본 true)
+    let rsvpHtml = "";
+    if (top.rsvp_enabled !== false) {
+      const rsvps = Array.isArray(top.rsvps) ? top.rsvps : [];
+      const uid = state.currentUser && state.currentUser.id;
+      const myRsvpRow = uid ? rsvps.find((r) => r.user_id === uid) : null;
+      const myStatus = (myRsvpRow && myRsvpRow.status) || "";
+
+      const attending = rsvps.filter((r) => r.status === "attending");
+      const maybe = rsvps.filter((r) => r.status === "maybe");
+      const absent = rsvps.filter((r) => r.status === "absent");
+      const attendingNames = attending.map((r) => r.user_name).filter(Boolean);
+
+      rsvpHtml = `
+        <div class="notice-rsvp-wrap">
+          <div class="notice-rsvp-bar" role="group" aria-label="모임 참석 여부 선택">
+            <button type="button" class="notice-rsvp-btn${myStatus === "attending" ? " is-active is-attending" : ""}" data-home-rsvp-notice="${escapeHtml(top.id)}" data-home-rsvp="attending" aria-pressed="${myStatus === "attending"}">
+              ${myStatus === "attending" ? ICON_SVG.check : ""}<span>참석</span><strong>${attending.length}</strong>
+            </button>
+            <button type="button" class="notice-rsvp-btn${myStatus === "maybe" ? " is-active is-maybe" : ""}" data-home-rsvp-notice="${escapeHtml(top.id)}" data-home-rsvp="maybe" aria-pressed="${myStatus === "maybe"}">
+              ${myStatus === "maybe" ? ICON_SVG.check : ""}<span>미정</span><strong>${maybe.length}</strong>
+            </button>
+            <button type="button" class="notice-rsvp-btn${myStatus === "absent" ? " is-active is-absent" : ""}" data-home-rsvp-notice="${escapeHtml(top.id)}" data-home-rsvp="absent" aria-pressed="${myStatus === "absent"}">
+              ${myStatus === "absent" ? ICON_SVG.check : ""}<span>불참</span><strong>${absent.length}</strong>
+            </button>
           </div>
-        `
-      : "";
+          ${attendingNames.length ? `<p class="notice-rsvp-names">참석: ${escapeHtml(attendingNames.join(", "))}</p>` : ""}
+        </div>
+      `;
+    }
 
     const secondHtml = second
       ? `
-          <div class="home-notice-second">
+          <div class="home-notice-second" id="homeNoticeSecondZone" role="button" tabindex="0">
             <span class="home-notice-second-text">• ${escapeHtml(second.title)}</span>
             ${allNotices.length > 2 ? `<span class="home-notice-extra">+${allNotices.length - 2}</span>` : ""}
           </div>
@@ -338,17 +480,20 @@ export function createHomeModule(state, callbacks = {}) {
       : "";
 
     return `
-      <section class="home-notice-section" aria-label="공지 및 안내사항">
+      <section class="home-notice-section" aria-label="공지 및 모임 일정">
         ${headerHtml}
-        <button type="button" id="homeNoticeBtn" class="home-notice-editorial">
-          <div class="home-notice-top-strip">
-            <div class="home-notice-top-left">${topStripLeft}</div>
-            ${ddayPillHtml}
+        <article class="home-notice-editorial is-interactive${top.is_pinned ? " is-pinned" : ""}">
+          <div id="homeNoticeBtn" class="home-notice-click-zone" role="button" tabindex="0" aria-label="${escapeHtml(top.title)} 공지 자세히 보기">
+            <div class="home-notice-top-strip">
+              <div class="home-notice-top-left">${topStripLeft}</div>
+              ${ddayPillHtml}
+            </div>
+            <h3 class="home-notice-heading">${escapeHtml(top.title)}</h3>
           </div>
-          <h3 class="home-notice-heading">${escapeHtml(top.title)}</h3>
           ${bodyBoxHtml}
+          ${rsvpHtml}
           ${secondHtml}
-        </button>
+        </article>
       </section>
     `;
   }
@@ -489,27 +634,13 @@ export function createHomeModule(state, callbacks = {}) {
   function render() {
     if (!rootEl) return;
 
-    const todayIso = getTodayLocalIso();
-    const shortToday = formatShortDate(todayIso);
-    const weekday = getKoreanWeekday(todayIso);
     const displayName =
       state.currentUser && state.member
         ? getUserDisplayName(state.currentUser, state.member)
         : "형제";
     const avatarBg = (state.member && state.member.avatar_color) || "#1B2A4A";
-    const streakDays = calcStreakDays(state.qtRecords || {});
-    const statusPillHtml = streakDays > 0
-      ? `${ICON_SVG.sprout}<span>연속 ${streakDays}일</span>`
-      : `${ICON_SVG.calendar}<span>묵상 달력 ›</span>`;
-
-    const todayEntry = findTodayQtEntry();
-    const todayRec = todayEntry && state.qtRecords ? state.qtRecords[todayEntry.date] : null;
-    const isTodayDone = Boolean(todayRec && todayRec.completed);
-
-    const heroTitle = (todayEntry && todayEntry.title) || "오늘의 한구절 묵상";
-    const heroRef = (todayEntry && (todayEntry.key_verse_ref || todayEntry.passage_ref)) || "";
-    const heroVerse = (todayEntry && todayEntry.key_verse) || "말씀을 불러오고 있습니다...";
-    const checkinsText = `함께 묵상 ${todayCheckins.length}명 ›`;
+    const memberCount = (state.members || []).length;
+    const meetPillLabel = memberCount > 0 ? `6bro ${memberCount}명 ›` : "우리 모임 ›";
 
     let feedBodyHtml = "";
     if (activeFeedTab === "prayer") feedBodyHtml = renderPrayerPanelHtml();
@@ -525,28 +656,14 @@ export function createHomeModule(state, callbacks = {}) {
             <span class="home-greeting-sub">${escapeHtml(getTimeGreeting())}</span>
           </div>
         </div>
-        <button type="button" id="homeStatusPillBtn" class="home-streak-pill${streakDays > 0 ? " is-active" : ""}" aria-label="함께 보는 묵상 달력 열기">${statusPillHtml}</button>
+        <button type="button" id="homeMeetPillBtn" class="home-streak-pill" aria-label="6bro 멤버 및 모임 열기">
+          ${ICON_SVG.meet}<span>${escapeHtml(meetPillLabel)}</span>
+        </button>
       </div>
 
-      <article class="home-qt-hero">
-        <div class="home-qt-top">
-          <span class="home-qt-eyebrow">오늘의 말씀 · ${escapeHtml(shortToday)}${weekday ? ` (${weekday})` : ""}</span>
-          <button type="button" id="homeCheckinsBtn" class="home-qt-bros-pill" aria-label="함께 묵상한 형제 확인">${checkinsText}</button>
-        </div>
-        <h2 class="home-qt-title">${escapeHtml(heroTitle)}</h2>
-        ${heroRef ? `<p class="home-qt-ref">${escapeHtml(heroRef)}</p>` : ""}
-        <div class="home-qt-verse-box">
-          <p class="home-qt-verse">${escapeHtml(heroVerse)}</p>
-        </div>
-        <div class="home-qt-cta-row">
-          <button type="button" id="homeOpenQtBtn" class="home-qt-cta${isTodayDone ? " is-done" : " is-gold"}">
-            ${isTodayDone ? "오늘 묵상 완료 ✓ · 다시 보기" : "오늘 묵상하기 →"}
-          </button>
-          <button type="button" id="homeCopyVerseBtn" class="home-qt-copy-btn" aria-label="오늘의 한 구절 복사" title="구절 복사">
-            ${ICON_SVG.copy}<span>복사</span>
-          </button>
-        </div>
-      </article>
+      ${renderBirthdayRibbonHtml()}
+
+      ${renderSermonHeroHtml()}
 
       ${renderNoticeCardHtml()}
 
@@ -569,43 +686,91 @@ export function createHomeModule(state, callbacks = {}) {
       </section>
     `;
 
-    bindEvents(heroVerse, heroRef);
+    bindEvents();
   }
 
-  function bindEvents(heroVerse, heroRef) {
+  function bindEvents() {
     if (!rootEl) return;
 
-    const statusPillBtn = document.getElementById("homeStatusPillBtn");
-    if (statusPillBtn) {
-      statusPillBtn.addEventListener("click", () => {
-        if (typeof onOpenNotesSection === "function") onOpenNotesSection("calendar");
+    const meetPillBtn = document.getElementById("homeMeetPillBtn");
+    if (meetPillBtn) {
+      meetPillBtn.addEventListener("click", () => {
+        if (typeof onOpenNotesSection === "function") onOpenNotesSection("profile");
       });
     }
 
-    const openQtBtn = document.getElementById("homeOpenQtBtn");
-    if (openQtBtn) {
-      openQtBtn.addEventListener("click", () => {
-        if (typeof onGoTab === "function") onGoTab("qt");
-      });
-    }
-
-    const checkinsBtn = document.getElementById("homeCheckinsBtn");
-    if (checkinsBtn) {
-      checkinsBtn.addEventListener("click", () => {
-        if (typeof onOpenNotesSection === "function") onOpenNotesSection("calendar");
-      });
-    }
-
-    const copyBtn = document.getElementById("homeCopyVerseBtn");
-    if (copyBtn) {
-      copyBtn.addEventListener("click", async () => {
-        const text = `${heroVerse}\n(${heroRef}) - 6bro 한구절 묵상`;
-        try {
-          await navigator.clipboard.writeText(text);
-          showToast("말씀 구절을 복사했습니다.");
-        } catch {
-          showToast("복사 기능을 사용할 수 없는 환경입니다.");
+    const bdayBtn = document.getElementById("homeBirthdayBtn");
+    if (bdayBtn) {
+      bdayBtn.addEventListener("click", () => {
+        const name = bdayBtn.dataset.bdayName || "형제";
+        if (typeof onStartGraceWrite === "function") {
+          onStartGraceWrite({
+            defaultCategory: "church",
+            defaultMood: "감사",
+            prefillText: `${name} 형제님, 생일을 진심으로 축하하고 축복합니다! `
+          });
         }
+      });
+    }
+
+    rootEl.querySelectorAll("[data-home-sermon-ch]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.dataset.homeSermonCh;
+        if (next && next !== homeSermonChurch) {
+          homeSermonChurch = next;
+          homePlayingVideoId = "";
+          render();
+        }
+      });
+    });
+
+    const allSermonsBtn = document.getElementById("homeAllSermonsBtn");
+    if (allSermonsBtn) {
+      allSermonsBtn.addEventListener("click", () => {
+        const s = getFeaturedHomeSermon();
+        if (typeof onOpenSermon === "function") {
+          onOpenSermon(s ? s.videoId : "", homeSermonChurch);
+        } else if (typeof onGoTab === "function") {
+          onGoTab("sermon");
+        }
+      });
+    }
+
+    const playSermonBtn = document.getElementById("homePlaySermonBtn");
+    if (playSermonBtn) {
+      playSermonBtn.addEventListener("click", () => {
+        const s = getFeaturedHomeSermon();
+        if (s) {
+          homePlayingVideoId = s.videoId;
+          render();
+        }
+      });
+    }
+
+    const openSermonBtn = document.getElementById("homeOpenSermonBtn");
+    if (openSermonBtn) {
+      openSermonBtn.addEventListener("click", () => {
+        const s = getFeaturedHomeSermon();
+        if (typeof onOpenSermon === "function") {
+          onOpenSermon(s ? s.videoId : "", homeSermonChurch);
+        } else if (typeof onGoTab === "function") {
+          onGoTab("sermon");
+        }
+      });
+    }
+
+    const shareSermonGraceBtn = document.getElementById("homeShareSermonGraceBtn");
+    if (shareSermonGraceBtn) {
+      shareSermonGraceBtn.addEventListener("click", () => {
+        const s = getFeaturedHomeSermon();
+        if (!s || typeof onStartGraceWrite !== "function") return;
+        onStartGraceWrite({
+          sermonContext: {
+            videoId: s.videoId,
+            title: s.title,
+            churchName: s.churchName
+          }
+        });
       });
     }
 
@@ -615,7 +780,61 @@ export function createHomeModule(state, callbacks = {}) {
     const noticeAllBtn = document.getElementById("homeNoticeAllBtn");
     if (noticeAllBtn) noticeAllBtn.addEventListener("click", openNotices);
     const noticeBtn = document.getElementById("homeNoticeBtn");
-    if (noticeBtn) noticeBtn.addEventListener("click", openNotices);
+    if (noticeBtn) {
+      noticeBtn.addEventListener("click", openNotices);
+      noticeBtn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openNotices();
+        }
+      });
+    }
+    const noticeSecondZone = document.getElementById("homeNoticeSecondZone");
+    if (noticeSecondZone) noticeSecondZone.addEventListener("click", openNotices);
+
+    rootEl.querySelectorAll("[data-home-rsvp]").forEach((btn) => {
+      btn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (!state.currentUser || !state.member) {
+          showToast("로그인 후 참석 여부를 선택할 수 있어요.");
+          return;
+        }
+        const noticeId = btn.dataset.homeRsvpNotice;
+        const nextStatus = btn.dataset.homeRsvp;
+        const notice = allNotices.find((n) => n.id === noticeId);
+        if (!notice) return;
+
+        const uid = state.currentUser.id;
+        const userName = getUserDisplayName(state.currentUser, state.member);
+        if (!Array.isArray(notice.rsvps)) notice.rsvps = [];
+        const prevIdx = notice.rsvps.findIndex((r) => r.user_id === uid);
+        const currentStatus = prevIdx !== -1 ? notice.rsvps[prevIdx].status : "";
+
+        if (currentStatus === nextStatus) {
+          notice.rsvps.splice(prevIdx, 1);
+        } else if (prevIdx !== -1) {
+          notice.rsvps[prevIdx].status = nextStatus;
+          notice.rsvps[prevIdx].user_name = userName;
+        } else {
+          notice.rsvps.push({ notice_id: noticeId, user_id: uid, user_name: userName, status: nextStatus });
+        }
+        render();
+
+        const ok = await toggleNoticeRsvp({
+          noticeId,
+          userId: uid,
+          userName,
+          status: nextStatus,
+          currentStatus
+        });
+        if (!ok) {
+          showToast("참석 여부 저장 중 오류가 발생했습니다.");
+          await refresh({ force: true });
+        } else if (typeof onRsvpChanged === "function") {
+          onRsvpChanged();
+        }
+      });
+    });
 
     rootEl.querySelectorAll("[data-home-feed-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {

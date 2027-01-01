@@ -7,15 +7,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="6bro" />
-  <title>6bro · 26년 남자반 제자훈련</title>
+  <title>6bro · 함께 나누는 말씀과 모임</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=18" />
-  <link rel="modulepreload" href="js/main.js?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="modulepreload" href="js/main.js?v=19" />
 </head>
 <body>
   <div class="app-shell">
@@ -24,8 +24,8 @@
       <div class="top-bar-inner">
         <div class="top-brand-group">
           <button type="button" id="brandHomeBtn" class="brand-home-btn" aria-label="6bro 홈 화면으로 이동" title="홈으로 이동">
-            <img src="assets/6bro-logo-light.png?v=18" alt="6bro" class="brand-logo logo-light" />
-            <img src="assets/6bro-logo-dark.png?v=18" alt="6bro" class="brand-logo logo-dark" />
+            <img src="assets/6bro-logo-light.png?v=19" alt="6bro" class="brand-logo logo-light" />
+            <img src="assets/6bro-logo-dark.png?v=19" alt="6bro" class="brand-logo logo-dark" />
           </button>
         </div>
 
@@ -72,59 +72,9 @@
         <div id="homeRoot" class="home-stack"></div>
       </section>
 
-      <!-- 탭 1: 한구절 묵상 -->
-      <section id="panel-qt" class="tab-panel" role="tabpanel" aria-labelledby="tab-qt" hidden>
-        <div class="qt-top-hub-card">
-          <div class="date-nav-row" aria-label="묵상 날짜 이동">
-            <button type="button" id="prevDateBtn" class="date-arrow-btn" aria-label="이전 날짜">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="15 18 9 12 15 6"></polyline>
-              </svg>
-            </button>
-
-            <label class="date-picker-label" for="qtDateInput">
-              <svg class="date-cal-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-              <span id="qtDateDisplay" class="date-display-text">불러오는 중...</span>
-              <input type="date" id="qtDateInput" class="date-input-hidden" aria-label="날짜 선택" />
-            </label>
-
-            <button type="button" id="nextDateBtn" class="date-arrow-btn" aria-label="다음 날짜">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </button>
-
-            <button type="button" id="todayDateBtn" class="today-btn">오늘</button>
-          </div>
-
-          <div class="weekly-streak-strip" aria-label="주간 묵상 현황">
-            <div class="weekly-strip-header">
-              <span class="weekly-strip-title">이번 주 묵상</span>
-              <div class="weekly-streak-meta" aria-label="연속 묵상일">
-                <span class="weekly-streak-label">연속일</span>
-                <svg class="sprout-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 20V11"></path>
-                  <path d="M12 11C12 7 8.5 4.5 4 5c.5 4.5 3.5 7 8 6z"></path>
-                  <path d="M12 13c0-4 3.5-6.5 8-6-.5 4.5-3.5 7-8 6z"></path>
-                </svg>
-                <strong id="qtWeeklyStreakCount" class="weekly-streak-num">0</strong>
-              </div>
-            </div>
-            <div id="qtWeeklyDays" class="weekly-days-row" role="group" aria-label="이번 주 묵상 요일"></div>
-          </div>
-        </div>
-
-        <div id="qtNoticeBanner" class="notice-banner" hidden></div>
-        <div id="qtContentArea" class="qt-cards-stack">
-          <div class="paper-card">
-            <p class="card-body">오늘의 묵상 말씀을 불러오고 있습니다...</p>
-          </div>
-        </div>
+      <!-- 탭 1: 설교 말씀 (WE례교회 · 분당우리교회 주간 설교 & 은혜·댓글) -->
+      <section id="panel-sermon" class="tab-panel" role="tabpanel" aria-labelledby="tab-sermon" hidden>
+        <div id="sermonRoot" class="sixbro-tab-stack"></div>
       </section>
 
       <!-- 탭 2: 은혜 나눔 -->
@@ -132,58 +82,39 @@
         <div id="graceRoot" class="sixbro-tab-stack"></div>
       </section>
 
-      <!-- 탭 3: 기도나눔 -->
+      <!-- 탭 3: 기도 나눔 -->
       <section id="panel-prayer" class="tab-panel" role="tabpanel" aria-labelledby="tab-prayer" hidden>
         <div id="prayerRoot" class="sixbro-tab-stack"></div>
       </section>
 
-      <!-- 탭 4: 우리의 노트 (공동 달력 · 공지 · 우리 사진첩 · 내 정보/멤버) -->
+      <!-- 탭 4: 우리 모임 (모임·공지/참석투표 · 우리 사진첩 · 6bro 멤버/생일) -->
       <section id="panel-notes" class="tab-panel" role="tabpanel" aria-labelledby="tab-notes" hidden>
         <div class="notes-stack">
-          <!-- 1단계 허브 메뉴 -->
-          <div id="myNoteMenuSection" class="mynote-menu-stack" aria-label="우리의 노트 메뉴 선택">
+          <!-- 1단계 3카드 허브 메뉴 -->
+          <div id="myNoteMenuSection" class="mynote-menu-stack" aria-label="우리 모임 메뉴 선택">
             <div class="tab-hero-banner is-notes">
               <div class="tab-hero-copy">
-                <h2 class="tab-hero-title">우리의 노트</h2>
-                <p class="tab-hero-sub">26년 남자반 묵상 달력 · 공지 · 사진첩</p>
+                <h2 class="tab-hero-title">우리 모임</h2>
+                <p class="tab-hero-sub">모임 일정 · 참석 투표 · 사진첩 · 6bro 멤버</p>
               </div>
             </div>
-
-            <button type="button" class="mynote-hub-card is-qt" data-note-section="calendar">
-              <span class="mynote-hub-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-              </span>
-              <span class="mynote-hub-main">
-                <span class="mynote-hub-top">
-                  <span class="mynote-hub-title">함께 보는 묵상 달력</span>
-                  <span id="overviewCalMetric" class="mynote-hub-metric">연속 0일</span>
-                </span>
-                <p id="overviewCalSub" class="mynote-hub-sub">형제님들의 묵상 기록을 함께 확인해요</p>
-                <div class="mynote-hub-progress" aria-hidden="true">
-                  <span id="overviewCalProgressFill" class="mynote-hub-progress-fill" style="width: 0%;"></span>
-                </div>
-              </span>
-              <span class="mynote-hub-chevron" aria-hidden="true">›</span>
-            </button>
 
             <button type="button" class="mynote-hub-card is-notices" data-note-section="notices">
               <span class="mynote-hub-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                  <rect x="3" y="4" width="18" height="18" rx="2.5"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                  <path d="M9 15.5l2 2 4-4"></path>
                 </svg>
               </span>
               <span class="mynote-hub-main">
                 <span class="mynote-hub-top">
-                  <span class="mynote-hub-title">공지 · 안내사항</span>
+                  <span class="mynote-hub-title">모임 · 공지사항</span>
                   <span id="overviewNoticeMetric" class="mynote-hub-metric">0건</span>
                 </span>
-                <p id="overviewNoticeSub" class="mynote-hub-sub">모임 일정과 안내사항을 올려보세요</p>
+                <p id="overviewNoticeSub" class="mynote-hub-sub">모임 일정과 참석 투표를 확인해요</p>
               </span>
               <span class="mynote-hub-chevron" aria-hidden="true">›</span>
             </button>
@@ -208,7 +139,7 @@
             </button>
 
             <div class="mynote-group-divider">
-              <p class="mynote-group-label">멤버 및 설정</p>
+              <p class="mynote-group-label">멤버 및 프로필</p>
             </div>
 
             <button type="button" class="mynote-hub-card is-profile" data-note-section="profile">
@@ -222,94 +153,38 @@
               </span>
               <span class="mynote-hub-main">
                 <span class="mynote-hub-top">
-                  <span class="mynote-hub-title">내 정보 · 6bro 멤버</span>
+                  <span class="mynote-hub-title">6bro 멤버 · 내 정보</span>
                   <span id="overviewProfileMetric" class="mynote-hub-metric">멤버 보기</span>
                 </span>
-                <p id="overviewProfileSub" class="mynote-hub-sub">프로필 · 멤버 명단 · 앱 설치 안내</p>
+                <p id="overviewProfileSub" class="mynote-hub-sub">멤버 생일 · 프로필 · 앱 설치 안내</p>
               </span>
               <span class="mynote-hub-chevron" aria-hidden="true">›</span>
             </button>
           </div>
 
-          <!-- 상세 1: 함께 보는 묵상 달력 -->
-          <div id="myNoteQtView" class="mynote-detail-section" hidden>
-            <div class="bible-subview-bar">
-              <button type="button" class="bible-back-btn" data-notes-back="menu">← 우리의 노트로</button>
-              <span class="bible-subview-label">함께 보는 묵상 달력</span>
-            </div>
-            <article id="notesSummaryCard" class="paper-card notes-summary-card">
-              <div class="card-header-row">
-                <p class="card-eyebrow">묵상 달력</p>
-                <span id="notesStreakBadge" class="streak-pill">오늘 묵상 시작 🌱</span>
-              </div>
-              <div id="notesMonthProgressWrap" class="notes-month-progress is-compact">
-                <div class="notes-month-progress-top">
-                  <span id="notesMonthProgressLabel" class="notes-month-progress-label">내 묵상 달성률</span>
-                  <strong id="notesMonthProgressPct" class="notes-month-progress-pct">0%</strong>
-                </div>
-                <div class="progress-track" aria-hidden="true">
-                  <div id="notesMonthProgressFill" class="progress-fill is-green" style="width: 0%;"></div>
-                </div>
-              </div>
-              <div id="notesSummaryGrid" class="notes-summary-inline"></div>
-              <div class="bible-mode-switch" role="group" aria-label="달력 보기 방식">
-                <button type="button" id="notesViewCalBtn" class="bible-mode-btn is-active" aria-pressed="true">공동 달력 보기</button>
-                <button type="button" id="notesViewListBtn" class="bible-mode-btn" aria-pressed="false">내 묵상 보관함</button>
-              </div>
-            </article>
-
-            <div id="notesArchiveListWrap" class="notes-archive-stack" hidden></div>
-
-            <article id="notesCalendarCard" class="paper-card">
-              <div class="calendar-header">
-                <button type="button" id="prevMonthBtn" class="date-arrow-btn" aria-label="이전 달">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="15 18 9 12 15 6"></polyline>
-                  </svg>
-                </button>
-                <h2 id="calendarMonthTitle" class="calendar-month-title">불러오는 중...</h2>
-                <button type="button" id="nextMonthBtn" class="date-arrow-btn" aria-label="다음 달">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="9 18 15 12 9 6"></polyline>
-                  </svg>
-                </button>
-              </div>
-              <div class="calendar-weekdays" aria-hidden="true">
-                <span class="is-sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="is-sat">토</span>
-              </div>
-              <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="공동 묵상 달력"></div>
-              <div class="calendar-legend">
-                <span class="legend-item"><i class="legend-dot is-completed"></i>내 묵상 완료</span>
-                <span class="legend-item"><i class="legend-dot is-bro"></i>함께 묵상한 인원</span>
-              </div>
-            </article>
-
-            <article id="notesDetailCard" class="paper-card"></article>
-          </div>
-
-          <!-- 상세 2: 공지 · 안내사항 -->
+          <!-- 상세 1: 모임 · 공지사항 -->
           <div id="myNoteNoticesView" class="mynote-detail-section" hidden>
             <div class="bible-subview-bar">
-              <button type="button" class="bible-back-btn" data-notes-back="menu">← 우리의 노트로</button>
-              <span class="bible-subview-label">공지 · 안내사항</span>
+              <button type="button" class="bible-back-btn" data-notes-back="menu">← 우리 모임으로</button>
+              <span class="bible-subview-label">모임 · 공지사항</span>
             </div>
             <div id="myNoteNoticesRoot" class="sixbro-tab-stack"></div>
           </div>
 
-          <!-- 상세 3: 우리 사진첩 -->
+          <!-- 상세 2: 우리 사진첩 -->
           <div id="myNoteAlbumView" class="mynote-detail-section" hidden>
             <div class="bible-subview-bar">
-              <button type="button" class="bible-back-btn" data-notes-back="menu">← 우리의 노트로</button>
+              <button type="button" class="bible-back-btn" data-notes-back="menu">← 우리 모임으로</button>
               <span class="bible-subview-label">우리 사진첩</span>
             </div>
             <div id="myNoteAlbumRoot" class="sixbro-tab-stack"></div>
           </div>
 
-          <!-- 상세 4: 내 정보 · 6bro 멤버 -->
+          <!-- 상세 3: 6bro 멤버 · 내 정보 -->
           <div id="myNoteProfileView" class="mynote-detail-section" hidden>
             <div class="bible-subview-bar">
-              <button type="button" class="bible-back-btn" data-notes-back="menu">← 우리의 노트로</button>
-              <span class="bible-subview-label">내 정보 · 6bro 멤버</span>
+              <button type="button" class="bible-back-btn" data-notes-back="menu">← 우리 모임으로</button>
+              <span class="bible-subview-label">6bro 멤버 · 내 정보</span>
             </div>
             <div id="myNoteProfileRoot" class="mynote-profile-stack"></div>
           </div>
@@ -317,7 +192,7 @@
       </section>
     </main>
 
-    <!-- 하단 고정 네비게이션 바 (5탭: 홈 · 묵상 · 은혜 · 기도 · 노트) -->
+    <!-- 하단 고정 네비게이션 바 (5탭: 홈 · 설교 · 은혜 · 기도 · 모임) -->
     <nav class="bottom-nav" role="tablist" aria-label="주요 메뉴">
       <div class="bottom-nav-track is-five">
         <button type="button" id="tab-home" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="panel-home" data-tab="home">
@@ -335,19 +210,18 @@
           <span class="nav-tab-label">홈</span>
         </button>
 
-        <button type="button" id="tab-qt" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-qt" data-tab="qt">
+        <button type="button" id="tab-sermon" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-sermon" data-tab="sermon">
           <span class="nav-tab-indicator" aria-hidden="true"></span>
           <span class="nav-tab-icon" aria-hidden="true">
             <svg class="icon-outline" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H9a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H4.5A2.5 2.5 0 0 1 2 15V5.5z"></path>
-              <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H15a3 3 0 0 0-3 3v14a2.5 2.5 0 0 1 2.5-2.5h5A2.5 2.5 0 0 0 22 15V5.5z"></path>
+              <rect x="3" y="4.5" width="18" height="15" rx="3.2"></rect>
+              <polygon points="10.2 9.2 15.8 12 10.2 14.8 10.2 9.2"></polygon>
             </svg>
             <svg class="icon-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-              <path d="M4.5 2.5A2.75 2.75 0 0 0 1.75 5.25v10.25A2.75 2.75 0 0 0 4.5 18.25h4.88c.8 0 1.54.37 2.02.98.18.23.43.27.6.27s.42-.04.6-.27c.48-.61 1.22-.98 2.02-.98h4.88a2.75 2.75 0 0 0 2.75-2.75V5.25A2.75 2.75 0 0 0 19.5 2.5h-4.75a3.5 3.5 0 0 0-2.75 1.34A3.5 3.5 0 0 0 9.25 2.5H4.5Zm6.75 4.25v9.8a4.2 4.2 0 0 0-1.87-.44H4.5a.75.75 0 0 1-.75-.75V5.25c0-.41.34-.75.75-.75h4.75c1.1 0 2 .9 2 2.25Zm1.5 0c0-1.35.9-2.25 2-2.25h4.75c.41 0 .75.34.75.75v10.11c0 .41-.34.75-.75.75h-4.88c-.66 0-1.3.16-1.87.44V6.75Z" fill-rule="evenodd" clip-rule="evenodd"></path>
-              <path d="M4.5 4.2h4.75c1.24 0 2.25 1.01 2.25 2.25v10.4a3.6 3.6 0 0 0-2.12-.68H4.5a1 1 0 0 1-1-1V5.2a1 1 0 0 1 1-1Zm10.25 0h4.75a1 1 0 0 1 1 1v9.97a1 1 0 0 1-1 1h-4.88c-.78 0-1.5.24-2.12.68V6.45c0-1.24 1.01-2.25 2.25-2.25Z"></path>
+              <path d="M6.2 3.75A3.95 3.95 0 0 0 2.25 7.7v8.6a3.95 3.95 0 0 0 3.95 3.95h11.6a3.95 3.95 0 0 0 3.95-3.95V7.7a3.95 3.95 0 0 0-3.95-3.95H6.2Zm3.92 5.02a.85.85 0 0 1 1.25-.75l5.4 3.23a.85.85 0 0 1 0 1.46l-5.4 3.23a.85.85 0 0 1-1.25-.75V8.77Z" fill-rule="evenodd" clip-rule="evenodd"></path>
             </svg>
           </span>
-          <span class="nav-tab-label">묵상</span>
+          <span class="nav-tab-label">설교</span>
         </button>
 
         <button type="button" id="tab-grace" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-grace" data-tab="grace">
@@ -384,16 +258,17 @@
           <span class="nav-tab-indicator" aria-hidden="true"></span>
           <span class="nav-tab-icon" aria-hidden="true">
             <svg class="icon-outline" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="3.5" width="16" height="17" rx="3"></rect>
-              <line x1="8.5" y1="8.5" x2="15.5" y2="8.5"></line>
-              <line x1="8.5" y1="12.5" x2="15.5" y2="12.5"></line>
-              <line x1="8.5" y1="16.5" x2="12.5" y2="16.5"></line>
+              <rect x="3.5" y="4.5" width="17" height="16" rx="3"></rect>
+              <line x1="8" y1="2.8" x2="8" y2="6.2"></line>
+              <line x1="16" y1="2.8" x2="16" y2="6.2"></line>
+              <line x1="3.5" y1="9.5" x2="20.5" y2="9.5"></line>
+              <path d="M9.2 15l2 2 3.8-3.8"></path>
             </svg>
             <svg class="icon-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-              <path d="M7 2.75A3.75 3.75 0 0 0 3.25 6.5v11A3.75 3.75 0 0 0 7 21.25h10a3.75 3.75 0 0 0 3.75-3.75v-11A3.75 3.75 0 0 0 17 2.75H7Zm1.5 4.85a.9.9 0 0 0 0 1.8h7a.9.9 0 0 0 0-1.8h-7Zm0 4a.9.9 0 0 0 0 1.8h7a.9.9 0 0 0 0-1.8h-7Zm0 4a.9.9 0 0 0 0 1.8h4a.9.9 0 0 0 0-1.8h-4Z"></path>
+              <path d="M8 2a.9.9 0 0 1 .9.9v1.1h6.2V2.9a.9.9 0 1 1 1.8 0V4h.6A3.75 3.75 0 0 1 21.25 7.75v9.5A3.75 3.75 0 0 1 17.5 21h-11a3.75 3.75 0 0 1-3.75-3.75v-9.5A3.75 3.75 0 0 1 6.5 4h.6V2.9A.9.9 0 0 1 8 2Zm-3 7.5v7.75c0 1.08.87 1.95 1.95 1.95h10.1c1.08 0 1.95-.87 1.95-1.95V9.5H5Zm11.14 3.16a.9.9 0 0 1 0 1.27l-4.2 4.2a.9.9 0 0 1-1.28 0l-2.3-2.3a.9.9 0 1 1 1.28-1.27l1.66 1.66 3.56-3.56a.9.9 0 0 1 1.28 0Z" fill-rule="evenodd" clip-rule="evenodd"></path>
             </svg>
           </span>
-          <span class="nav-tab-label">노트</span>
+          <span class="nav-tab-label">모임</span>
         </button>
       </div>
     </nav>
@@ -403,8 +278,8 @@
   <div id="authScreenOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-label="6bro 로그인 및 회원가입" hidden>
     <div class="auth-card">
       <div class="auth-brand-wrap">
-        <img src="assets/6bro-logo-light.png?v=18" alt="6bro" class="auth-logo logo-light" />
-        <img src="assets/6bro-logo-dark.png?v=18" alt="6bro" class="auth-logo logo-dark" />
+        <img src="assets/6bro-logo-light.png?v=19" alt="6bro" class="auth-logo logo-light" />
+        <img src="assets/6bro-logo-dark.png?v=19" alt="6bro" class="auth-logo logo-dark" />
         <p class="auth-subtitle auth-verse">"내가 그리스도를 본받는 자가 된 것 같이 너희는 나를 본받는 자가 되라"<span class="auth-verse-ref">고린도전서 11:1</span></p>
       </div>
 
@@ -447,11 +322,76 @@
     </div>
   </div>
 
+  <!-- 설교 · 말씀 링크 직접 추가/수정 모달 -->
+  <div id="sermonAddModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sermonModalTitle" hidden>
+    <div class="modal-card new-plan-modal-card modal-scroll-card">
+      <h2 id="sermonModalTitle" class="modal-title">설교 · 말씀 링크 추가</h2>
+      <p class="modal-desc">함께 듣고 싶은 주일설교나 은혜받은 말씀 유튜브 링크를 등록해 주세요.</p>
+
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="sermonChurchSelect">구분</label>
+        <select id="sermonChurchSelect" class="plan-title-input">
+          <option value="werye">WE례교회</option>
+          <option value="bundang">분당우리교회</option>
+          <option value="custom">추천 말씀 (외부 설교 · 찬양)</option>
+        </select>
+      </div>
+
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="sermonUrlInput">유튜브 영상 링크</label>
+        <input type="url" id="sermonUrlInput" class="plan-title-input" placeholder="https://youtu.be/... 또는 youtube.com/watch?v=..." />
+      </div>
+
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="sermonTitleInput">설교 제목</label>
+        <input type="text" id="sermonTitleInput" class="plan-title-input" maxlength="80" placeholder="예: 허무함이 없는 삶의 지혜" />
+      </div>
+
+      <div class="sermon-modal-two-col">
+        <div class="new-plan-field">
+          <label class="new-plan-label" for="sermonPreacherInput">설교자</label>
+          <input type="text" id="sermonPreacherInput" class="plan-title-input" maxlength="30" placeholder="예: 장성민 담임목사" />
+        </div>
+        <div class="new-plan-field">
+          <label class="new-plan-label" for="sermonDateInput">설교일</label>
+          <input type="date" id="sermonDateInput" class="plan-title-input" />
+        </div>
+      </div>
+
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="sermonPassageInput">성경 본문 (선택 · 개역개정 링크 연결)</label>
+        <input type="text" id="sermonPassageInput" class="plan-title-input" maxlength="40" placeholder="예: 시편 90:1-12" />
+      </div>
+
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="sermonNoteInput">추천 한마디 (선택)</label>
+        <textarea id="sermonNoteInput" class="qt-textarea" rows="3" maxlength="400" placeholder="형제들과 함께 듣고 싶은 이유나 핵심 메시지를 짧게 적어보세요."></textarea>
+      </div>
+
+      <div id="sermonModalError" class="auth-error-box" role="alert" hidden></div>
+
+      <div class="prayer-revert-row">
+        <button type="button" id="sermonModalDeleteBtn" class="prayer-revert-btn" hidden>직접 추가한 설교 삭제</button>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="sermonModalCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="sermonModalSubmitBtn" class="modal-btn modal-btn-primary">설교 등록하기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 은혜 나눔 작성 모달 -->
   <div id="graceWriteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="graceWriteTitle" hidden>
     <div class="modal-card new-plan-modal-card modal-scroll-card">
       <h2 id="graceWriteTitle" class="modal-title">은혜 나누기</h2>
-      <p class="modal-desc">오늘 말씀이나 일상에서 받은 은혜와 감사를 편하게 올려주세요.</p>
+      <p class="modal-desc">말씀이나 일상에서 받은 은혜와 감사를 편하게 올려주세요.</p>
+
+      <div id="graceSermonCiteBar" class="grace-sermon-cite-bar" hidden>
+        <span class="grace-sermon-cite-badge">설교 말씀</span>
+        <strong id="graceSermonCiteText" class="grace-sermon-cite-label"></strong>
+        <button type="button" id="graceSermonCiteClearBtn" class="grace-sermon-cite-rm" aria-label="설교 인용 해제">✕</button>
+      </div>
 
       <div class="new-plan-field">
         <span class="new-plan-label">카테고리</span>
@@ -465,7 +405,7 @@
 
       <div class="new-plan-field">
         <label class="new-plan-label" for="graceContentInput">나눔 내용</label>
-        <textarea id="graceContentInput" class="qt-textarea" rows="5" maxlength="2000" placeholder="예: 오늘 하루 감사했던 일, 말씀에서 붙든 한 문장을 나눠보세요."></textarea>
+        <textarea id="graceContentInput" class="qt-textarea" rows="5" maxlength="2000" placeholder="예: 설교 말씀에서 붙든 한 문장이나 오늘 감사했던 일을 나눠보세요."></textarea>
       </div>
 
       <div class="new-plan-field">
@@ -498,12 +438,12 @@
   <!-- 나의 고정 기도제목 작성/수정 모달 -->
   <div id="pinnedPrayerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinnedPrayerModalTitle" hidden>
     <div class="modal-card new-plan-modal-card">
-      <h2 id="pinnedPrayerModalTitle" class="modal-title">📌 나의 고정 기도제목</h2>
+      <h2 id="pinnedPrayerModalTitle" class="modal-title">나의 고정 기도제목</h2>
       <p class="modal-desc">형제들이 내 이름 카드를 누르면 맨 위에서 항상 볼 수 있는 상시 기도제목입니다.</p>
 
       <div class="new-plan-field">
         <label class="new-plan-label" for="pinnedPrayerInput">고정 기도제목</label>
-        <textarea id="pinnedPrayerInput" class="qt-textarea" rows="6" maxlength="1000" placeholder="예:&#10;1. 가족의 건강과 평안을 위해&#10;2. 직장에서 믿음의 본이 되도록&#10;3. 26년 남자반 제자훈련 은혜롭게 완주하도록"></textarea>
+        <textarea id="pinnedPrayerInput" class="qt-textarea" rows="6" maxlength="1000" placeholder="예:&#10;1. 가족의 건강과 평안을 위해&#10;2. 직장에서 믿음의 본이 되도록&#10;3. 6bro 형제들과 믿음 안에서 계속 동행하도록"></textarea>
       </div>
 
       <div id="pinnedPrayerError" class="auth-error-box" role="alert" hidden></div>
@@ -519,11 +459,11 @@
   <div id="prayerWriteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="prayerWriteTitle" hidden>
     <div class="modal-card new-plan-modal-card">
       <h2 id="prayerWriteTitle" class="modal-title">새 기도제목 나누기</h2>
-      <p class="modal-desc">26년 남자반 형제들과 함께 기도할 제목을 나눠주세요.</p>
+      <p class="modal-desc">6bro 형제들과 함께 기도할 제목을 나눠주세요.</p>
 
       <div class="new-plan-field">
         <label class="new-plan-label" for="prayerContentInput">기도제목</label>
-        <textarea id="prayerContentInput" class="qt-textarea" rows="5" maxlength="1000" placeholder="예: 이번 주 가정과 직장, 제자훈련의 은혜를 위해 함께 기도해 주세요."></textarea>
+        <textarea id="prayerContentInput" class="qt-textarea" rows="5" maxlength="1000" placeholder="예: 이번 주 가정과 직장, 믿음의 결단을 위해 함께 기도해 주세요."></textarea>
       </div>
 
       <label class="qt-share-darakbang-row" for="prayerUrgentChk" style="margin-top:0;">
@@ -564,10 +504,10 @@
     </div>
   </div>
 
-  <!-- 공지 작성/수정 모달 -->
+  <!-- 모임 · 공지 작성/수정 모달 -->
   <div id="noticeWriteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="noticeModalTitle" hidden>
-    <div class="modal-card new-plan-modal-card">
-      <h2 id="noticeModalTitle" class="modal-title">공지 · 안내사항 올리기</h2>
+    <div class="modal-card new-plan-modal-card modal-scroll-card">
+      <h2 id="noticeModalTitle" class="modal-title">모임 · 공지 올리기</h2>
 
       <div class="new-plan-field">
         <label class="new-plan-label" for="noticeTitleInput">제목</label>
@@ -580,14 +520,25 @@
       </div>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="noticeContentInput">내용</label>
-        <textarea id="noticeContentInput" class="qt-textarea" rows="5" maxlength="1500" placeholder="시간, 장소, 준비물 등 안내 내용을 자유롭게 적어주세요."></textarea>
+        <label class="new-plan-label" for="noticeLocationInput">장소 지도 링크 (선택 · 네이버/카카오맵)</label>
+        <input type="url" id="noticeLocationInput" class="plan-title-input" placeholder="https://naver.me/... 또는 kko.kakao.com/..." />
       </div>
 
-      <label class="qt-share-darakbang-row" for="noticePinnedChk" style="margin-top:0;">
-        <input type="checkbox" id="noticePinnedChk" class="qt-share-checkbox" />
-        <span class="qt-share-label"><strong>상단에 고정하기</strong></span>
-      </label>
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="noticeContentInput">안내 내용</label>
+        <textarea id="noticeContentInput" class="qt-textarea" rows="4" maxlength="1500" placeholder="장소, 시간, 회비 등 안내 내용을 적어주세요."></textarea>
+      </div>
+
+      <div class="qt-share-group-stack">
+        <label class="qt-share-darakbang-row" for="noticeRsvpChk">
+          <input type="checkbox" id="noticeRsvpChk" class="qt-share-checkbox" checked />
+          <span class="qt-share-label"><strong>참석 / 미정 / 불참</strong> 원터치 투표 받기</span>
+        </label>
+        <label class="qt-share-darakbang-row" for="noticePinnedChk">
+          <input type="checkbox" id="noticePinnedChk" class="qt-share-checkbox" />
+          <span class="qt-share-label"><strong>상단에 고정하기</strong></span>
+        </label>
+      </div>
 
       <div id="noticeWriteError" class="auth-error-box" role="alert" hidden></div>
 
@@ -606,7 +557,7 @@
 
       <div class="new-plan-field">
         <label class="new-plan-label" for="albumTitleInput">제목 (선택)</label>
-        <input type="text" id="albumTitleInput" class="plan-title-input" maxlength="50" placeholder="예: 제자훈련 12주차 식사 교제" />
+        <input type="text" id="albumTitleInput" class="plan-title-input" maxlength="50" placeholder="예: 1분기 정기 모임 식사 교제" />
       </div>
 
       <div class="new-plan-field">
@@ -713,6 +664,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=18"></script>
+  <script type="module" src="js/main.js?v=19"></script>
 </body>
 </html>
