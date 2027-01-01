@@ -59,6 +59,40 @@ export function getDdayLabel(isoDate) {
   return `D+${Math.abs(diffDays)}`;
 }
 
+const WEEKDAYS_KO_SHORT = ["일", "월", "화", "수", "목", "금", "토"];
+
+export function formatKoreanEventDate(isoDate) {
+  if (!isoDate) return "";
+  const clean = String(isoDate).split("T")[0];
+  const parts = clean.split("-").map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return "";
+  const [y, m, d] = parts;
+  const target = new Date(y, m - 1, d);
+  const wd = WEEKDAYS_KO_SHORT[target.getDay()] || "";
+  return `${y}. ${m}. ${d}${wd ? ` (${wd})` : ""}`;
+}
+
+export function getEventCountdown(isoDate) {
+  if (!isoDate) return null;
+  const clean = String(isoDate).split("T")[0];
+  const parts = clean.split("-").map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return null;
+  const [y, m, d] = parts;
+  const target = new Date(y, m - 1, d);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);
+  const ddayLabel =
+    diffDays === 0 ? "D-DAY" : diffDays > 0 ? `D-${diffDays}` : `D+${Math.abs(diffDays)}`;
+  return {
+    ddayLabel,
+    fullDate: formatKoreanEventDate(clean),
+    shortMd: `${m}/${d}`,
+    isSoon: diffDays >= 0 && diffDays <= 7,
+    isPast: diffDays < 0
+  };
+}
+
 export function getInitials(name) {
   const clean = String(name || "").trim();
   if (!clean) return "형";

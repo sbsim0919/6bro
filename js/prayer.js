@@ -5,7 +5,7 @@ import {
   getInitials,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=17";
+} from "./utils.js?v=18";
 import {
   getUserDisplayName,
   fetchAllMembers,
@@ -14,15 +14,16 @@ import {
   togglePinnedPrayerReaction,
   fetchPrayerRequests,
   createPrayerRequest,
+  updatePrayerRequest,
   updatePrayerStatus,
   deletePrayerRequest,
   togglePrayerReaction,
   addPrayerComment,
   deletePrayerComment
-} from "./supabaseSync.js?v=17";
+} from "./supabaseSync.js?v=18";
 
 export function createPrayerModule(state, callbacks = {}) {
-  const { onNavigateForward = null } = callbacks;
+  const { onNavigateForward = null, onPrayerChanged = null } = callbacks;
   const rootEl = document.getElementById("prayerRoot");
 
   // Pinned personal prayer modal
@@ -34,6 +35,7 @@ export function createPrayerModule(state, callbacks = {}) {
 
   // Write modal
   const writeModal = document.getElementById("prayerWriteModal");
+  const writeTitleEl = document.getElementById("prayerWriteTitle");
   const contentInput = document.getElementById("prayerContentInput");
   const urgentChk = document.getElementById("prayerUrgentChk");
   const writeError = document.getElementById("prayerWriteError");
@@ -53,6 +55,7 @@ export function createPrayerModule(state, callbacks = {}) {
   let pinnedPrayers = [];
   let prayers = [];
   let isLoading = false;
+  let editingPrayerId = null;
   let editingAnswerPrayerId = null;
   const openCommentsIds = new Set();
 
@@ -110,6 +113,9 @@ export function createPrayerModule(state, callbacks = {}) {
       showToast("로그인 후 기도제목을 나눌 수 있어요.");
       return;
     }
+    editingPrayerId = null;
+    if (writeTitleEl) writeTitleEl.textContent = "새 기도제목 나누기";
+    if (writeSubmitBtn) writeSubmitBtn.textContent = "기도제목 올리기";
     if (contentInput) contentInput.value = "";
     if (urgentChk) urgentChk.checked = false;
     setError(writeError, "");
@@ -118,7 +124,22 @@ export function createPrayerModule(state, callbacks = {}) {
     if (contentInput) contentInput.focus();
   }
 
+  function openEditPrayerModal(prayer) {
+    if (!writeModal || !prayer) return;
+    if (!state.currentUser || !state.member) return;
+    editingPrayerId = prayer.id;
+    if (writeTitleEl) writeTitleEl.textContent = "기도제목 수정";
+    if (writeSubmitBtn) writeSubmitBtn.textContent = "수정 저장";
+    if (contentInput) contentInput.value = prayer.content || "";
+    if (urgentChk) urgentChk.checked = Boolean(prayer.is_urgent);
+    setError(writeError, "");
+    writeModal.hidden = false;
+    if (typeof onNavigateForward === "function") onNavigateForward("modal");
+    if (contentInput) contentInput.focus();
+  }
+
   function closeWriteModal() {
+    editingPrayerId = null;
     if (writeModal) writeModal.hidden = true;
   }
 
@@ -241,7 +262,11 @@ export function createPrayerModule(state, callbacks = {}) {
           <button type="button" class="feed-comment-toggle-btn" data-prayer-comments="${escapeHtml(p.id)}" aria-expanded="${isCommentsOpen}">
             💬 응원·중보 댓글 ${comments.length}
           </button>
-          ${isMine ? `<button type="button" class="feed-delete-btn" data-del-prayer="${escapeHtml(p.id)}">삭제</button>` : ""}
+          ${isMine ? `
+            <div class="feed-owner-actions">
+              <button type="button" class="feed-edit-btn" data-edit-prayer="${escapeHtml(p.id)}">수정</button>
+              <button type="button" class="feed-delete-btn" data-del-prayer="${escapeHtml(p.id)}">삭제</button>
+            </div>` : ""}
         </div>
 
         ${isCommentsOpen ? `
@@ -491,11 +516,11 @@ export function createPrayerModule(state, callbacks = {}) {
   function render() {
     if (!rootEl) return;
     if (!state.authReady) {
-      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">기도나눔을 불러오고 있습니다...</p></div>`;
+      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">기도 나눔을 불러오고 있습니다...</p></div>`;
       return;
     }
     if (!state.currentUser || !state.member) {
-      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">6bro 멤버 로그인 후 기도나눔에 참여할 수 있어요.</p></div>`;
+      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">6bro 멤버 로그인 후 기도 나눔에 참여할 수 있어요.</p></div>`;
       return;
     }
 
@@ -561,6 +586,8 @@ export function createPrayerModule(state, callbacks = {}) {
         if (!ok) {
           await refresh();
           showToast("기도 표시 처리 중 오류가 발생했습니다.");
+        } else if (typeof onPrayerChanged === "function") {
+          onPrayerChanged();
         }
       });
     }
@@ -590,6 +617,8 @@ export function createPrayerModule(state, callbacks = {}) {
         if (!ok) {
           await refresh();
           showToast("기도 표시 처리 중 오류가 발생했습니다.");
+        } else if (typeof onPrayerChanged === "function") {
+          onPrayerChanged();
         }
       });
     });
@@ -649,6 +678,13 @@ export function createPrayerModule(state, callbacks = {}) {
       });
     });
 
+    rootEl.querySelectorAll("[data-edit-prayer]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = prayers.find((x) => x.id === btn.dataset.editPrayer);
+        if (p) openEditPrayerModal(p);
+      });
+    });
+
     rootEl.querySelectorAll("[data-del-prayer]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const prayerId = btn.dataset.delPrayer;
@@ -658,6 +694,7 @@ export function createPrayerModule(state, callbacks = {}) {
           prayers = prayers.filter((x) => x.id !== prayerId);
           render();
           showToast("기도제목을 삭제했습니다.");
+          if (typeof onPrayerChanged === "function") onPrayerChanged();
         } else {
           showToast("삭제에 실패했습니다.");
         }
@@ -691,6 +728,7 @@ export function createPrayerModule(state, callbacks = {}) {
         closePinnedModal();
         showToast("나의 고정 기도제목을 저장했습니다! 📌");
         await refresh();
+        if (typeof onPrayerChanged === "function") onPrayerChanged();
       } catch (err) {
         setError(pinnedError, (err && err.message) || "저장 중 오류가 발생했습니다.");
       } finally {
@@ -717,15 +755,24 @@ export function createPrayerModule(state, callbacks = {}) {
       writeSubmitBtn.disabled = true;
       setError(writeError, "");
       try {
-        await createPrayerRequest({
-          userId: state.currentUser.id,
-          authorName: getUserDisplayName(state.currentUser, state.member),
-          content,
-          isUrgent: Boolean(urgentChk && urgentChk.checked)
-        });
+        const wasEdit = Boolean(editingPrayerId);
+        if (wasEdit) {
+          await updatePrayerRequest(editingPrayerId, {
+            content,
+            isUrgent: Boolean(urgentChk && urgentChk.checked)
+          });
+        } else {
+          await createPrayerRequest({
+            userId: state.currentUser.id,
+            authorName: getUserDisplayName(state.currentUser, state.member),
+            content,
+            isUrgent: Boolean(urgentChk && urgentChk.checked)
+          });
+        }
         closeWriteModal();
-        showToast("기도제목을 올렸습니다. 함께 기도하겠습니다! 🙏");
+        showToast(wasEdit ? "기도제목을 수정했습니다." : "기도제목을 올렸습니다. 함께 기도하겠습니다! 🙏");
         await refresh();
+        if (typeof onPrayerChanged === "function") onPrayerChanged();
       } catch (err) {
         setError(writeError, (err && err.message) || "등록 중 오류가 발생했습니다.");
       } finally {
@@ -754,6 +801,7 @@ export function createPrayerModule(state, callbacks = {}) {
         closeAnswerModal();
         showToast("응답 간증을 기록했습니다! 함께 기뻐합니다 🎉");
         await refresh();
+        if (typeof onPrayerChanged === "function") onPrayerChanged();
       } else {
         setError(answerError, "저장 중 오류가 발생했습니다.");
       }
@@ -772,6 +820,7 @@ export function createPrayerModule(state, callbacks = {}) {
         closeAnswerModal();
         showToast("기도중 상태로 되돌렸습니다.");
         await refresh();
+        if (typeof onPrayerChanged === "function") onPrayerChanged();
       }
     });
   }

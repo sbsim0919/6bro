@@ -7,18 +7,20 @@ import {
   parseSafeWebUrl,
   formatNamesSummary,
   showToast
-} from "./utils.js?v=17";
+} from "./utils.js?v=18";
 import {
   getUserDisplayName,
   fetchGracePosts,
   createGracePost,
+  updateGracePost,
   deleteGracePost,
+  deleteMediaFiles,
   toggleGraceReaction,
   addGraceComment,
   deleteGraceComment,
   uploadMediaFile,
   createSignedMediaUrls
-} from "./supabaseSync.js?v=17";
+} from "./supabaseSync.js?v=18";
 
 const GRACE_CATEGORIES = [
   { key: "all", label: "전체" },
@@ -60,6 +62,7 @@ export function createGraceModule(state, callbacks = {}) {
 
   // Write modal elements
   const writeModal = document.getElementById("graceWriteModal");
+  const writeTitleEl = document.getElementById("graceWriteTitle");
   const catChipsWrap = document.getElementById("graceModalCatChips");
   const moodChipsWrap = document.getElementById("graceModalMoodChips");
   const contentInput = document.getElementById("graceContentInput");
@@ -80,6 +83,9 @@ export function createGraceModule(state, callbacks = {}) {
   const openCommentsIds = new Set();
 
   // Draft attachments
+  let editingPostId = null;
+  let editingExistingMedia = []; // kept existing image/video objects
+  let removedExistingPaths = []; // paths deleted on save
   let draftCategory = "word";
   let draftMood = "";
   let draftPhotos = []; // File[]
@@ -110,6 +116,8 @@ export function createGraceModule(state, callbacks = {}) {
     });
     draftPhotoPreviewUrls = [];
     draftPhotos = [];
+    editingExistingMedia = [];
+    removedExistingPaths = [];
     if (photoInput) photoInput.value = "";
     if (linkInput) linkInput.value = "";
     setLinkWrapOpen(false);
@@ -151,6 +159,23 @@ export function createGraceModule(state, callbacks = {}) {
   function renderMediaPreview() {
     if (!mediaPreviewWrap) return;
     const parts = [];
+    editingExistingMedia.forEach((m, idx) => {
+      if (m.type === "image" && m.path && signedUrls[m.path]) {
+        parts.push(`
+          <div class="draft-media-thumb">
+            <img src="${escapeHtml(signedUrls[m.path])}" alt="기존 사진 ${idx + 1}" />
+            <button type="button" class="draft-media-remove" data-rm-existing="${idx}" aria-label="사진 제거">✕</button>
+          </div>
+        `);
+      } else if (m.type === "video" && m.path) {
+        parts.push(`
+          <div class="draft-media-file-pill">
+            <span>🎬 ${escapeHtml(m.name || "첨부 동영상")}</span>
+            <button type="button" class="draft-file-remove" data-rm-existing="${idx}" aria-label="동영상 제거">✕</button>
+          </div>
+        `);
+      }
+    });
     draftPhotoPreviewUrls.forEach((url, idx) => {
       parts.push(`
         <div class="draft-media-thumb">
@@ -188,6 +213,14 @@ export function createGraceModule(state, callbacks = {}) {
     mediaPreviewWrap.innerHTML = parts.join("");
     mediaPreviewWrap.hidden = parts.length === 0;
 
+    mediaPreviewWrap.querySelectorAll("[data-rm-existing]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.rmExisting);
+        const [removed] = editingExistingMedia.splice(idx, 1);
+        if (removed && removed.path) removedExistingPaths.push(removed.path);
+        renderMediaPreview();
+      });
+    });
     mediaPreviewWrap.querySelectorAll("[data-rm-photo]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const idx = Number(btn.dataset.rmPhoto);
@@ -212,6 +245,9 @@ export function createGraceModule(state, callbacks = {}) {
       showToast("로그인 후 은혜 나눔을 작성할 수 있어요.");
       return;
     }
+    editingPostId = null;
+    if (writeTitleEl) writeTitleEl.textContent = "은혜 나누기";
+    if (submitBtn) submitBtn.textContent = "은혜 올리기";
     draftCategory = activeFilter !== "all" ? activeFilter : "word";
     draftMood = "";
     clearDraftPreviews();
@@ -224,8 +260,36 @@ export function createGraceModule(state, callbacks = {}) {
     if (contentInput) contentInput.focus();
   }
 
+  function openEditModal(post) {
+    if (!writeModal || !post) return;
+    if (!state.currentUser || !state.member) return;
+    clearDraftPreviews();
+    editingPostId = post.id;
+    if (writeTitleEl) writeTitleEl.textContent = "은혜 나눔 수정";
+    if (submitBtn) submitBtn.textContent = "수정 저장";
+    draftCategory = post.category || "word";
+    draftMood = post.mood || "";
+    const existing = Array.isArray(post.media_items) ? post.media_items : [];
+    editingExistingMedia = existing
+      .filter((m) => m && (m.type === "image" || m.type === "video") && m.path)
+      .map((m) => ({ ...m }));
+    const existingLink = existing.find((m) => m && (m.type === "youtube" || m.type === "link") && m.url);
+    if (existingLink && linkInput) {
+      linkInput.value = existingLink.url;
+      setLinkWrapOpen(true);
+    }
+    if (contentInput) contentInput.value = post.content || "";
+    setError("");
+    renderModalDraftChips();
+    renderMediaPreview();
+    writeModal.hidden = false;
+    if (typeof onModalOpened === "function") onModalOpened();
+    if (contentInput) contentInput.focus();
+  }
+
   function closeWriteModal() {
     if (!writeModal || isSubmitting) return;
+    editingPostId = null;
     clearDraftPreviews();
     writeModal.hidden = true;
   }
@@ -376,7 +440,11 @@ export function createGraceModule(state, callbacks = {}) {
           <button type="button" class="feed-comment-toggle-btn" data-toggle-comments="${escapeHtml(post.id)}" aria-expanded="${isCommentsOpen}">
             💬 댓글 ${comments.length}
           </button>
-          ${isMine ? `<button type="button" class="feed-delete-btn" data-del-post="${escapeHtml(post.id)}">삭제</button>` : ""}
+          ${isMine ? `
+            <div class="feed-owner-actions">
+              <button type="button" class="feed-edit-btn" data-edit-post="${escapeHtml(post.id)}">수정</button>
+              <button type="button" class="feed-delete-btn" data-del-post="${escapeHtml(post.id)}">삭제</button>
+            </div>` : ""}
         </div>
 
         ${isCommentsOpen ? `
@@ -556,6 +624,13 @@ export function createGraceModule(state, callbacks = {}) {
       });
     });
 
+    rootEl.querySelectorAll("[data-edit-post]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const post = posts.find((p) => p.id === btn.dataset.editPost);
+        if (post) openEditModal(post);
+      });
+    });
+
     rootEl.querySelectorAll("[data-del-post]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const postId = btn.dataset.delPost;
@@ -603,7 +678,8 @@ export function createGraceModule(state, callbacks = {}) {
   if (photoInput) {
     photoInput.addEventListener("change", () => {
       const files = Array.from(photoInput.files || []);
-      const remain = Math.max(0, 4 - draftPhotos.length);
+      const existingImgCount = editingExistingMedia.filter((m) => m.type === "image").length;
+      const remain = Math.max(0, 4 - existingImgCount - draftPhotos.length);
       if (files.length > remain) {
         showToast("사진은 최대 4장까지 첨부할 수 있어요.");
       }
@@ -662,7 +738,7 @@ export function createGraceModule(state, callbacks = {}) {
       setError("");
 
       try {
-        const mediaItems = [];
+        const mediaItems = editingPostId ? [...editingExistingMedia] : [];
         for (let i = 0; i < draftPhotos.length; i += 1) {
           submitBtn.textContent = `사진 올리는 중 (${i + 1}/${draftPhotos.length})...`;
           const uploaded = await uploadMediaFile(draftPhotos[i], {
@@ -682,20 +758,33 @@ export function createGraceModule(state, callbacks = {}) {
           });
         }
 
+        const wasEdit = Boolean(editingPostId);
+        const pathsToDelete = [...removedExistingPaths];
         submitBtn.textContent = "저장 중...";
-        await createGracePost({
-          userId: state.currentUser.id,
-          authorName: getUserDisplayName(state.currentUser, state.member),
-          category: draftCategory,
-          mood: draftMood,
-          content,
-          mediaItems
-        });
+        if (wasEdit) {
+          await updateGracePost(editingPostId, {
+            category: draftCategory,
+            mood: draftMood,
+            content,
+            mediaItems
+          });
+          if (pathsToDelete.length) await deleteMediaFiles(pathsToDelete);
+        } else {
+          await createGracePost({
+            userId: state.currentUser.id,
+            authorName: getUserDisplayName(state.currentUser, state.member),
+            category: draftCategory,
+            mood: draftMood,
+            content,
+            mediaItems
+          });
+        }
 
+        editingPostId = null;
         clearDraftPreviews();
         writeModal.hidden = true;
-        showToast("은혜 나눔을 올렸습니다! 🙏");
-        activeFilter = "all";
+        showToast(wasEdit ? "은혜 나눔을 수정했습니다." : "은혜 나눔을 올렸습니다! 🙏");
+        if (!wasEdit) activeFilter = "all";
         await refresh();
         if (typeof onGraceChanged === "function") onGraceChanged();
       } catch (err) {

@@ -3,18 +3,17 @@ import {
   formatKoreanDate,
   formatShortDate,
   formatRelativeTime,
-  getDdayLabel,
+  getEventCountdown,
   getInitials,
   getTodayLocalIso,
   showToast,
   calcStreakDays
-} from "./utils.js?v=17";
+} from "./utils.js?v=18";
 import {
   getRecord,
   hasAnyRecordActivity,
-  persistRecords,
-  saveQtReminder
-} from "./storage.js?v=17";
+  persistRecords
+} from "./storage.js?v=18";
 import {
   deleteQtRecordFromDb,
   getUserDisplayName,
@@ -25,48 +24,19 @@ import {
   updateGroupNotice,
   deleteGroupNotice,
   updateMyDisplayName,
-  fetchAllMembers,
-  upsertPushSubscriptionInDb,
-  updateReminderTimeInDb
-} from "./supabaseSync.js?v=17";
-import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=17";
+  fetchAllMembers
+} from "./supabaseSync.js?v=18";
 
-function formatKoreanTimeOption(timeStr) {
-  const safe = typeof timeStr === "string" && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : "07:00";
-  const [hStr, mStr] = safe.split(":");
-  const h = Number(hStr);
-  const period = h < 12 ? "오전" : "오후";
-  const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
-  return `${period} ${h12}:${mStr}`;
-}
-
-function buildReminderTimeOptions() {
-  const options = [];
-  for (let h = 5; h <= 23; h += 1) {
-    for (const m of [0, 30]) {
-      const val = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-      options.push({ value: val, label: formatKoreanTimeOption(val) });
-    }
-  }
-  return options;
-}
-
-const REMINDER_TIME_OPTIONS = buildReminderTimeOptions();
-
-function urlBase64ToUint8Array(base64String) {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; i += 1) outputArray[i] = rawData.charCodeAt(i);
-  return outputArray;
-}
+const ICON_PHONE = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"></rect><line x1="10.5" y1="18" x2="13.5" y2="18"></line></svg>`;
+const ICON_PIN = `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 0-2H8a1 1 0 0 0 0 2 1 1 0 0 1 1 1v3.76z"></path></svg>`;
+const ICON_CAL = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2.5"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
 
 export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks = {}) {
   const {
     onSignOut = null,
     onOpenInstallGuide = null,
     albumModule = null,
+    onNoticeChanged = null,
     onMemberNameUpdated = null,
     onNavigateForward = null
   } = callbacks;
@@ -128,8 +98,20 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
 
   function getAvailableMonths() {
     const set = new Set(state.qtEntries.map((e) => String(e.date || "").slice(0, 7)).filter((x) => /^\d{4}-\d{2}$/.test(x)));
-    if (!set.size) return ["2026-11", "2026-12"];
+    if (!set.size) return [getTodayLocalIso().slice(0, 7)];
     return [...set].sort();
+  }
+
+  function syncDefaultCalendarMonth() {
+    const months = getAvailableMonths();
+    const todayIso = getTodayLocalIso();
+    const todayYm = todayIso.slice(0, 7);
+    const exactIdx = months.indexOf(todayYm);
+    if (exactIdx !== -1) state.calendarMonthIndex = exactIdx;
+    else if (todayYm < months[0]) state.calendarMonthIndex = 0;
+    else state.calendarMonthIndex = months.length - 1;
+    const ym = months[state.calendarMonthIndex];
+    state.selectedCalendarDate = todayIso.startsWith(ym) ? todayIso : `${ym}-01`;
   }
 
   function getCurrentYm() {
@@ -230,19 +212,14 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       }
     }
 
-    const reminder = state.qtReminder || { enabled: false, time: "07:00" };
     const memberCount = (state.members || []).length;
     if (overviewProfileMetric) {
-      overviewProfileMetric.textContent = reminder.enabled
-        ? `알림 ${formatKoreanTimeOption(reminder.time)}`
-        : memberCount > 0
-          ? `멤버 ${memberCount}명`
-          : "알림 꺼짐";
+      overviewProfileMetric.textContent = memberCount > 0 ? `멤버 ${memberCount}명` : "내 정보";
     }
     if (overviewProfileSub) {
       const name = getUserDisplayName(state.currentUser, state.member);
       overviewProfileSub.textContent = state.currentUser
-        ? `${name}님 · 26년 남자반 · 알림 관리`
+        ? `${name}님 · 26년 남자반 · 앱 설치 안내`
         : "로그인하고 함께 시작하기";
     }
   }
@@ -560,24 +537,37 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       ? notices
           .map((n) => {
             const canEdit = uid && (n.user_id === uid || isLeader);
-            const dday = n.event_date ? getDdayLabel(n.event_date) : "";
+            const countdown = n.event_date ? getEventCountdown(n.event_date) : null;
+            const stripLeft = countdown
+              ? `
+                  ${n.is_pinned ? `<span class="home-notice-pin-pill">${ICON_PIN}고정</span>` : ""}
+                  <span class="home-notice-date-text">${ICON_CAL}${escapeHtml(countdown.fullDate)}</span>
+                `
+              : `
+                  ${n.is_pinned ? `<span class="home-notice-pin-pill">${ICON_PIN}고정</span>` : `<span class="home-notice-type-pill">안내사항</span>`}
+                  <span class="home-notice-date-text is-muted">${escapeHtml(formatRelativeTime(n.created_at))}</span>
+                `;
+            const ddayPill = countdown
+              ? `<span class="home-dday-pill${countdown.isSoon ? " is-soon" : countdown.isPast ? " is-past" : ""}">${escapeHtml(countdown.ddayLabel)}</span>`
+              : "";
             return `
-              <article class="paper-card notice-item-card${n.is_pinned ? " is-pinned" : ""}">
-                <div class="notice-card-head">
-                  <div class="notice-badges">
-                    ${n.is_pinned ? `<span class="notice-pin-badge">📌 고정</span>` : ""}
-                    ${n.event_date ? `<span class="notice-date-badge">${escapeHtml(dday)} · ${escapeHtml(formatShortDate(n.event_date))}</span>` : ""}
-                  </div>
-                  <span class="feed-time">${escapeHtml(formatRelativeTime(n.created_at))}</span>
+              <article class="home-notice-editorial is-detail${n.is_pinned ? " is-pinned" : ""}">
+                <div class="home-notice-top-strip">
+                  <div class="home-notice-top-left">${stripLeft}</div>
+                  ${ddayPill}
                 </div>
-                <h3 class="notice-card-title">${escapeHtml(n.title)}</h3>
-                <p class="feed-body-text">${escapeHtml(n.content)}</p>
+                <h3 class="home-notice-heading is-full">${escapeHtml(n.title)}</h3>
+                ${n.content ? `
+                  <div class="home-notice-divider" aria-hidden="true"></div>
+                  <div class="home-notice-body-box">
+                    <p class="home-notice-preview is-full">${escapeHtml(n.content)}</p>
+                  </div>` : ""}
                 <div class="notice-card-foot">
                   <span class="notice-author">작성: ${escapeHtml(n.author_name)}</span>
                   ${canEdit ? `
                     <div class="notice-actions">
-                      <button type="button" class="feed-comment-del-btn" data-edit-notice="${escapeHtml(n.id)}">수정</button>
-                      <button type="button" class="feed-comment-del-btn is-danger" data-del-notice="${escapeHtml(n.id)}">삭제</button>
+                      <button type="button" class="feed-edit-btn" data-edit-notice="${escapeHtml(n.id)}">수정</button>
+                      <button type="button" class="feed-delete-btn" data-del-notice="${escapeHtml(n.id)}">삭제</button>
                     </div>` : ""}
                 </div>
               </article>
@@ -624,40 +614,13 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
           renderNoticesView();
           renderOverviewCards();
           showToast("공지를 삭제했습니다.");
+          if (typeof onNoticeChanged === "function") onNoticeChanged();
         }
       });
     });
   }
 
-  // ---------- Profile & Members & Reminder ----------
-
-  async function subscribeWebPush(reminderTime) {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return { ok: false, reason: "unsupported" };
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      let sub = await reg.pushManager.getSubscription();
-      if (!sub) {
-        sub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-        });
-      }
-      const subJson = sub && typeof sub.toJSON === "function" ? sub.toJSON() : null;
-      const endpoint = subJson && subJson.endpoint;
-      const p256dh = subJson && subJson.keys && subJson.keys.p256dh;
-      const authKey = subJson && subJson.keys && subJson.keys.auth;
-      if (!endpoint || !p256dh || !authKey) return { ok: false, reason: "invalid" };
-      if (state.currentUser) {
-        const saved = await upsertPushSubscriptionInDb(state.currentUser.id, {
-          endpoint, p256dh, authKey, reminderTime, isEnabled: true
-        });
-        return { ok: saved };
-      }
-      return { ok: true };
-    } catch {
-      return { ok: false, reason: "error" };
-    }
-  }
+  // ---------- Profile & Members ----------
 
   function renderProfileView() {
     if (!profileRoot) return;
@@ -667,12 +630,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     const userEmail = (user && user.email) || "";
     const avatarBg = (member && member.avatar_color) || "#1B2A4A";
     const isLeader = Boolean(member && member.role === "leader");
-    const reminder = state.qtReminder || { enabled: false, time: "07:00" };
     const members = state.members || [];
-
-    const optionsHtml = REMINDER_TIME_OPTIONS.map(
-      (opt) => `<option value="${opt.value}"${opt.value === reminder.time ? " selected" : ""}>${escapeHtml(opt.label)}</option>`
-    ).join("");
 
     profileRoot.innerHTML = `
       <article class="paper-card profile-card">
@@ -714,25 +672,10 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       </article>
 
       <article class="paper-card profile-card">
-        <div class="reminder-header-row">
-          <div class="reminder-title-wrap">
-            <p class="card-eyebrow" style="margin-bottom:4px;">한구절 묵상 매일 알림</p>
-            <p class="reminder-subtitle">원하는 시간에 오늘의 말씀을 받아보세요</p>
-          </div>
-          <label class="reminder-toggle-switch" aria-label="한구절 묵상 매일 알림 켜기/끄기">
-            <input type="checkbox" id="qtReminderToggle"${reminder.enabled ? " checked" : ""} />
-            <span class="reminder-toggle-slider" aria-hidden="true"></span>
-          </label>
-        </div>
-
-        <div class="reminder-time-row">
-          <label class="reminder-time-label" for="qtReminderTimeSelect">알림 받을 시간</label>
-          <select id="qtReminderTimeSelect" class="reminder-time-select">${optionsHtml}</select>
-        </div>
-
-        <button type="button" id="openInstallGuideFromProfileBtn" class="profile-install-guide-btn">
+        <p class="card-eyebrow" style="margin-bottom:8px;">앱 사용 안내</p>
+        <button type="button" id="openInstallGuideFromProfileBtn" class="profile-install-guide-btn" style="margin-top:0;">
           <span class="profile-install-guide-left">
-            <span class="profile-install-guide-icon" aria-hidden="true">📱</span>
+            <span class="profile-install-guide-icon" aria-hidden="true">${ICON_PHONE}</span>
             <span class="profile-install-guide-label">홈 화면 추가 방법 안내</span>
           </span>
           <span class="profile-install-guide-chevron" aria-hidden="true">›</span>
@@ -763,51 +706,6 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
 
     const logoutBtn = document.getElementById("profileAuthActionBtn");
     if (logoutBtn) logoutBtn.addEventListener("click", () => { if (onSignOut) onSignOut(); });
-
-    const reminderToggle = document.getElementById("qtReminderToggle");
-    if (reminderToggle) {
-      reminderToggle.addEventListener("change", async () => {
-        const curTime = (state.qtReminder && state.qtReminder.time) || "07:00";
-        const nextEnabled = reminderToggle.checked;
-        if (!nextEnabled) {
-          state.qtReminder = { enabled: false, time: curTime };
-          saveQtReminder(state.qtReminder);
-          renderOverviewCards();
-          if (state.currentUser) await updateReminderTimeInDb(state.currentUser.id, { reminderTime: curTime, isEnabled: false });
-          showToast("알림을 껐습니다.");
-          return;
-        }
-        if ("Notification" in window) {
-          let perm = Notification.permission;
-          if (perm === "default") {
-            try { perm = await Notification.requestPermission(); } catch { perm = "denied"; }
-          }
-          if (perm !== "granted") {
-            reminderToggle.checked = false;
-            showToast("브라우저 설정에서 알림 권한을 허용해 주세요.");
-            return;
-          }
-        }
-        state.qtReminder = { enabled: true, time: curTime };
-        saveQtReminder(state.qtReminder);
-        renderOverviewCards();
-        await subscribeWebPush(curTime);
-        showToast(`매일 ${formatKoreanTimeOption(curTime)} 알림 시간을 저장했습니다.`);
-      });
-    }
-
-    const timeSelect = document.getElementById("qtReminderTimeSelect");
-    if (timeSelect) {
-      timeSelect.addEventListener("change", async () => {
-        const safeTime = timeSelect.value || "07:00";
-        const enabled = Boolean(state.qtReminder && state.qtReminder.enabled);
-        state.qtReminder = { enabled, time: safeTime };
-        saveQtReminder(state.qtReminder);
-        renderOverviewCards();
-        if (state.currentUser) await updateReminderTimeInDb(state.currentUser.id, { reminderTime: safeTime, isEnabled: enabled });
-        showToast(`알림 시간을 ${formatKoreanTimeOption(safeTime)}으로 변경했습니다.`);
-      });
-    }
 
     const installBtn = document.getElementById("openInstallGuideFromProfileBtn");
     if (installBtn && typeof onOpenInstallGuide === "function") {
@@ -909,6 +807,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
         notices = await fetchGroupNotices();
         renderNoticesView();
         renderOverviewCards();
+        if (typeof onNoticeChanged === "function") onNoticeChanged();
       } catch (err) {
         if (noticeError) {
           noticeError.textContent = (err && err.message) || "공지 저장에 실패했습니다.";
@@ -928,6 +827,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     renderNotesTab,
     showNotesMenu,
     openSection: (sec) => setActiveSection(sec),
+    syncDefaultCalendarMonth,
     refreshHubData,
     renderOverviewCards,
     closeNoticeModal,

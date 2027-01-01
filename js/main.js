@@ -1,4 +1,4 @@
-import { getTodayLocalIso, showToast } from "./utils.js?v=17";
+import { getTodayLocalIso, showToast } from "./utils.js?v=18";
 import {
   STORAGE_KEYS,
   readStorage,
@@ -6,20 +6,20 @@ import {
   loadAllRecords,
   loadQtReminder,
   saveQtReminder
-} from "./storage.js?v=17";
-import { createHomeModule } from "./home.js?v=17";
-import { createQtModule } from "./qt.js?v=17";
-import { createGraceModule } from "./grace.js?v=17";
-import { createPrayerModule } from "./prayer.js?v=17";
-import { createAlbumModule, createLightboxController } from "./album.js?v=17";
-import { createNotesModule } from "./notes.js?v=17";
-import { createAuthModule } from "./auth.js?v=17";
+} from "./storage.js?v=18";
+import { createHomeModule } from "./home.js?v=18";
+import { createQtModule } from "./qt.js?v=18";
+import { createGraceModule } from "./grace.js?v=18";
+import { createPrayerModule } from "./prayer.js?v=18";
+import { createAlbumModule, createLightboxController } from "./album.js?v=18";
+import { createNotesModule } from "./notes.js?v=18";
+import { createAuthModule } from "./auth.js?v=18";
 import {
   fetchUserQtRecords,
   fetchSharedQtDates,
   fetchAllMembers,
   fetchUserReminderSetting
-} from "./supabaseSync.js?v=17";
+} from "./supabaseSync.js?v=18";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -94,7 +94,10 @@ const lightbox = createLightboxController(state, {
 
 const albumModule = createAlbumModule(state, {
   onOpenLightbox: (opts) => lightbox.open(opts),
-  onAlbumSummaryChanged: () => notesModule.renderOverviewCards(),
+  onAlbumSummaryChanged: () => {
+    notesModule.renderOverviewCards();
+    homeModule.refresh({ force: true });
+  },
   onModalOpened: () => pushNavEntry("modal")
 });
 
@@ -110,6 +113,7 @@ const homeModule = createHomeModule(state, {
   },
   onOpenLightbox: (opts) => lightbox.open(opts),
   onPrayerToggled: () => prayerModule.refresh(),
+  onAlbumChanged: () => notesModule.refreshHubData(),
   onStartGraceWrite: () => {
     applyTab("grace");
     graceModule.openWriteModal();
@@ -131,7 +135,8 @@ const graceModule = createGraceModule(state, {
 });
 
 const prayerModule = createPrayerModule(state, {
-  onNavigateForward: (kind) => pushNavEntry(kind || "detail")
+  onNavigateForward: (kind) => pushNavEntry(kind || "detail"),
+  onPrayerChanged: () => homeModule.refresh({ force: true })
 });
 
 const qtModule = createQtModule(state, {
@@ -149,11 +154,13 @@ const notesModule = createNotesModule(
   },
   () => {
     qtModule.renderCurrentQt();
+    homeModule.refresh({ force: true });
   },
   {
     albumModule,
     onSignOut: () => authModule.signOut(),
     onOpenInstallGuide: () => openInstallGuideModal(),
+    onNoticeChanged: () => homeModule.refresh({ force: true }),
     onMemberNameUpdated: () => {
       graceModule.refresh();
       prayerModule.refresh();
@@ -266,10 +273,13 @@ let lastKnownTodayIso = getTodayLocalIso();
 function refreshIfDateChanged() {
   const nowIso = getTodayLocalIso();
   if (nowIso !== lastKnownTodayIso) {
+    const prevIso = lastKnownTodayIso;
     lastKnownTodayIso = nowIso;
     state.selectedCalendarDate = nowIso;
-    qtModule.renderCurrentQt();
+    notesModule.syncDefaultCalendarMonth();
+    qtModule.syncToTodayIfOnDate(prevIso);
     notesModule.renderNotesTab();
+    homeModule.refresh({ force: true });
   }
 }
 document.addEventListener("visibilitychange", () => {
@@ -387,6 +397,12 @@ function closeTopOpenModal() {
   return false;
 }
 
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (authOverlayEl && !authOverlayEl.hidden) return;
+  if (closeTopOpenModal()) e.preventDefault();
+});
+
 window.addEventListener("popstate", () => {
   if (authOverlayEl && !authOverlayEl.hidden) {
     return;
@@ -490,6 +506,7 @@ applyTheme(readStorage(STORAGE_KEYS.theme, "light"));
 applyFontSize(readStorage(STORAGE_KEYS.fontSize, "md"));
 applyTab("home", { pushHistory: false });
 qtModule.loadQtData(() => {
+  notesModule.syncDefaultCalendarMonth();
   notesModule.renderNotesTab();
   homeModule.render();
 });

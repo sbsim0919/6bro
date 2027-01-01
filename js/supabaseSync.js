@@ -1,5 +1,5 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=17";
-import { showToast } from "./utils.js?v=17";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=18";
+import { showToast } from "./utils.js?v=18";
 
 export const MEDIA_BUCKET = "sixbro-media";
 export const MAX_VIDEO_BYTES = 40 * 1024 * 1024; // 40MB
@@ -578,6 +578,25 @@ export async function createGracePost({
   return data;
 }
 
+export async function updateGracePost(postId, { category, mood = "", content, mediaItems = [] }) {
+  const sb = await getSupabase();
+  if (!sb || !postId) throw new Error("인터넷 연결을 확인해 주세요.");
+  const { data, error } = await sb
+    .from("grace_posts")
+    .update({
+      category,
+      mood: mood || "",
+      content: String(content || "").trim(),
+      media_items: Array.isArray(mediaItems) ? mediaItems : [],
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", postId)
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
 export async function upsertQtGracePost({
   userId,
   authorName,
@@ -754,6 +773,23 @@ export async function createPrayerRequest({ userId, authorName, content, isUrgen
       is_urgent: Boolean(isUrgent),
       status: "praying"
     })
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function updatePrayerRequest(prayerId, { content, isUrgent = false }) {
+  const sb = await getSupabase();
+  if (!sb || !prayerId) throw new Error("인터넷 연결을 확인해 주세요.");
+  const { data, error } = await sb
+    .from("prayer_requests")
+    .update({
+      content: String(content || "").trim(),
+      is_urgent: Boolean(isUrgent),
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", prayerId)
     .select("*")
     .single();
   if (error) throw error;

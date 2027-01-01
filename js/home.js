@@ -2,11 +2,12 @@ import {
   escapeHtml,
   formatShortDate,
   formatRelativeTime,
+  getEventCountdown,
   getInitials,
   getTodayLocalIso,
   calcStreakDays,
   showToast
-} from "./utils.js?v=17";
+} from "./utils.js?v=18";
 import {
   getUserDisplayName,
   fetchMonthQtCheckins,
@@ -15,8 +16,9 @@ import {
   fetchPrayerRequests,
   togglePrayerReaction,
   fetchAlbumItems,
+  deleteAlbumItem,
   createSignedMediaUrls
-} from "./supabaseSync.js?v=17";
+} from "./supabaseSync.js?v=18";
 
 const GRACE_CATEGORY_LABELS = {
   qt: "QT",
@@ -29,6 +31,14 @@ const GRACE_CATEGORY_LABELS = {
 
 const WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
 const HOME_REFRESH_COOLDOWN_MS = 15000;
+
+const ICON_SVG = {
+  sprout: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V11"></path><path d="M12 11C12 7 8.5 4.5 4 5c.5 4.5 3.5 7 8 6z"></path><path d="M12 13c0-4 3.5-6.5 8-6-.5 4.5-3.5 7-8 6z"></path></svg>`,
+  calendar: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2.5"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`,
+  bell: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>`,
+  copy: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`,
+  pin: `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 0-2H8a1 1 0 0 0 0 2 1 1 0 0 1 1 1v3.76z"></path></svg>`
+};
 
 function getTimeGreeting() {
   const hour = new Date().getHours();
@@ -44,30 +54,13 @@ function getKoreanWeekday(isoDate) {
   return WEEKDAYS_KO[d.getDay()] || "";
 }
 
-function parseEventCountdown(isoDate) {
-  if (!isoDate) return null;
-  const parts = String(isoDate).split("-").map(Number);
-  if (parts.length !== 3) return null;
-  const [y, m, d] = parts;
-  const target = new Date(y, m - 1, d);
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);
-  const ddayLabel =
-    diffDays === 0 ? "D-DAY" : diffDays > 0 ? `D-${diffDays}` : `D+${Math.abs(diffDays)}`;
-  return {
-    ddayLabel,
-    shortMd: `${m}/${d}`,
-    isSoon: diffDays >= 0 && diffDays <= 7
-  };
-}
-
 export function createHomeModule(state, callbacks = {}) {
   const {
     onGoTab = null,
     onOpenNotesSection = null,
     onOpenLightbox = null,
     onPrayerToggled = null,
+    onAlbumChanged = null,
     onStartGraceWrite = null,
     onStartPrayerWrite = null
   } = callbacks;
@@ -80,6 +73,7 @@ export function createHomeModule(state, callbacks = {}) {
 
   let todayCheckins = [];
   let allNotices = [];
+  let albumRawItems = [];
   let latestGraces = [];
   let latestPrayers = [];
   let latestPhotos = [];
@@ -124,6 +118,8 @@ export function createHomeModule(state, callbacks = {}) {
       const firstYt = media.find((m) => m.type === "youtube");
       entries.push({
         key: `album:${item.id}`,
+        id: item.id,
+        ownerId: item.user_id,
         source: "album",
         title: item.title || `#${item.album_tag || "모임"}`,
         caption: item.caption || "",
@@ -131,6 +127,8 @@ export function createHomeModule(state, callbacks = {}) {
         dateLabel: formatShortDate(item.taken_date || item.created_at),
         sortKey: String(item.created_at || item.taken_date || ""),
         media,
+        rawMedia: item.media_items || [],
+        comments: Array.isArray(item.comments) ? item.comments : [],
         thumbUrl: firstImg
           ? firstImg.url
           : firstYt
@@ -158,6 +156,8 @@ export function createHomeModule(state, callbacks = {}) {
       const firstYt = media.find((m) => m.type === "youtube");
       entries.push({
         key: `grace:${post.id}`,
+        id: post.id,
+        ownerId: post.user_id,
         source: "grace",
         title: GRACE_CATEGORY_LABELS[post.category] || "은혜 나눔",
         caption: post.content || "",
@@ -165,6 +165,8 @@ export function createHomeModule(state, callbacks = {}) {
         dateLabel: formatRelativeTime(post.created_at),
         sortKey: String(post.created_at || ""),
         media,
+        rawMedia: post.media_items || [],
+        comments: [],
         thumbUrl: firstImg
           ? firstImg.url
           : firstYt
@@ -184,6 +186,7 @@ export function createHomeModule(state, callbacks = {}) {
       lastFetchedAt = 0;
       todayCheckins = [];
       allNotices = [];
+      albumRawItems = [];
       latestGraces = [];
       latestPrayers = [];
       latestPhotos = [];
@@ -220,6 +223,7 @@ export function createHomeModule(state, callbacks = {}) {
 
       todayCheckins = (monthCheckins || []).filter((c) => c.qt_date === todayIso);
       allNotices = notices || [];
+      albumRawItems = albums || [];
 
       const safeGraces = graces || [];
       totalGraceCount = safeGraces.length;
@@ -238,12 +242,7 @@ export function createHomeModule(state, callbacks = {}) {
       latestPrayers = sortedPrayers.slice(0, 2);
 
       const rawPaths = [];
-      latestGraces.forEach((p) => {
-        (p.media_items || []).forEach((m) => {
-          if (m && (m.type === "image" || m.type === "video") && m.path) rawPaths.push(m.path);
-        });
-      });
-      (albums || []).forEach((a) => {
+      albumRawItems.forEach((a) => {
         (a.media_items || []).forEach((m) => {
           if (m && (m.type === "image" || m.type === "video") && m.path) rawPaths.push(m.path);
         });
@@ -260,7 +259,7 @@ export function createHomeModule(state, callbacks = {}) {
         signedUrls = { ...signedUrls, ...urlMap };
       }
 
-      const allMedia = buildAllMediaEntries(albums, safeGraces);
+      const allMedia = buildAllMediaEntries(albumRawItems, safeGraces);
       totalPhotoCount = allMedia.length;
       latestPhotos = allMedia.slice(0, 3);
 
@@ -280,34 +279,55 @@ export function createHomeModule(state, callbacks = {}) {
   }
 
   function renderNoticeCardHtml() {
+    const headerHtml = `
+      <div class="home-section-head">
+        <span class="home-section-label">${ICON_SVG.bell}공지 · 안내</span>
+        <button type="button" id="homeNoticeAllBtn" class="home-section-more-btn">
+          ${allNotices.length ? "전체 보기 ›" : "등록하기 ›"}
+        </button>
+      </div>
+    `;
+
     if (!allNotices.length) {
       return `
-        <button type="button" id="homeNoticeBtn" class="home-notice-bar is-empty">
-          <span class="home-notice-icon" aria-hidden="true">📢</span>
-          <span class="home-notice-title">공지 · 안내사항</span>
-          <span class="home-notice-sub-cta">등록하기 ›</span>
-        </button>
+        <section class="home-notice-section" aria-label="공지 및 안내사항">
+          ${headerHtml}
+          <button type="button" id="homeNoticeBtn" class="home-notice-editorial is-empty">
+            <span class="home-notice-empty-icon" aria-hidden="true">${ICON_SVG.bell}</span>
+            <span class="home-notice-empty-copy">등록된 공지 · 안내가 없어요</span>
+            <span class="home-notice-empty-cta">등록하기 ›</span>
+          </button>
+        </section>
       `;
     }
 
     const top = allNotices[0];
     const second = allNotices[1] || null;
-    const countdown = top.event_date ? parseEventCountdown(top.event_date) : null;
+    const countdown = top.event_date ? getEventCountdown(top.event_date) : null;
 
-    const tileHtml = countdown
+    const topStripLeft = countdown
       ? `
-          <div class="home-dday-tile${countdown.isSoon ? " is-soon" : ""}" aria-label="모임 ${escapeHtml(countdown.ddayLabel)} (${escapeHtml(countdown.shortMd)})">
-            <strong>${escapeHtml(countdown.ddayLabel)}</strong>
-            <span>${escapeHtml(countdown.shortMd)}</span>
-          </div>
+          ${top.is_pinned ? `<span class="home-notice-pin-pill">${ICON_SVG.pin}고정</span>` : ""}
+          <span class="home-notice-date-text">${ICON_SVG.calendar}${escapeHtml(countdown.fullDate)}</span>
         `
       : `
-          <div class="home-dday-tile is-general" aria-hidden="true">
-            <span>📢</span>
-          </div>
+          ${top.is_pinned ? `<span class="home-notice-pin-pill">${ICON_SVG.pin}고정</span>` : `<span class="home-notice-type-pill">안내사항</span>`}
+          <span class="home-notice-date-text is-muted">${escapeHtml(formatRelativeTime(top.created_at))}</span>
         `;
 
-    const pinLabel = top.is_pinned ? "📌 고정 공지" : "공지 · 안내";
+    const ddayPillHtml = countdown
+      ? `<span class="home-dday-pill${countdown.isSoon ? " is-soon" : countdown.isPast ? " is-past" : ""}">${escapeHtml(countdown.ddayLabel)}</span>`
+      : "";
+
+    const bodyBoxHtml = top.content
+      ? `
+          <div class="home-notice-divider" aria-hidden="true"></div>
+          <div class="home-notice-body-box">
+            <p class="home-notice-preview">${escapeHtml(top.content)}</p>
+          </div>
+        `
+      : "";
+
     const secondHtml = second
       ? `
           <div class="home-notice-second">
@@ -318,20 +338,18 @@ export function createHomeModule(state, callbacks = {}) {
       : "";
 
     return `
-      <button type="button" id="homeNoticeBtn" class="home-notice-card">
-        <div class="home-notice-top-row">
-          ${tileHtml}
-          <div class="home-notice-main">
-            <div class="home-notice-meta-row">
-              <span class="home-notice-pin">${pinLabel}</span>
-              <span class="home-notice-more">전체 보기 ›</span>
-            </div>
-            <h3 class="home-notice-heading">${escapeHtml(top.title)}</h3>
-            ${top.content ? `<p class="home-notice-preview">${escapeHtml(top.content)}</p>` : ""}
+      <section class="home-notice-section" aria-label="공지 및 안내사항">
+        ${headerHtml}
+        <button type="button" id="homeNoticeBtn" class="home-notice-editorial">
+          <div class="home-notice-top-strip">
+            <div class="home-notice-top-left">${topStripLeft}</div>
+            ${ddayPillHtml}
           </div>
-        </div>
-        ${secondHtml}
-      </button>
+          <h3 class="home-notice-heading">${escapeHtml(top.title)}</h3>
+          ${bodyBoxHtml}
+          ${secondHtml}
+        </button>
+      </section>
     `;
   }
 
@@ -480,7 +498,9 @@ export function createHomeModule(state, callbacks = {}) {
         : "형제";
     const avatarBg = (state.member && state.member.avatar_color) || "#1B2A4A";
     const streakDays = calcStreakDays(state.qtRecords || {});
-    const streakText = streakDays > 0 ? `🌱 연속 ${streakDays}일` : "🌱 오늘 묵상 시작";
+    const statusPillHtml = streakDays > 0
+      ? `${ICON_SVG.sprout}<span>연속 ${streakDays}일</span>`
+      : `${ICON_SVG.calendar}<span>묵상 달력 ›</span>`;
 
     const todayEntry = findTodayQtEntry();
     const todayRec = todayEntry && state.qtRecords ? state.qtRecords[todayEntry.date] : null;
@@ -489,10 +509,7 @@ export function createHomeModule(state, callbacks = {}) {
     const heroTitle = (todayEntry && todayEntry.title) || "오늘의 한구절 묵상";
     const heroRef = (todayEntry && (todayEntry.key_verse_ref || todayEntry.passage_ref)) || "";
     const heroVerse = (todayEntry && todayEntry.key_verse) || "말씀을 불러오고 있습니다...";
-    const checkinsText =
-      todayCheckins.length > 0
-        ? `함께 묵상 ${todayCheckins.length}명 ›`
-        : "오늘 첫 묵상 도전 ›";
+    const checkinsText = `함께 묵상 ${todayCheckins.length}명 ›`;
 
     let feedBodyHtml = "";
     if (activeFeedTab === "prayer") feedBodyHtml = renderPrayerPanelHtml();
@@ -508,13 +525,13 @@ export function createHomeModule(state, callbacks = {}) {
             <span class="home-greeting-sub">${escapeHtml(getTimeGreeting())}</span>
           </div>
         </div>
-        <span class="home-streak-pill">${streakText}</span>
+        <button type="button" id="homeStatusPillBtn" class="home-streak-pill${streakDays > 0 ? " is-active" : ""}" aria-label="함께 보는 묵상 달력 열기">${statusPillHtml}</button>
       </div>
 
       <article class="home-qt-hero">
         <div class="home-qt-top">
           <span class="home-qt-eyebrow">오늘의 말씀 · ${escapeHtml(shortToday)}${weekday ? ` (${weekday})` : ""}</span>
-          <button type="button" id="homeCheckinsBtn" class="home-qt-bros-pill" aria-label="함께 보는 묵상 달력 열기">${checkinsText}</button>
+          <button type="button" id="homeCheckinsBtn" class="home-qt-bros-pill" aria-label="함께 묵상한 형제 확인">${checkinsText}</button>
         </div>
         <h2 class="home-qt-title">${escapeHtml(heroTitle)}</h2>
         ${heroRef ? `<p class="home-qt-ref">${escapeHtml(heroRef)}</p>` : ""}
@@ -526,14 +543,14 @@ export function createHomeModule(state, callbacks = {}) {
             ${isTodayDone ? "오늘 묵상 완료 ✓ · 다시 보기" : "오늘 묵상하기 →"}
           </button>
           <button type="button" id="homeCopyVerseBtn" class="home-qt-copy-btn" aria-label="오늘의 한 구절 복사" title="구절 복사">
-            📋 복사
+            ${ICON_SVG.copy}<span>복사</span>
           </button>
         </div>
       </article>
 
       ${renderNoticeCardHtml()}
 
-      <section class="home-feed-section" aria-label="공동체 최근 소식">
+      <section class="paper-card home-feed-shell" aria-label="공동체 최근 소식">
         <div class="home-feed-switch" role="tablist" aria-label="최근 소식 선택">
           <button type="button" class="home-feed-tab-btn${activeFeedTab === "grace" ? " is-active" : ""}" data-home-feed-tab="grace" role="tab" aria-selected="${activeFeedTab === "grace"}">
             최근 은혜 <span class="home-tab-count">${totalGraceCount}</span>
@@ -546,7 +563,7 @@ export function createHomeModule(state, callbacks = {}) {
           </button>
         </div>
 
-        <div class="paper-card home-feed-card">
+        <div class="home-feed-body">
           ${feedBodyHtml}
         </div>
       </section>
@@ -557,6 +574,13 @@ export function createHomeModule(state, callbacks = {}) {
 
   function bindEvents(heroVerse, heroRef) {
     if (!rootEl) return;
+
+    const statusPillBtn = document.getElementById("homeStatusPillBtn");
+    if (statusPillBtn) {
+      statusPillBtn.addEventListener("click", () => {
+        if (typeof onOpenNotesSection === "function") onOpenNotesSection("calendar");
+      });
+    }
 
     const openQtBtn = document.getElementById("homeOpenQtBtn");
     if (openQtBtn) {
@@ -585,12 +609,13 @@ export function createHomeModule(state, callbacks = {}) {
       });
     }
 
+    const openNotices = () => {
+      if (typeof onOpenNotesSection === "function") onOpenNotesSection("notices");
+    };
+    const noticeAllBtn = document.getElementById("homeNoticeAllBtn");
+    if (noticeAllBtn) noticeAllBtn.addEventListener("click", openNotices);
     const noticeBtn = document.getElementById("homeNoticeBtn");
-    if (noticeBtn) {
-      noticeBtn.addEventListener("click", () => {
-        if (typeof onOpenNotesSection === "function") onOpenNotesSection("notices");
-      });
-    }
+    if (noticeBtn) noticeBtn.addEventListener("click", openNotices);
 
     rootEl.querySelectorAll("[data-home-feed-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -670,7 +695,29 @@ export function createHomeModule(state, callbacks = {}) {
           caption: entry.caption,
           authorName: entry.authorName,
           dateLabel: entry.dateLabel,
-          source: entry.source
+          source: entry.source,
+          albumId: entry.source === "album" ? entry.id : null,
+          ownerId: entry.ownerId,
+          comments: entry.comments,
+          onCommentChange(nextComments) {
+            entry.comments = nextComments;
+            const raw = albumRawItems.find((a) => a.id === entry.id);
+            if (raw) raw.comments = nextComments;
+          },
+          onDelete: entry.source === "album"
+            ? async () => {
+                if (!window.confirm("이 사진첩 게시물을 삭제할까요?")) return false;
+                const ok = await deleteAlbumItem(entry.id, entry.rawMedia);
+                if (ok) {
+                  showToast("삭제했습니다.");
+                  await refresh({ force: true });
+                  if (typeof onAlbumChanged === "function") onAlbumChanged();
+                } else {
+                  showToast("삭제에 실패했습니다.");
+                }
+                return ok;
+              }
+            : null
         });
       });
     });

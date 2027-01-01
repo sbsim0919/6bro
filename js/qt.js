@@ -5,15 +5,15 @@ import {
   showToast,
   calcStreakDays,
   getBskoreaPassageUrl
-} from "./utils.js?v=17";
-import { getRecord, updateRecord } from "./storage.js?v=17";
+} from "./utils.js?v=18";
+import { getRecord, updateRecord } from "./storage.js?v=18";
 import {
   scheduleQtUpsert,
   syncQtDailyCheckin,
   getUserDisplayName,
   upsertQtGracePost,
   deleteQtGracePost
-} from "./supabaseSync.js?v=17";
+} from "./supabaseSync.js?v=18";
 
 export function createQtModule(state, callbacks = {}) {
   const { onQtUpdated = null } = callbacks;
@@ -650,7 +650,7 @@ export function createQtModule(state, callbacks = {}) {
 
   async function loadQtData(onLoaded) {
     try {
-      const res = await fetch("data/qt_data.json?v=17");
+      const res = await fetch("data/qt_data.json?v=18");
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       state.qtEntries = Array.isArray(data.entries) ? data.entries : [];
@@ -668,7 +668,7 @@ export function createQtModule(state, callbacks = {}) {
 
       if (!init.isExactToday) {
         qtNoticeBanner.hidden = false;
-        qtNoticeBanner.textContent = `현재 수록된 묵상 기간(11~12월) 밖의 날짜(${init.todayIso})여서 가장 가까운 날짜를 먼저 보여드립니다.`;
+        qtNoticeBanner.textContent = `현재 수록된 묵상 기간(${formatLoadedPeriodLabel()}) 밖의 날짜(${init.todayIso})여서 가장 가까운 날짜를 먼저 보여드립니다.`;
       } else {
         qtNoticeBanner.hidden = true;
       }
@@ -704,13 +704,24 @@ export function createQtModule(state, callbacks = {}) {
     }
   });
 
+  function formatLoadedPeriodLabel() {
+    if (!state.qtEntries.length) return "";
+    const fmt = (iso) => {
+      const [y, m] = String(iso || "").split("-");
+      return y && m ? `${y}.${Number(m)}` : "";
+    };
+    const start = fmt(state.qtEntries[0].date);
+    const end = fmt(state.qtEntries[state.qtEntries.length - 1].date);
+    return start && end ? `${start}~${end}` : "";
+  }
+
   todayDateBtn.addEventListener("click", () => {
     if (!state.qtEntries.length) return;
     const init = findInitialDateIndex();
     state.currentDateIndex = init.index;
     qtNoticeBanner.hidden = init.isExactToday;
     if (!init.isExactToday) {
-      qtNoticeBanner.textContent = `오늘 날짜(${init.todayIso})가 수록 기간(11~12월) 밖이어서 가장 가까운 날짜로 이동했습니다.`;
+      qtNoticeBanner.textContent = `오늘 날짜(${init.todayIso})가 수록 기간(${formatLoadedPeriodLabel()}) 밖이어서 가장 가까운 날짜로 이동했습니다.`;
     }
     renderCurrentQt();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -738,6 +749,19 @@ export function createQtModule(state, callbacks = {}) {
         renderCurrentQt();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
+    },
+    syncToTodayIfOnDate(prevIso) {
+      if (!state.qtEntries.length) return;
+      const cur = state.qtEntries[state.currentDateIndex];
+      const todayIso = getTodayLocalIso();
+      if (cur && cur.date === prevIso) {
+        const nextIdx = state.qtEntries.findIndex((e) => e.date === todayIso);
+        if (nextIdx !== -1) {
+          state.currentDateIndex = nextIdx;
+          qtNoticeBanner.hidden = true;
+        }
+      }
+      renderCurrentQt();
     }
   };
 }
