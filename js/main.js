@@ -1,13 +1,14 @@
-import { getTodayLocalIso, showToast } from "./utils.js?v=20";
-import { STORAGE_KEYS, readStorage, writeStorage } from "./storage.js?v=20";
-import { createHomeModule } from "./home.js?v=20";
-import { createSermonModule } from "./sermon.js?v=20";
-import { createGraceModule } from "./grace.js?v=20";
-import { createPrayerModule } from "./prayer.js?v=20";
-import { createAlbumModule, createLightboxController } from "./album.js?v=20";
-import { createNotesModule } from "./notes.js?v=20";
-import { createAuthModule } from "./auth.js?v=20";
-import { fetchAllMembers } from "./supabaseSync.js?v=20";
+import { getTodayLocalIso, showToast, cancelConfirmDialog } from "./utils.js?v=21";
+import { STORAGE_KEYS, readStorage, writeStorage } from "./storage.js?v=21";
+import { createHomeModule } from "./home.js?v=21";
+import { createSermonModule } from "./sermon.js?v=21";
+import { createGraceModule } from "./grace.js?v=21";
+import { createPrayerModule } from "./prayer.js?v=21";
+import { createAlbumModule, createLightboxController } from "./album.js?v=21";
+import { createNotesModule } from "./notes.js?v=21";
+import { createAuthModule } from "./auth.js?v=21";
+import { createAudioPlayer } from "./audioPlayer.js?v=21";
+import { fetchAllMembers } from "./supabaseSync.js?v=21";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -83,6 +84,13 @@ const albumModule = createAlbumModule(state, {
   onModalOpened: () => pushNavEntry("modal")
 });
 
+const audioPlayer = createAudioPlayer({
+  onStateChange: () => {
+    homeModule.render();
+    sermonModule.render();
+  }
+});
+
 const sermonModule = createSermonModule(state, {
   onShareGraceFromSermon: (sermonContext) => {
     graceModule.openWriteModal({ sermonContext });
@@ -94,6 +102,8 @@ const sermonModule = createSermonModule(state, {
   onSermonChanged: () => {
     homeModule.refresh({ force: true });
   },
+  onPlaySermonAudio: (track) => audioPlayer.toggleSermon(track),
+  getAudioState: () => audioPlayer.getState(),
   onModalOpened: () => pushNavEntry("modal")
 });
 
@@ -107,6 +117,8 @@ const homeModule = createHomeModule(state, {
     sermonModule.openVideo(videoId, churchKey);
   },
   onEnsureSermonCatalog: (opts) => sermonModule.loadCatalog(opts),
+  onPlaySermonAudio: (track) => audioPlayer.toggleSermon(track),
+  getAudioState: () => audioPlayer.getState(),
   onOpenNotesSection: (section) => {
     applyTab("notes");
     notesModule.openSection(section);
@@ -367,8 +379,9 @@ if (installGuideBanner) {
   }
 }
 
-// 앱 내 뒤로 가기 제어: 모달 → 하위 화면 → 이전 탭 → 첫 화면(2초 내 재입력 시 종료)
+// 앱 내 뒤로 가기 제어: 확인 모달 → 모달 → 하위 화면 → 이전 탭 → 첫 화면(2초 내 재입력 시 종료)
 function closeTopOpenModal() {
+  if (cancelConfirmDialog()) return true;
   const lb = document.getElementById("mediaLightboxModal");
   if (lb && !lb.hidden) { lightbox.close(); return true; }
   if (installGuideModal && !installGuideModal.hidden) { closeInstallGuideModal(); return true; }
@@ -455,6 +468,7 @@ const authModule = createAuthModule(state, {
     else if (currentTab === "prayer") prayerModule.refresh();
   },
   onSignedOut() {
+    audioPlayer.close();
     state.members = [];
     tabHistory = ["home"];
     applyTab("home", { pushHistory: false });

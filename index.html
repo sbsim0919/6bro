@@ -10,12 +10,14 @@
   <title>6bro · 함께 나누는 말씀과 모임</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=20" />
-  <link rel="modulepreload" href="js/main.js?v=20" />
+  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="modulepreload" href="js/main.js?v=21" />
 </head>
 <body>
   <div class="app-shell">
@@ -24,8 +26,8 @@
       <div class="top-bar-inner">
         <div class="top-brand-group">
           <button type="button" id="brandHomeBtn" class="brand-home-btn" aria-label="6bro 홈 화면으로 이동" title="홈으로 이동">
-            <img src="assets/6bro-logo-light.png?v=20" alt="6bro" class="brand-logo logo-light" />
-            <img src="assets/6bro-logo-dark.png?v=20" alt="6bro" class="brand-logo logo-dark" />
+            <img src="assets/6bro-logo-light.png?v=21" alt="6bro" class="brand-logo logo-light" />
+            <img src="assets/6bro-logo-dark.png?v=21" alt="6bro" class="brand-logo logo-dark" />
           </button>
         </div>
 
@@ -49,18 +51,15 @@
       </div>
     </header>
 
-    <!-- 앱 설치 안내 배너 -->
+    <!-- 앱 설치 안내 슬림 바 -->
     <div class="top-utility-strip">
-      <div id="installGuideBanner" class="install-banner" role="region" aria-label="앱 설치 안내" hidden>
-        <div class="install-banner-main">
-          <span class="install-badge" aria-hidden="true">안내</span>
-          <span class="install-banner-text"><strong>홈 화면에 추가</strong>하면 매일 앱처럼 열 수 있어요</span>
-        </div>
+      <div id="installGuideBanner" class="install-banner is-slim-tip" role="region" aria-label="앱 설치 안내" hidden>
+        <span class="install-banner-text">홈 화면에 추가하면 앱처럼 바로 열려요</span>
         <div class="install-banner-actions">
-          <button type="button" id="installAppNowBtn" class="install-action-btn is-primary" hidden>바로 추가</button>
+          <button type="button" id="installAppNowBtn" class="install-action-btn is-primary" hidden>추가</button>
           <button type="button" id="installGuideOpenBtn" class="install-action-btn is-guide">방법 보기</button>
-          <button type="button" id="installDismissOnceBtn" class="install-action-btn">닫기</button>
-          <button type="button" id="installDismissForeverBtn" class="install-action-btn is-muted">앞으로 보지 않기</button>
+          <button type="button" id="installDismissOnceBtn" class="install-action-btn is-icon-close" aria-label="닫기" title="닫기">✕</button>
+          <button type="button" id="installDismissForeverBtn" class="install-action-btn is-muted" hidden>보지 않기</button>
         </div>
       </div>
     </div>
@@ -192,6 +191,29 @@
       </section>
     </main>
 
+    <!-- 글로벌 설교 음성 미니 플레이어 (분당우리교회 공식 MP3 백그라운드 재생) -->
+    <div id="globalAudioBar" class="global-audio-bar" role="region" aria-label="설교 음성 플레이어" hidden>
+      <div class="gab-top-row">
+        <div class="gab-meta">
+          <span class="gab-badge">음성 재생</span>
+          <strong id="gabTitle" class="gab-title">설교 말씀</strong>
+        </div>
+        <div class="gab-controls">
+          <button type="button" id="gabBack15Btn" class="gab-icon-btn" aria-label="15초 뒤로" title="15초 뒤로">-15</button>
+          <button type="button" id="gabPlayPauseBtn" class="gab-play-btn" aria-label="재생/일시정지">▶</button>
+          <button type="button" id="gabFwd15Btn" class="gab-icon-btn" aria-label="15초 앞으로" title="15초 앞으로">+15</button>
+          <button type="button" id="gabSpeedBtn" class="gab-speed-btn" aria-label="재생 속도 변경">1.0x</button>
+          <button type="button" id="gabCloseBtn" class="gab-close-btn" aria-label="플레이어 닫기">✕</button>
+        </div>
+      </div>
+      <div class="gab-progress-row">
+        <span id="gabCurTime" class="gab-time">0:00</span>
+        <input type="range" id="gabSeekRange" class="gab-seek-range" min="0" max="100" value="0" step="1" aria-label="재생 위치 조절" />
+        <span id="gabDurTime" class="gab-time">0:00</span>
+      </div>
+    </div>
+    <audio id="globalSermonAudio" preload="metadata" playsinline></audio>
+
     <!-- 하단 고정 네비게이션 바 (5탭: 홈 · 설교 · 은혜 · 기도 · 모임) -->
     <nav class="bottom-nav" role="tablist" aria-label="주요 메뉴">
       <div class="bottom-nav-track is-five">
@@ -278,8 +300,8 @@
   <div id="authScreenOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-label="6bro 로그인 및 회원가입" hidden>
     <div class="auth-card">
       <div class="auth-brand-wrap">
-        <img src="assets/6bro-logo-light.png?v=20" alt="6bro" class="auth-logo logo-light" />
-        <img src="assets/6bro-logo-dark.png?v=20" alt="6bro" class="auth-logo logo-dark" />
+        <img src="assets/6bro-logo-light.png?v=21" alt="6bro" class="auth-logo logo-light" />
+        <img src="assets/6bro-logo-dark.png?v=21" alt="6bro" class="auth-logo logo-dark" />
         <p class="auth-subtitle auth-verse">"내가 그리스도를 본받는 자가 된 것 같이 너희는 나를 본받는 자가 되라"<span class="auth-verse-ref">고린도전서 11:1</span></p>
       </div>
 
@@ -662,8 +684,20 @@
     </div>
   </div>
 
+  <!-- 6bro 전용 확인 모달 (브라우저 기본 window.confirm 대체) -->
+  <div id="appConfirmModal" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="appConfirmTitle" aria-describedby="appConfirmMessage" hidden>
+    <div class="modal-card app-confirm-card">
+      <h2 id="appConfirmTitle" class="modal-title">확인</h2>
+      <p id="appConfirmMessage" class="modal-desc app-confirm-msg"></p>
+      <div class="modal-actions app-confirm-actions">
+        <button type="button" id="appConfirmCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="appConfirmOkBtn" class="modal-btn modal-btn-primary">확인</button>
+      </div>
+    </div>
+  </div>
+
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=20"></script>
+  <script type="module" src="js/main.js?v=21"></script>
 </body>
 </html>

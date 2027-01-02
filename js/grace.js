@@ -6,8 +6,9 @@ import {
   extractYoutubeVideoId,
   parseSafeWebUrl,
   formatNamesSummary,
-  showToast
-} from "./utils.js?v=20";
+  showToast,
+  showConfirmDialog
+} from "./utils.js?v=21";
 import {
   getUserDisplayName,
   fetchGracePosts,
@@ -20,7 +21,9 @@ import {
   deleteGraceComment,
   uploadMediaFile,
   createSignedMediaUrls
-} from "./supabaseSync.js?v=20";
+} from "./supabaseSync.js?v=21";
+
+const ICON_EMPTY_GRACE = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"></path><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"></path></svg>`;
 
 const GRACE_CATEGORIES = [
   { key: "all", label: "전체" },
@@ -534,7 +537,7 @@ export function createGraceModule(state, callbacks = {}) {
   function render() {
     if (!rootEl) return;
     if (!state.authReady) {
-      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">은혜 나눔을 불러오고 있습니다...</p></div>`;
+      rootEl.innerHTML = `<div class="paper-card skel-card" aria-busy="true"><div class="skel-line is-short"></div><div class="skel-line is-full"></div><div class="skel-line is-med"></div></div>`;
       return;
     }
     if (!state.currentUser || !state.member) {
@@ -551,11 +554,11 @@ export function createGraceModule(state, callbacks = {}) {
 
     let bodyHtml = "";
     if (isLoading && !posts.length) {
-      bodyHtml = `<div class="paper-card"><p class="card-body" style="margin:0;">은혜 나눔을 불러오고 있습니다...</p></div>`;
+      bodyHtml = `<div class="paper-card skel-card" aria-busy="true"><div class="skel-line is-short"></div><div class="skel-line is-full"></div><div class="skel-line is-med"></div></div>`;
     } else if (!posts.length) {
       bodyHtml = `
         <div class="paper-card sixbro-empty-card">
-          <p class="sixbro-empty-icon" aria-hidden="true">✨</p>
+          <div class="sixbro-empty-icon-svg" aria-hidden="true">${ICON_EMPTY_GRACE}</div>
           <p class="sixbro-empty-title">아직 나눠진 은혜 글이 없어요</p>
           <p class="sixbro-empty-desc">위 ‘+ 은혜 나누기’ 버튼으로<br />오늘 받은 은혜와 감사를 가볍게 나눠보세요.</p>
         </div>
@@ -700,7 +703,13 @@ export function createGraceModule(state, callbacks = {}) {
         const postId = btn.dataset.delPost;
         const post = posts.find((p) => p.id === postId);
         if (!post) return;
-        if (!window.confirm("이 은혜 나눔 글을 삭제할까요?")) return;
+        const confirmed = await showConfirmDialog({
+          title: "은혜 나눔 삭제",
+          message: "이 은혜 나눔 글을 삭제할까요?",
+          confirmText: "삭제",
+          danger: true
+        });
+        if (!confirmed) return;
         const ok = await deleteGracePost(postId, post.media_items || []);
         if (ok) {
           if (post.category === "qt" && post.qt_date && state.sharedQtDates instanceof Set) {

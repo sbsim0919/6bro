@@ -5,8 +5,9 @@ import {
   getTodayLocalIso,
   extractYoutubeVideoId,
   formatFileSize,
-  showToast
-} from "./utils.js?v=20";
+  showToast,
+  showConfirmDialog
+} from "./utils.js?v=21";
 import {
   getUserDisplayName,
   fetchAlbumItems,
@@ -18,7 +19,9 @@ import {
   uploadMediaFile,
   createSignedMediaUrls,
   MAX_VIDEO_BYTES
-} from "./supabaseSync.js?v=20";
+} from "./supabaseSync.js?v=21";
+
+const ICON_EMPTY_ALBUM = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 15l-4.5-4.5L6 20"></path></svg>`;
 
 const ALBUM_TAGS = ["모임", "제자훈련", "식사/교제", "수련회/야외", "일상"];
 
@@ -512,11 +515,11 @@ export function createAlbumModule(state, callbacks = {}) {
 
     let gridHtml = "";
     if (isLoading && !allEntries.length) {
-      gridHtml = `<div class="paper-card"><p class="card-body" style="margin:0;">사진첩을 불러오고 있습니다...</p></div>`;
+      gridHtml = `<div class="paper-card skel-card" aria-busy="true"><div class="skel-grid-3"><div class="skel-square"></div><div class="skel-square"></div><div class="skel-square"></div></div></div>`;
     } else if (!filtered.length) {
       gridHtml = `
         <div class="paper-card sixbro-empty-card">
-          <p class="sixbro-empty-icon" aria-hidden="true">📸</p>
+          <div class="sixbro-empty-icon-svg" aria-hidden="true">${ICON_EMPTY_ALBUM}</div>
           <p class="sixbro-empty-title">아직 올라온 사진·영상이 없어요</p>
           <p class="sixbro-empty-desc">위 ‘+ 올리기’ 버튼으로 모임과 제자훈련의<br />소중한 추억을 함께 모아 보세요.</p>
         </div>
@@ -607,7 +610,13 @@ export function createAlbumModule(state, callbacks = {}) {
           },
           onDelete: entry.source === "album"
             ? async () => {
-                if (!window.confirm("이 사진첩 게시물을 삭제할까요?")) return false;
+                const confirmed = await showConfirmDialog({
+                  title: "사진 삭제",
+                  message: "이 사진첩 게시물을 삭제할까요?",
+                  confirmText: "삭제",
+                  danger: true
+                });
+                if (!confirmed) return false;
                 const ok = await deleteAlbumItem(entry.id, entry.rawMedia);
                 if (ok) {
                   showToast("삭제했습니다.");

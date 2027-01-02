@@ -328,3 +328,82 @@ export function showToast(message) {
     }, 200);
   }, 2400);
 }
+
+export function formatAudioTime(seconds) {
+  const s = Math.max(0, Math.floor(Number(seconds) || 0));
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const secs = s % 60;
+  if (hrs > 0) {
+    return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+  return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
+let pendingConfirmResolve = null;
+let confirmBound = false;
+
+function finishConfirm(result) {
+  const modal = document.getElementById("appConfirmModal");
+  if (modal) modal.hidden = true;
+  const resolve = pendingConfirmResolve;
+  pendingConfirmResolve = null;
+  if (typeof resolve === "function") resolve(Boolean(result));
+}
+
+export function isConfirmDialogOpen() {
+  const modal = document.getElementById("appConfirmModal");
+  return Boolean(modal && !modal.hidden);
+}
+
+export function cancelConfirmDialog() {
+  if (!isConfirmDialogOpen()) return false;
+  finishConfirm(false);
+  return true;
+}
+
+export function showConfirmDialog({
+  title = "삭제할까요?",
+  message = "",
+  confirmText = "삭제하기",
+  cancelText = "취소",
+  danger = true
+} = {}) {
+  const modal = document.getElementById("appConfirmModal");
+  const titleEl = document.getElementById("appConfirmTitle");
+  const msgEl = document.getElementById("appConfirmMessage");
+  const okBtn = document.getElementById("appConfirmOkBtn");
+  const cancelBtn = document.getElementById("appConfirmCancelBtn");
+
+  if (!modal || !okBtn || !cancelBtn) {
+    return Promise.resolve(window.confirm(message || title));
+  }
+
+  if (!confirmBound) {
+    confirmBound = true;
+    okBtn.addEventListener("click", () => finishConfirm(true));
+    cancelBtn.addEventListener("click", () => finishConfirm(false));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) finishConfirm(false);
+    });
+  }
+
+  if (pendingConfirmResolve) {
+    finishConfirm(false);
+  }
+
+  if (titleEl) titleEl.textContent = title;
+  if (msgEl) {
+    msgEl.textContent = message;
+    msgEl.hidden = !message;
+  }
+  okBtn.textContent = confirmText;
+  okBtn.classList.toggle("is-danger-confirm", Boolean(danger));
+  cancelBtn.textContent = cancelText;
+  modal.hidden = false;
+  okBtn.focus();
+
+  return new Promise((resolve) => {
+    pendingConfirmResolve = resolve;
+  });
+}

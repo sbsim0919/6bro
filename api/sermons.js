@@ -2,6 +2,7 @@
 const WERYE_CHANNEL_ID = "UCINmK9L5wSr22QN8hpj8S_Q";
 const WERYE_SUNDAY_PLAYLIST_ID = "PLwv06T11w0Tcn_w2fkX3gNYO1_tL-j4SZ";
 const BUNDANG_CHANNEL_ID = "UCBh3Qv-rKu6ZDxEcrio70Hw";
+const BUNDANG_PODCAST_RSS = "https://anchor.fm/s/107528688/podcast/rss";
 
 const FETCH_HEADERS = {
   "User-Agent":
@@ -74,7 +75,8 @@ const FALLBACK_SERMONS = {
       preacher: "이찬수 목사",
       passageRef: "시편 90:12-17",
       sermonDate: "2026-12-31",
-      thumbnailUrl: "https://i.ytimg.com/vi/LcOrzbCzJWU/hqdefault.jpg"
+      thumbnailUrl: "https://i.ytimg.com/vi/LcOrzbCzJWU/hqdefault.jpg",
+      audioUrl: "https://anchor.fm/s/107528688/podcast/play/132723538/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-11-31%2F53d95fda-e0ec-b421-f56c-dc7517b3e747.mp3"
     },
     {
       videoId: "tEZ87es9c3M",
@@ -85,7 +87,8 @@ const FALLBACK_SERMONS = {
       preacher: "이찬수 목사",
       passageRef: "시편 90:1-12",
       sermonDate: "2026-12-27",
-      thumbnailUrl: "https://i.ytimg.com/vi/tEZ87es9c3M/hqdefault.jpg"
+      thumbnailUrl: "https://i.ytimg.com/vi/tEZ87es9c3M/hqdefault.jpg",
+      audioUrl: "https://anchor.fm/s/107528688/podcast/play/132319657/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-11-27%2Fc0d0a04d-c2fd-d7ba-2a3b-7773f0395b97.mp3"
     },
     {
       videoId: "sE91F-hgB1g",
@@ -96,7 +99,8 @@ const FALLBACK_SERMONS = {
       preacher: "이찬수 목사",
       passageRef: "사무엘상 21:10-15",
       sermonDate: "2026-12-20",
-      thumbnailUrl: "https://i.ytimg.com/vi/sE91F-hgB1g/hqdefault.jpg"
+      thumbnailUrl: "https://i.ytimg.com/vi/sE91F-hgB1g/hqdefault.jpg",
+      audioUrl: ""
     },
     {
       videoId: "WBhlQXpTyQM",
@@ -107,7 +111,8 @@ const FALLBACK_SERMONS = {
       preacher: "이찬수 목사",
       passageRef: "사무엘상 21:1-9",
       sermonDate: "2026-12-13",
-      thumbnailUrl: "https://i.ytimg.com/vi/WBhlQXpTyQM/hqdefault.jpg"
+      thumbnailUrl: "https://i.ytimg.com/vi/WBhlQXpTyQM/hqdefault.jpg",
+      audioUrl: ""
     }
   ]
 };
@@ -368,16 +373,66 @@ function mergeAndSortSermons(liveList, fallbackList, limit = 8) {
     .slice(0, limit);
 }
 
+function normalizeMatchKey(str) {
+  return String(str || "")
+    .replace(/\([^)]*\)/g, "")
+    .replace(/[^가-힣a-zA-Z0-9]/g, "")
+    .toLowerCase();
+}
+
+function parsePodcastAudioItems(xmlText) {
+  const items = [];
+  const blocks = String(xmlText || "").split("<item>").slice(1);
+  for (const raw of blocks.slice(0, 30)) {
+    const itemXml = raw.split("</item>")[0] || "";
+    const titleMatch = itemXml.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/);
+    const encMatch = itemXml.match(/<enclosure[^>]+url="([^"]+)"/i);
+    if (!titleMatch || !encMatch) continue;
+    const rawTitle = decodeXmlEntities(titleMatch[1].trim());
+    const audioUrl = decodeXmlEntities(encMatch[1].trim());
+    if (!/^https?:\/\//i.test(audioUrl)) continue;
+    const sermonDate = extractIsoDate(rawTitle, "");
+    const parts = rawTitle.split("|").map((p) => p.trim()).filter(Boolean);
+    const cleanTitle = (parts[1] || parts[0] || rawTitle).replace(/\([^)]*\)/g, "").trim();
+    items.push({
+      sermonDate,
+      titleKey: normalizeMatchKey(cleanTitle),
+      audioUrl
+    });
+  }
+  return items;
+}
+
+function attachBundangAudioUrls(sermons, podcastItems) {
+  if (!Array.isArray(sermons) || !sermons.length) return sermons;
+  const byDate = new Map();
+  const byTitle = new Map();
+  (podcastItems || []).forEach((p) => {
+    if (p.sermonDate && !byDate.has(p.sermonDate)) byDate.set(p.sermonDate, p.audioUrl);
+    if (p.titleKey && !byTitle.has(p.titleKey)) byTitle.set(p.titleKey, p.audioUrl);
+  });
+
+  return sermons.map((s) => {
+    const matched =
+      (s.sermonDate && byDate.get(s.sermonDate)) ||
+      byTitle.get(normalizeMatchKey(s.title)) ||
+      s.audioUrl ||
+      "";
+    return { ...s, audioUrl: matched };
+  });
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "public, s-maxage=1800, stale-while-revalidate=86400");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
 
   try {
-    const [weryeChXml, weryePlXml, bundangChXml, bundangSearch] = await Promise.all([
+    const [weryeChXml, weryePlXml, bundangChXml, bundangSearch, bundangPodcastXml] = await Promise.all([
       fetchTextWithTimeout(`https://www.youtube.com/feeds/videos.xml?channel_id=${WERYE_CHANNEL_ID}`),
       fetchTextWithTimeout(`https://www.youtube.com/feeds/videos.xml?playlist_id=${WERYE_SUNDAY_PLAYLIST_ID}`),
       fetchTextWithTimeout(`https://www.youtube.com/feeds/videos.xml?channel_id=${BUNDANG_CHANNEL_ID}`),
-      fetchBundangSearchItems()
+      fetchBundangSearchItems(),
+      fetchTextWithTimeout(BUNDANG_PODCAST_RSS, 6500)
     ]);
 
     const weryeLive = [
@@ -390,8 +445,12 @@ module.exports = async function handler(req, res) {
       ...bundangSearch.map((e) => parseBundangItem(e))
     ].filter(Boolean);
 
+    const podcastItems = parsePodcastAudioItems(bundangPodcastXml);
     const werye = mergeAndSortSermons(weryeLive, FALLBACK_SERMONS.werye, 8);
-    const bundang = mergeAndSortSermons(bundangLive, FALLBACK_SERMONS.bundang, 8);
+    const bundang = attachBundangAudioUrls(
+      mergeAndSortSermons(bundangLive, FALLBACK_SERMONS.bundang, 8),
+      podcastItems
+    );
 
     return res.status(200).json({
       ok: true,

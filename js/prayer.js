@@ -4,8 +4,9 @@ import {
   formatShortDate,
   getInitials,
   formatNamesSummary,
-  showToast
-} from "./utils.js?v=20";
+  showToast,
+  showConfirmDialog
+} from "./utils.js?v=21";
 import {
   getUserDisplayName,
   fetchAllMembers,
@@ -20,7 +21,10 @@ import {
   togglePrayerReaction,
   addPrayerComment,
   deletePrayerComment
-} from "./supabaseSync.js?v=20";
+} from "./supabaseSync.js?v=21";
+
+const ICON_EMPTY_PRAYER = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`;
+const ICON_EMPTY_ANSWERED = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
 
 export function createPrayerModule(state, callbacks = {}) {
   const { onNavigateForward = null, onPrayerChanged = null } = callbacks;
@@ -420,7 +424,7 @@ export function createPrayerModule(state, callbacks = {}) {
       ? memberPrayers.map(renderPrayerCardHtml).join("")
       : `
           <div class="paper-card sixbro-empty-card">
-            <p class="sixbro-empty-icon" aria-hidden="true">🙏</p>
+            <div class="sixbro-empty-icon-svg" aria-hidden="true">${ICON_EMPTY_PRAYER}</div>
             <p class="sixbro-empty-title">아직 수시 기도제목이 없어요</p>
             <p class="sixbro-empty-desc">${isMe ? "이번 주나 긴급하게 함께 기도할 제목이 있다면 올려보세요." : "고정 기도제목으로 계속 함께 기도해 주세요!"}</p>
           </div>
@@ -471,11 +475,11 @@ export function createPrayerModule(state, callbacks = {}) {
 
     let bodyHtml = "";
     if (isLoading && !prayers.length && !pinnedPrayers.length) {
-      bodyHtml = `<div class="paper-card"><p class="card-body" style="margin:0;">기도제목을 불러오고 있습니다...</p></div>`;
+      bodyHtml = `<div class="paper-card skel-card" aria-busy="true"><div class="skel-line is-short"></div><div class="skel-line is-full"></div><div class="skel-line is-med"></div></div>`;
     } else if (!list.length) {
       bodyHtml = `
         <div class="paper-card sixbro-empty-card">
-          <p class="sixbro-empty-icon" aria-hidden="true">${activeStatusFilter === "answered" ? "🎉" : "🙏"}</p>
+          <div class="sixbro-empty-icon-svg" aria-hidden="true">${activeStatusFilter === "answered" ? ICON_EMPTY_ANSWERED : ICON_EMPTY_PRAYER}</div>
           <p class="sixbro-empty-title">${activeStatusFilter === "answered" ? "아직 기록된 응답 간증이 없어요" : "아직 올라온 기도제목이 없어요"}</p>
           <p class="sixbro-empty-desc">${activeStatusFilter === "answered" ? "응답받은 기도가 있다면 ‘응답됨 기록’으로 함께 기뻐해요!" : "위 ‘+ 기도제목’ 버튼으로 함께 기도할 제목을 나눠주세요."}</p>
         </div>
@@ -516,7 +520,7 @@ export function createPrayerModule(state, callbacks = {}) {
   function render() {
     if (!rootEl) return;
     if (!state.authReady) {
-      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">기도 나눔을 불러오고 있습니다...</p></div>`;
+      rootEl.innerHTML = `<div class="paper-card skel-card" aria-busy="true"><div class="skel-line is-short"></div><div class="skel-line is-full"></div><div class="skel-line is-med"></div></div>`;
       return;
     }
     if (!state.currentUser || !state.member) {
@@ -688,7 +692,13 @@ export function createPrayerModule(state, callbacks = {}) {
     rootEl.querySelectorAll("[data-del-prayer]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const prayerId = btn.dataset.delPrayer;
-        if (!window.confirm("이 기도제목을 삭제할까요?")) return;
+        const confirmed = await showConfirmDialog({
+          title: "기도제목 삭제",
+          message: "이 기도제목을 삭제할까요?",
+          confirmText: "삭제",
+          danger: true
+        });
+        if (!confirmed) return;
         const ok = await deletePrayerRequest(prayerId);
         if (ok) {
           prayers = prayers.filter((x) => x.id !== prayerId);

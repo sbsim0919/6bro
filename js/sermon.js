@@ -7,8 +7,9 @@ import {
   getInitials,
   extractYoutubeVideoId,
   getBskoreaPassageUrl,
-  showToast
-} from "./utils.js?v=20";
+  showToast,
+  showConfirmDialog
+} from "./utils.js?v=21";
 import {
   getUserDisplayName,
   fetchAutoSermons,
@@ -19,7 +20,7 @@ import {
   addSermonComment,
   deleteSermonComment,
   fetchGracePosts
-} from "./supabaseSync.js?v=20";
+} from "./supabaseSync.js?v=21";
 
 const CHURCH_LABELS = {
   werye: "WE례교회",
@@ -35,6 +36,8 @@ const DEFAULT_PREACHERS = {
 
 const ICON_PLAY = `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"></path></svg>`;
 const ICON_SPARK = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path></svg>`;
+const ICON_HEADPHONE = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>`;
+const ICON_PAUSE = `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`;
 
 function parseVideoIdInput(raw) {
   const s = String(raw || "").trim();
@@ -50,6 +53,8 @@ export function createSermonModule(state, callbacks = {}) {
     onShareGraceFromSermon = null,
     onGoGraceTab = null,
     onSermonChanged = null,
+    onPlaySermonAudio = null,
+    getAudioState = null,
     onModalOpened = null
   } = callbacks;
 
@@ -289,6 +294,9 @@ export function createSermonModule(state, callbacks = {}) {
     const bskoreaUrl = sermon.passageRef ? getBskoreaPassageUrl(sermon.passageRef) : "";
     const comments = commentsByVideo.get(sermon.videoId) || [];
     const linkedGraces = gracesByVideo.get(sermon.videoId) || [];
+    const audioState = typeof getAudioState === "function" ? getAudioState() : { isOpen: false, isPlaying: false, videoId: "" };
+    const isAudioActive = Boolean(sermon.audioUrl && audioState.isOpen && audioState.videoId === sermon.videoId);
+    const isAudioPlaying = Boolean(isAudioActive && audioState.isPlaying);
 
     const playerHtml = isPlaying
       ? `
@@ -380,6 +388,13 @@ export function createSermonModule(state, callbacks = {}) {
           ` : ""}
 
           ${sermon.note ? `<p class="sermon-recommender-note">${escapeHtml(sermon.note)}</p>` : ""}
+
+          ${sermon.audioUrl ? `
+            <button type="button" id="playSermonAudioBtn" class="sermon-audio-btn${isAudioPlaying ? " is-playing" : ""}">
+              ${isAudioPlaying ? ICON_PAUSE : ICON_HEADPHONE}
+              <span>${isAudioPlaying ? "음성 일시정지" : isAudioActive ? "음성 이어듣기" : "음성 듣기 (화면 꺼짐 가능)"}</span>
+            </button>
+          ` : ""}
 
           <div class="sermon-action-row">
             <button type="button" id="shareSermonGraceBtn" class="sermon-share-grace-btn">
@@ -489,7 +504,12 @@ export function createSermonModule(state, callbacks = {}) {
       </div>
 
       ${isLoading && !currentSermon
-        ? `<div class="paper-card"><p class="card-body" style="margin:0;">최신 주일설교 말씀을 불러오고 있습니다...</p></div>`
+        ? `<div class="paper-card skel-card" aria-busy="true" aria-label="설교 말씀 불러오는 중">
+             <div class="skel-thumb"></div>
+             <div class="skel-line is-short"></div>
+             <div class="skel-line is-title"></div>
+             <div class="skel-line is-med"></div>
+           </div>`
         : renderFeaturedSermonHtml(currentSermon)}
 
       ${renderArchiveListHtml(list, currentSermon ? currentSermon.videoId : "")}
@@ -537,6 +557,21 @@ export function createSermonModule(state, callbacks = {}) {
         }
       });
     });
+
+    const audioBtn = document.getElementById("playSermonAudioBtn");
+    if (audioBtn && currentSermon && currentSermon.audioUrl) {
+      audioBtn.addEventListener("click", () => {
+        if (typeof onPlaySermonAudio === "function") {
+          onPlaySermonAudio({
+            videoId: currentSermon.videoId,
+            title: currentSermon.title,
+            preacher: currentSermon.preacher,
+            churchName: currentSermon.churchName,
+            audioUrl: currentSermon.audioUrl
+          });
+        }
+      });
+    }
 
     const shareBtn = document.getElementById("shareSermonGraceBtn");
     if (shareBtn && currentSermon) {
@@ -630,7 +665,13 @@ export function createSermonModule(state, callbacks = {}) {
   if (deleteEntryBtn) {
     deleteEntryBtn.addEventListener("click", async () => {
       if (!editingManualEntry || isSubmitting) return;
-      if (!window.confirm("직접 등록한 이 설교 항목을 삭제할까요?")) return;
+      const confirmed = await showConfirmDialog({
+        title: "설교 삭제",
+        message: "직접 등록한 이 설교 항목을 삭제할까요?",
+        confirmText: "삭제",
+        danger: true
+      });
+      if (!confirmed) return;
       isSubmitting = true;
       deleteEntryBtn.disabled = true;
       try {

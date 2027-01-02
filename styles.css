@@ -8959,3 +8959,624 @@ html[data-theme="dark"] .grace-sermon-cite-church {
 html[data-theme="dark"] .member-bday-sub {
   color: var(--accent-gold);
 }
+
+/* ============================================================================
+   v21 모던 에디토리얼 디자인 고도화 (4대 축 통합) + 백그라운드 설교 미니 오디오 바
+   1. 타이포그래피 & 컬러 다이어트 (Pretendard Variable, 3단계 굵기, WCAG AA, 레거시 청록 제거)
+   2. 여백 리듬 & 3단계 라운드/그림자 절제 (--radius-card/ctrl/pill)
+   3. 네이티브 앱 완성도 (스켈레톤 쉬머, 커스텀 확인 모달, 모노크롬 라인 아이콘, 탭 페이드/프레스)
+   4. 분당우리교회 공식 MP3 백그라운드 재생 미니 플레이어 (#globalAudioBar)
+   ============================================================================ */
+
+:root {
+  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --radius-card: 16px;
+  --radius-ctrl: 12px;
+  --radius-pill: 999px;
+  --text-muted: #5C6470;
+}
+
+html[data-theme="dark"] {
+  --text-muted: #A6B0C2;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 1. 타이포그래피 3단계 위계 정리 (700 제목 / 500 보조 / 400 본문) */
+.tab-hero-title,
+.home-qt-title,
+.home-sermon-title,
+.home-notice-heading,
+.sermon-featured-title,
+.modal-title {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.home-greeting-name {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.home-greeting-sub,
+.tab-hero-sub,
+.home-section-label,
+.prayer-section-label,
+.home-notice-date-text,
+.home-sermon-meta,
+.feed-cat-pill,
+.sermon-date-preacher {
+  font-weight: 500;
+}
+
+.home-notice-preview,
+.home-mini-text,
+.feed-body-text,
+.sermon-recommender-note {
+  font-weight: 400;
+  line-height: 1.62;
+}
+
+/* 1-B. 레거시 청록색(Teal) 잔재 완전 제거 */
+.profile-card {
+  border-top: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+.card-eyebrow::before {
+  display: none;
+}
+
+/* 1-C. 홈 화면 설치 배너 슬림 1줄 팁 (초록·빨강 신호등 배색 제거) */
+.install-banner.is-slim-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-ctrl);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.install-banner.is-slim-tip .install-banner-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.install-banner.is-slim-tip .install-banner-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .install-banner.is-slim-tip .install-banner-icon {
+  color: var(--accent-gold);
+}
+
+.install-banner.is-slim-tip .install-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.install-banner.is-slim-tip .install-slim-action {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-surface-soft);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.install-banner.is-slim-tip .install-slim-action.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .install-banner.is-slim-tip .install-slim-action.is-primary {
+  background: var(--accent-gold);
+  border-color: var(--accent-gold);
+  color: #131720;
+}
+
+.install-banner.is-slim-tip .install-slim-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 1-D. 골드/그라데이션 다이어트 — 핵심 CTA와 D-Day에만 골드 집중 */
+.home-sermon-play-pill,
+.sermon-play-pill {
+  background: rgba(15, 23, 42, 0.78);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  font-weight: 600;
+}
+
+.home-birthday-ribbon {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctrl);
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .home-birthday-ribbon {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: var(--border);
+}
+
+.home-notice-editorial,
+.home-notice-editorial.is-pinned {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+.home-notice-pin-pill {
+  background: var(--bg-surface-soft);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .home-notice-pin-pill {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+}
+
+/* 2. 여백 리듬 & 3단계 라운드/그림자 절제 */
+.home-stack {
+  gap: 20px;
+}
+
+.paper-card,
+.home-qt-hero,
+.tab-hero-banner,
+.sermon-featured-card,
+.notes-hub-card,
+.home-feed-shell,
+.modal-card {
+  border-radius: var(--radius-card);
+}
+
+.paper-card,
+.home-feed-shell,
+.notes-hub-card,
+.sermon-archive-item,
+.feed-card {
+  box-shadow: none;
+}
+
+.home-qt-hero,
+.tab-hero-banner {
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme="dark"] .home-qt-hero,
+html[data-theme="dark"] .tab-hero-banner {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.home-qt-cta,
+.home-qt-copy-btn,
+.tab-hero-cta,
+.sermon-share-grace-btn,
+.sermon-yt-ext-btn,
+.sermon-audio-btn,
+.home-sermon-audio-btn,
+.modal-btn,
+.plan-title-input,
+.qt-textarea,
+.notice-rsvp-btn,
+.sixbro-primary-btn {
+  border-radius: var(--radius-ctrl);
+}
+
+.home-sermon-thumb,
+.sermon-thumb-stage,
+.home-sermon-iframe-wrap,
+.sermon-iframe-wrap {
+  border-radius: var(--radius-ctrl);
+}
+
+.sixbro-filter-chip,
+.sixbro-chip,
+.home-dday-pill,
+.home-streak-pill,
+.home-church-pill,
+.home-qt-bros-pill {
+  border-radius: var(--radius-pill);
+}
+
+/* 3. 네이티브 앱 완성도 — 탭 페이드인 & 프레스 피드백 */
+@keyframes sixbroPanelFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tab-panel.is-active {
+  animation: sixbroPanelFade 160ms ease-out;
+}
+
+.home-qt-cta:active,
+.home-qt-copy-btn:active,
+.tab-hero-cta:active,
+.sermon-share-grace-btn:active,
+.sermon-audio-btn:active,
+.home-sermon-audio-btn:active,
+.notice-rsvp-btn:active,
+.home-streak-pill:active,
+.notes-hub-card:active,
+.modal-btn:active {
+  transform: scale(0.975);
+}
+
+/* 3-B. 스켈레톤 쉬머 로더 */
+@keyframes sixbroShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+}
+
+.skel-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0 6px;
+}
+
+.skel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 4px;
+}
+
+.skel-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.skel-line,
+.skel-thumb,
+.skel-square {
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--bg-surface-soft) 25%,
+    var(--border) 50%,
+    var(--bg-surface-soft) 75%
+  );
+  background-size: 200% 100%;
+  animation: sixbroShimmer 1.4s ease-in-out infinite;
+}
+
+.skel-line.is-dark,
+.skel-thumb.is-dark {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 25%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0.08) 75%
+  );
+  background-size: 200% 100%;
+}
+
+.skel-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-ctrl);
+}
+
+.skel-square {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-ctrl);
+}
+
+.skel-line {
+  height: 12px;
+}
+
+.skel-line.is-short {
+  width: 38%;
+}
+
+.skel-line.is-med {
+  width: 66%;
+}
+
+.skel-line.is-title {
+  height: 18px;
+  width: 82%;
+}
+
+.skel-line.is-full {
+  width: 100%;
+}
+
+/* 3-C. 모노크롬 라인 SVG 빈 화면 아이콘 */
+.sixbro-empty-icon-svg {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-soft);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 3-D. 커스텀 확인 모달 (#appConfirmModal) */
+.app-confirm-card {
+  max-width: 340px;
+  padding: 22px 20px 18px;
+}
+
+.app-confirm-msg {
+  margin-bottom: 18px;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.app-confirm-actions {
+  margin-top: 0;
+}
+
+.modal-btn.is-danger-confirm {
+  background: #C63B3B;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .modal-btn.is-danger-confirm {
+  background: #D95353;
+  color: #FFFFFF;
+}
+
+/* 4. 분당우리교회 공식 MP3 음성 듣기 버튼 & 하단 도킹 미니 오디오 바 */
+.home-sermon-audio-btn {
+  width: 100%;
+  margin-top: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #F4F6FA;
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.home-sermon-audio-btn.is-playing {
+  background: rgba(212, 168, 83, 0.22);
+  border-color: rgba(212, 168, 83, 0.55);
+  color: #F6DC9E;
+}
+
+.sermon-audio-btn {
+  width: 100%;
+  margin: 0 0 10px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface-soft);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.sermon-audio-btn.is-playing {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .sermon-audio-btn.is-playing {
+  background: var(--accent-gold);
+  border-color: var(--accent-gold);
+  color: #131720;
+}
+
+.global-audio-bar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 68px);
+  width: calc(100% - 24px);
+  max-width: 456px;
+  z-index: 48;
+  padding: 10px 12px 9px;
+  border-radius: var(--radius-card);
+  background: rgba(27, 42, 74, 0.96);
+  color: #F8FAFC;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+html[data-theme="dark"] .global-audio-bar {
+  background: rgba(26, 33, 48, 0.97);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.gab-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.gab-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+
+.gab-badge {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(212, 168, 83, 0.22);
+  color: #F4D58D;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.gab-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gab-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.gab-btn {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.1);
+  color: #F8FAFC;
+  font-size: 0.72rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.gab-btn.is-play {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: var(--accent-gold);
+  color: #131720;
+}
+
+.gab-btn.is-close {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.82rem;
+}
+
+.gab-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gab-time {
+  font-size: 0.68rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(248, 250, 252, 0.76);
+  min-width: 34px;
+  text-align: center;
+}
+
+.gab-seek {
+  flex: 1;
+  height: 4px;
+  accent-color: var(--accent-gold);
+  cursor: pointer;
+}
+
+body.has-audio-bar .main-content {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 172px);
+}
+
+body.has-audio-bar .app-toast {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 158px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-panel.is-active {
+    animation: none;
+  }
+  .skel-line,
+  .skel-thumb,
+  .skel-square {
+    animation: none;
+  }
+}
