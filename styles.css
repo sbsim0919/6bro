@@ -9028,8 +9028,10 @@ body {
   box-shadow: none;
 }
 
+.profile-card::before,
 .card-eyebrow::before {
   display: none;
+  content: none;
 }
 
 /* 1-C. 홈 화면 설치 배너 슬림 1줄 팁 (초록·빨강 신호등 배색 제거) */
@@ -9468,15 +9470,15 @@ html[data-theme="dark"] .global-audio-bar {
   border-color: rgba(255, 255, 255, 0.14);
 }
 
-.gab-top {
+.gab-top-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 7px;
 }
 
-.gab-info {
+.gab-meta {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -9506,27 +9508,39 @@ html[data-theme="dark"] .global-audio-bar {
 .gab-controls {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
-.gab-btn {
+.gab-icon-btn,
+.gab-speed-btn,
+.gab-play-btn,
+.gab-close-btn {
   min-width: 30px;
   height: 30px;
-  padding: 0 6px;
+  padding: 0 7px;
   border: none;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
   color: #F8FAFC;
+  font-family: inherit;
   font-size: 0.72rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
 }
 
-.gab-btn.is-play {
+.gab-icon-btn:active,
+.gab-speed-btn:active,
+.gab-play-btn:active,
+.gab-close-btn:active {
+  transform: scale(0.94);
+}
+
+.gab-play-btn {
   width: 32px;
   height: 32px;
   padding: 0;
@@ -9534,10 +9548,13 @@ html[data-theme="dark"] .global-audio-bar {
   color: #131720;
 }
 
-.gab-btn.is-close {
+.gab-close-btn {
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
   background: transparent;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.84rem;
 }
 
 .gab-progress-row {
@@ -9550,14 +9567,15 @@ html[data-theme="dark"] .global-audio-bar {
   font-size: 0.68rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: rgba(248, 250, 252, 0.76);
+  color: rgba(248, 250, 252, 0.78);
   min-width: 34px;
   text-align: center;
 }
 
-.gab-seek {
+.gab-seek-range {
   flex: 1;
   height: 4px;
+  margin: 0;
   accent-color: var(--accent-gold);
   cursor: pointer;
 }
