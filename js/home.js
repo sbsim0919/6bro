@@ -8,7 +8,7 @@ import {
   parseSafeWebUrl,
   getInitials,
   showToast
-} from "./utils.js?v=19";
+} from "./utils.js?v=20";
 import {
   getUserDisplayName,
   fetchAllMembers,
@@ -20,7 +20,7 @@ import {
   fetchAlbumItems,
   deleteAlbumItem,
   createSignedMediaUrls
-} from "./supabaseSync.js?v=19";
+} from "./supabaseSync.js?v=20";
 
 const GRACE_CATEGORY_LABELS = {
   qt: "QT",
@@ -284,8 +284,8 @@ export function createHomeModule(state, callbacks = {}) {
 
     const first = upcoming[0];
     const headline = first.isToday
-      ? `오늘 ${escapeHtml(first.displayName)} 형제님 생일(${escapeHtml(first.labelMd)})이에요!`
-      : `이번 주 ${escapeHtml(first.displayName)} 형제님 생일(${escapeHtml(first.labelMd)})이에요`;
+      ? `오늘 <strong>${escapeHtml(first.displayName)}</strong> 형제님 생일 <span class="home-birthday-date">(${escapeHtml(first.labelMd)})</span>`
+      : `이번 주 <strong>${escapeHtml(first.displayName)}</strong> 형제님 생일 <span class="home-birthday-date">(${escapeHtml(first.labelMd)})</span>`;
     const extra = upcoming.length > 1 ? ` 외 ${upcoming.length - 1}명` : "";
 
     return `
@@ -341,8 +341,13 @@ export function createHomeModule(state, callbacks = {}) {
           `;
 
       const metaParts = [];
-      if (dateLabel) metaParts.push(dateLabel);
-      if (sermon.preacher) metaParts.push(sermon.preacher);
+      if (sermon.sermonDate) {
+        const cleanDate = String(sermon.sermonDate).split("T")[0].replace(/-/g, ". ");
+        metaParts.push(cleanDate);
+      }
+      if (sermon.preacher) {
+        metaParts.push(String(sermon.preacher).replace(/\s*담임목사$/, " 목사"));
+      }
       if (sermon.passageRef) metaParts.push(sermon.passageRef);
 
       bodyHtml = `

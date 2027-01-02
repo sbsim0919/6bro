@@ -8,7 +8,7 @@ import {
   extractYoutubeVideoId,
   getBskoreaPassageUrl,
   showToast
-} from "./utils.js?v=19";
+} from "./utils.js?v=20";
 import {
   getUserDisplayName,
   fetchAutoSermons,
@@ -19,7 +19,7 @@ import {
   addSermonComment,
   deleteSermonComment,
   fetchGracePosts
-} from "./supabaseSync.js?v=19";
+} from "./supabaseSync.js?v=20";
 
 const CHURCH_LABELS = {
   werye: "WE례교회",
@@ -401,7 +401,7 @@ export function createSermonModule(state, callbacks = {}) {
           ${commentsHtml}
 
           <form id="sermonCommentForm" class="feed-comment-form" data-sermon-vid="${escapeHtml(sermon.videoId)}">
-            <input type="text" id="sermonCommentInput" class="feed-comment-input" placeholder="설교에서 받은 은혜를 한 줄로 남겨보세요" maxlength="400" aria-label="설교 댓글 입력" />
+            <input type="text" id="sermonCommentInput" class="feed-comment-input" placeholder="한 줄 은혜를 남겨보세요" maxlength="400" aria-label="설교 댓글 입력" />
             <button type="submit" class="feed-comment-submit">등록</button>
           </form>
         </div>

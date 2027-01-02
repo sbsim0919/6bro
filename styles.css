@@ -8921,3 +8921,41 @@ html[data-theme="dark"] .grace-sermon-cite-church {
   font-size: 0.86rem;
   font-weight: 700;
 }
+
+
+/* ============================================================================
+   v19.1 모바일 390px 정밀 마감 보완
+   ============================================================================ */
+.app-toast {
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+  white-space: nowrap;
+}
+
+.home-birthday-text strong {
+  font-weight: 800;
+}
+
+.home-birthday-date {
+  white-space: nowrap;
+}
+
+.home-sermon-meta {
+  font-size: 0.77rem;
+  white-space: normal;
+  line-height: 1.38;
+  word-break: keep-all;
+}
+
+.member-bday-sub {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #825B18;
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .member-bday-sub {
+  color: var(--accent-gold);
+}

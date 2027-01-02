@@ -1,13 +1,13 @@
-import { getTodayLocalIso, showToast } from "./utils.js?v=19";
-import { STORAGE_KEYS, readStorage, writeStorage } from "./storage.js?v=19";
-import { createHomeModule } from "./home.js?v=19";
-import { createSermonModule } from "./sermon.js?v=19";
-import { createGraceModule } from "./grace.js?v=19";
-import { createPrayerModule } from "./prayer.js?v=19";
-import { createAlbumModule, createLightboxController } from "./album.js?v=19";
-import { createNotesModule } from "./notes.js?v=19";
-import { createAuthModule } from "./auth.js?v=19";
-import { fetchAllMembers } from "./supabaseSync.js?v=19";
+import { getTodayLocalIso, showToast } from "./utils.js?v=20";
+import { STORAGE_KEYS, readStorage, writeStorage } from "./storage.js?v=20";
+import { createHomeModule } from "./home.js?v=20";
+import { createSermonModule } from "./sermon.js?v=20";
+import { createGraceModule } from "./grace.js?v=20";
+import { createPrayerModule } from "./prayer.js?v=20";
+import { createAlbumModule, createLightboxController } from "./album.js?v=20";
+import { createNotesModule } from "./notes.js?v=20";
+import { createAuthModule } from "./auth.js?v=20";
+import { fetchAllMembers } from "./supabaseSync.js?v=20";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
