@@ -5709,6 +5709,7 @@ html[data-font-size="xl"] .nav-tab-label {
 }
 
 .tab-hero-banner.is-notices,
+.tab-hero-banner.is-polls,
 .tab-hero-banner.is-album {
   background: linear-gradient(135deg, #5F441C 0%, #805C25 58%, #9A702F 100%);
   flex-direction: row;
@@ -5732,6 +5733,7 @@ html[data-theme="dark"] .tab-hero-banner.is-prayer {
 
 html[data-theme="dark"] .tab-hero-banner.is-notes,
 html[data-theme="dark"] .tab-hero-banner.is-notices,
+html[data-theme="dark"] .tab-hero-banner.is-polls,
 html[data-theme="dark"] .tab-hero-banner.is-album {
   background: linear-gradient(135deg, #4D3816 0%, #6B4D1E 58%, #825E24 100%);
   border-color: rgba(232, 199, 128, 0.34);
@@ -6119,6 +6121,7 @@ html[data-theme="dark"] .paper-card.qt-keyverse-card {
 @media (max-width: 360px) {
   .tab-hero-banner.is-grace,
   .tab-hero-banner.is-notices,
+  .tab-hero-banner.is-polls,
   .tab-hero-banner.is-album {
     flex-direction: column;
     align-items: stretch;
