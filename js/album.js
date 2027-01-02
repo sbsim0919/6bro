@@ -7,7 +7,7 @@ import {
   formatFileSize,
   showToast,
   showConfirmDialog
-} from "./utils.js?v=21";
+} from "./utils.js?v=23";
 import {
   getUserDisplayName,
   fetchAlbumItems,
@@ -19,11 +19,11 @@ import {
   uploadMediaFile,
   createSignedMediaUrls,
   MAX_VIDEO_BYTES
-} from "./supabaseSync.js?v=21";
+} from "./supabaseSync.js?v=23";
 
 const ICON_EMPTY_ALBUM = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 15l-4.5-4.5L6 20"></path></svg>`;
 
-const ALBUM_TAGS = ["모임", "제자훈련", "식사/교제", "수련회/야외", "일상"];
+const ALBUM_TAGS = ["紐⑥엫", "?쒖옄?덈젴", "?앹궗/援먯젣", "?섎젴???쇱쇅", "?쇱긽"];
 
 export function createLightboxController(state, callbacks = {}) {
   const { onDeletedAlbumItem = null, onOpened = null } = callbacks;
@@ -63,9 +63,9 @@ export function createLightboxController(state, callbacks = {}) {
       if (item.type === "video" && item.url) {
         stageEl.innerHTML = `<video controls playsinline autoplay src="${escapeHtml(item.url)}" class="lightbox-video"></video>`;
       } else if (item.type === "youtube" && item.videoId) {
-        stageEl.innerHTML = `<iframe class="lightbox-iframe" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.videoId)}" title="유튜브 영상" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        stageEl.innerHTML = `<iframe class="lightbox-iframe" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.videoId)}" title="?좏뒠釉??곸긽" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
       } else if (item.url) {
-        stageEl.innerHTML = `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(current.title || "사진")}" class="lightbox-image" />`;
+        stageEl.innerHTML = `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(current.title || "?ъ쭊")}" class="lightbox-image" />`;
       }
     }
 
@@ -84,13 +84,13 @@ export function createLightboxController(state, callbacks = {}) {
     }
 
     if (metaEl) {
-      const srcBadge = current.source === "grace" ? `<span class="lb-source-badge">은혜 나눔</span>` : "";
+      const srcBadge = current.source === "grace" ? `<span class="lb-source-badge">????섎닎</span>` : "";
       metaEl.innerHTML = `
         <div class="lb-meta-top">
-          <strong>${escapeHtml(current.title || "6bro 사진첩")}</strong>
+          <strong>${escapeHtml(current.title || "6bro ?ъ쭊泥?)}</strong>
           ${srcBadge}
         </div>
-        <p class="lb-meta-sub">${escapeHtml(current.authorName || "")}${current.dateLabel ? ` · ${escapeHtml(current.dateLabel)}` : ""}</p>
+        <p class="lb-meta-sub">${escapeHtml(current.authorName || "")}${current.dateLabel ? ` 쨌 ${escapeHtml(current.dateLabel)}` : ""}</p>
         ${current.caption ? `<p class="lb-meta-caption">${escapeHtml(current.caption)}</p>` : ""}
       `;
     }
@@ -116,14 +116,14 @@ export function createLightboxController(state, callbacks = {}) {
                           <span class="feed-comment-time">${escapeHtml(formatRelativeTime(c.created_at))}</span>
                           <p>${escapeHtml(c.content)}</p>
                         </div>
-                        ${canDel ? `<button type="button" class="feed-comment-del-btn" data-lb-del-comment="${escapeHtml(c.id)}">삭제</button>` : ""}
+                        ${canDel ? `<button type="button" class="feed-comment-del-btn" data-lb-del-comment="${escapeHtml(c.id)}">??젣</button>` : ""}
                       </li>`;
                   })
                   .join("")}
-              </ul>` : `<p class="lb-comments-empty">사진에 짧은 추억 댓글을 남겨보세요.</p>`}
+              </ul>` : `<p class="lb-comments-empty">?ъ쭊??吏㏃? 異붿뼲 ?볤????④꺼蹂댁꽭??</p>`}
             <form class="feed-comment-form" id="lightboxCommentForm">
-              <input type="text" class="feed-comment-input" placeholder="댓글 남기기" maxlength="300" aria-label="사진 댓글 입력" />
-              <button type="submit" class="feed-comment-submit">등록</button>
+              <input type="text" class="feed-comment-input" placeholder="?볤? ?④린湲? maxlength="300" aria-label="?ъ쭊 ?볤? ?낅젰" />
+              <button type="submit" class="feed-comment-submit">?깅줉</button>
             </form>
           </div>
         `;
@@ -237,7 +237,7 @@ export function createAlbumModule(state, callbacks = {}) {
   const submitBtn = document.getElementById("albumUploadSubmitBtn");
 
   let viewMode = "all"; // "all" | "album" | "video"
-  let activeTag = "전체";
+  let activeTag = "?꾩껜";
   let albumItems = [];
   let graceMediaPosts = [];
   let signedUrls = {};
@@ -245,7 +245,7 @@ export function createAlbumModule(state, callbacks = {}) {
   let isSubmitting = false;
 
   // Draft state
-  let draftTag = "모임";
+  let draftTag = "紐⑥엫";
   let draftPhotos = [];
   let draftPreviewUrls = [];
   let draftVideo = null;
@@ -290,16 +290,16 @@ export function createAlbumModule(state, callbacks = {}) {
     draftPreviewUrls.forEach((url, idx) => {
       parts.push(`
         <div class="draft-media-thumb">
-          <img src="${url}" alt="사진 미리보기 ${idx + 1}" />
-          <button type="button" class="draft-media-remove" data-rm-album-photo="${idx}" aria-label="사진 제거">✕</button>
+          <img src="${url}" alt="?ъ쭊 誘몃━蹂닿린 ${idx + 1}" />
+          <button type="button" class="draft-media-remove" data-rm-album-photo="${idx}" aria-label="?ъ쭊 ?쒓굅">??/button>
         </div>
       `);
     });
     if (draftVideo) {
       parts.push(`
         <div class="draft-media-file-pill">
-          <span>🎬 ${escapeHtml(draftVideo.name)} (${formatFileSize(draftVideo.size)})</span>
-          <button type="button" class="draft-file-remove" id="rmAlbumVideoBtn" aria-label="동영상 제거">✕</button>
+          <span>?렗 ${escapeHtml(draftVideo.name)} (${formatFileSize(draftVideo.size)})</span>
+          <button type="button" class="draft-file-remove" id="rmAlbumVideoBtn" aria-label="?숈쁺???쒓굅">??/button>
         </div>
       `);
     }
@@ -307,8 +307,8 @@ export function createAlbumModule(state, callbacks = {}) {
     if (ytId) {
       parts.push(`
         <div class="draft-yt-preview">
-          <img src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="유튜브 썸네일" />
-          <span>유튜브 영상 연결됨</span>
+          <img src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="?좏뒠釉??몃꽕?? />
+          <span>?좏뒠釉??곸긽 ?곌껐??/span>
         </div>
       `);
     }
@@ -337,11 +337,11 @@ export function createAlbumModule(state, callbacks = {}) {
   function openUploadModal() {
     if (!uploadModal) return;
     if (!state.currentUser || !state.member) {
-      showToast("로그인 후 사진을 올릴 수 있어요.");
+      showToast("濡쒓렇?????ъ쭊???щ┫ ???덉뼱??");
       return;
     }
     clearDraft();
-    draftTag = "모임";
+    draftTag = "紐⑥엫";
     if (titleInput) titleInput.value = "";
     if (dateInput) dateInput.value = getTodayLocalIso();
     if (captionInput) captionInput.value = "";
@@ -408,9 +408,9 @@ export function createAlbumModule(state, callbacks = {}) {
         id: item.id,
         ownerId: item.user_id,
         authorName: item.author_name,
-        title: item.title || `#${item.album_tag || "모임"}`,
+        title: item.title || `#${item.album_tag || "紐⑥엫"}`,
         caption: item.caption || "",
-        tag: item.album_tag || "모임",
+        tag: item.album_tag || "紐⑥엫",
         sortDate: `${item.taken_date || ""}T${(item.created_at || "").slice(11, 19) || "00:00:00"}`,
         dateLabel: formatShortDate(item.taken_date || item.created_at),
         media,
@@ -447,9 +447,9 @@ export function createAlbumModule(state, callbacks = {}) {
         id: post.id,
         ownerId: post.user_id,
         authorName: post.author_name,
-        title: "은혜 나눔",
+        title: "????섎닎",
         caption: post.content || "",
-        tag: "은혜 나눔",
+        tag: "????섎닎",
         sortDate: post.created_at || "",
         dateLabel: formatShortDate(post.created_at),
         media,
@@ -491,7 +491,7 @@ export function createAlbumModule(state, callbacks = {}) {
   function render() {
     if (!rootEl) return;
     if (!state.currentUser || !state.member) {
-      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">로그인 후 우리 사진첩을 볼 수 있어요.</p></div>`;
+      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">濡쒓렇?????곕━ ?ъ쭊泥⑹쓣 蹂????덉뼱??</p></div>`;
       return;
     }
 
@@ -499,16 +499,16 @@ export function createAlbumModule(state, callbacks = {}) {
     const filtered = allEntries.filter((e) => {
       if (viewMode === "album" && e.source !== "album") return false;
       if (viewMode === "video" && !e.hasVideo) return false;
-      if (activeTag !== "전체" && e.source === "album" && e.tag !== activeTag) return false;
-      if (activeTag !== "전체" && e.source === "grace") return false;
+      if (activeTag !== "?꾩껜" && e.source === "album" && e.tag !== activeTag) return false;
+      if (activeTag !== "?꾩껜" && e.source === "grace") return false;
       return true;
     });
 
-    const tagsHtml = ["전체", ...ALBUM_TAGS]
+    const tagsHtml = ["?꾩껜", ...ALBUM_TAGS]
       .map(
         (t) => `
           <button type="button" class="sixbro-filter-chip${activeTag === t ? " is-active" : ""}" data-album-tag="${escapeHtml(t)}">
-            ${t === "전체" ? "전체" : `#${escapeHtml(t)}`}
+            ${t === "?꾩껜" ? "?꾩껜" : `#${escapeHtml(t)}`}
           </button>`
       )
       .join("");
@@ -520,8 +520,8 @@ export function createAlbumModule(state, callbacks = {}) {
       gridHtml = `
         <div class="paper-card sixbro-empty-card">
           <div class="sixbro-empty-icon-svg" aria-hidden="true">${ICON_EMPTY_ALBUM}</div>
-          <p class="sixbro-empty-title">아직 올라온 사진·영상이 없어요</p>
-          <p class="sixbro-empty-desc">위 ‘+ 올리기’ 버튼으로 모임과 제자훈련의<br />소중한 추억을 함께 모아 보세요.</p>
+          <p class="sixbro-empty-title">?꾩쭅 ?щ씪???ъ쭊쨌?곸긽???놁뼱??/p>
+          <p class="sixbro-empty-desc">???? ?щ━湲겸?踰꾪듉?쇰줈 紐⑥엫怨??쒖옄?덈젴??br />?뚯쨷??異붿뼲???④퍡 紐⑥븘 蹂댁꽭??</p>
         </div>
       `;
     } else {
@@ -533,11 +533,11 @@ export function createAlbumModule(state, callbacks = {}) {
                 ? `<img src="${escapeHtml(e.thumbUrl)}" alt="${escapeHtml(e.title)}" loading="lazy" />`
                 : `<video muted playsinline preload="metadata" src="${escapeHtml(e.videoUrl)}"></video>`;
               return `
-                <button type="button" class="album-grid-tile" data-album-open="${escapeHtml(e.key)}" aria-label="${escapeHtml(e.title)} 열기">
+                <button type="button" class="album-grid-tile" data-album-open="${escapeHtml(e.key)}" aria-label="${escapeHtml(e.title)} ?닿린">
                   ${innerMedia}
-                  ${e.hasVideo ? `<span class="album-video-badge" aria-hidden="true">▶</span>` : ""}
+                  ${e.hasVideo ? `<span class="album-video-badge" aria-hidden="true">??/span>` : ""}
                   ${e.count > 1 ? `<span class="album-count-badge">+${e.count - 1}</span>` : ""}
-                  ${e.source === "grace" ? `<span class="album-src-dot" title="은혜 나눔에서 가져옴">은혜</span>` : ""}
+                  ${e.source === "grace" ? `<span class="album-src-dot" title="????섎닎?먯꽌 媛?몄샂">???/span>` : ""}
                 </button>
               `;
             })
@@ -549,21 +549,21 @@ export function createAlbumModule(state, callbacks = {}) {
     rootEl.innerHTML = `
       <div class="tab-hero-banner is-album">
         <div class="tab-hero-copy">
-          <h2 class="tab-hero-title">우리 사진첩</h2>
-          <p class="tab-hero-sub">총 <strong>${allEntries.length}개</strong>의 추억 · 은혜 사진 자동 연동</p>
+          <h2 class="tab-hero-title">?곕━ ?ъ쭊泥?/h2>
+          <p class="tab-hero-sub">珥?<strong>${allEntries.length}媛?/strong>??異붿뼲 쨌 ????ъ쭊 ?먮룞 ?곕룞</p>
         </div>
         <div class="tab-hero-action-single">
-          <button type="button" id="openAlbumUploadBtn" class="tab-hero-cta is-gold">+ 올리기</button>
+          <button type="button" id="openAlbumUploadBtn" class="tab-hero-cta is-gold">+ ?щ━湲?/button>
         </div>
       </div>
 
-      <div class="bible-mode-switch" role="group" aria-label="사진첩 보기 필터">
-        <button type="button" class="bible-mode-btn${viewMode === "all" ? " is-active" : ""}" data-album-mode="all">전체 모아보기</button>
-        <button type="button" class="bible-mode-btn${viewMode === "album" ? " is-active" : ""}" data-album-mode="album">사진첩</button>
-        <button type="button" class="bible-mode-btn${viewMode === "video" ? " is-active" : ""}" data-album-mode="video">영상/유튜브</button>
+      <div class="bible-mode-switch" role="group" aria-label="?ъ쭊泥?蹂닿린 ?꾪꽣">
+        <button type="button" class="bible-mode-btn${viewMode === "all" ? " is-active" : ""}" data-album-mode="all">?꾩껜 紐⑥븘蹂닿린</button>
+        <button type="button" class="bible-mode-btn${viewMode === "album" ? " is-active" : ""}" data-album-mode="album">?ъ쭊泥?/button>
+        <button type="button" class="bible-mode-btn${viewMode === "video" ? " is-active" : ""}" data-album-mode="video">?곸긽/?좏뒠釉?/button>
       </div>
 
-      <div class="sixbro-filter-wrap" role="tablist" aria-label="앨범 태그">
+      <div class="sixbro-filter-wrap" role="tablist" aria-label="?⑤쾾 ?쒓렇">
         ${tagsHtml}
       </div>
 
@@ -576,7 +576,7 @@ export function createAlbumModule(state, callbacks = {}) {
     rootEl.querySelectorAll("[data-album-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
         viewMode = btn.dataset.albumMode;
-        if (viewMode === "all") activeTag = "전체";
+        if (viewMode === "all") activeTag = "?꾩껜";
         render();
       });
     });
@@ -584,7 +584,7 @@ export function createAlbumModule(state, callbacks = {}) {
     rootEl.querySelectorAll("[data-album-tag]").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeTag = btn.dataset.albumTag;
-        if (activeTag !== "전체") viewMode = "album";
+        if (activeTag !== "?꾩껜") viewMode = "album";
         render();
       });
     });
@@ -611,18 +611,18 @@ export function createAlbumModule(state, callbacks = {}) {
           onDelete: entry.source === "album"
             ? async () => {
                 const confirmed = await showConfirmDialog({
-                  title: "사진 삭제",
-                  message: "이 사진첩 게시물을 삭제할까요?",
-                  confirmText: "삭제",
+                  title: "?ъ쭊 ??젣",
+                  message: "???ъ쭊泥?寃뚯떆臾쇱쓣 ??젣?좉퉴??",
+                  confirmText: "??젣",
                   danger: true
                 });
                 if (!confirmed) return false;
                 const ok = await deleteAlbumItem(entry.id, entry.rawMedia);
                 if (ok) {
-                  showToast("삭제했습니다.");
+                  showToast("??젣?덉뒿?덈떎.");
                   await refresh();
                 } else {
-                  showToast("삭제에 실패했습니다.");
+                  showToast("??젣???ㅽ뙣?덉뒿?덈떎.");
                 }
                 return ok;
               }
@@ -645,7 +645,7 @@ export function createAlbumModule(state, callbacks = {}) {
     photoInput.addEventListener("change", () => {
       const files = Array.from(photoInput.files || []);
       const remain = Math.max(0, 6 - draftPhotos.length);
-      if (files.length > remain) showToast("한 번에 최대 6장까지 올릴 수 있어요.");
+      if (files.length > remain) showToast("??踰덉뿉 理쒕? 6?κ퉴吏 ?щ┫ ???덉뼱??");
       files.slice(0, remain).forEach((f) => {
         draftPhotos.push(f);
         draftPreviewUrls.push(URL.createObjectURL(f));
@@ -660,7 +660,7 @@ export function createAlbumModule(state, callbacks = {}) {
       const file = videoInput.files && videoInput.files[0];
       if (!file) return;
       if (file.size > MAX_VIDEO_BYTES) {
-        showToast("동영상은 40MB 이하만 직접 올릴 수 있어요. 긴 영상은 유튜브 링크로 첨부해 주세요!");
+        showToast("?숈쁺?곸? 40MB ?댄븯留?吏곸젒 ?щ┫ ???덉뼱?? 湲??곸긽? ?좏뒠釉?留곹겕濡?泥⑤???二쇱꽭??");
         videoInput.value = "";
         return;
       }
@@ -683,11 +683,11 @@ export function createAlbumModule(state, callbacks = {}) {
       const ytUrl = youtubeInput ? youtubeInput.value.trim() : "";
       const ytId = extractYoutubeVideoId(ytUrl);
       if (!draftPhotos.length && !draftVideo && !ytId) {
-        setError("사진, 짧은 동영상, 또는 유튜브 링크 중 하나 이상을 첨부해 주세요.");
+        setError("?ъ쭊, 吏㏃? ?숈쁺?? ?먮뒗 ?좏뒠釉?留곹겕 以??섎굹 ?댁긽??泥⑤???二쇱꽭??");
         return;
       }
       if (ytUrl && !ytId) {
-        setError("올바른 유튜브 주소(youtube.com 또는 youtu.be)를 입력해 주세요.");
+        setError("?щ컮瑜??좏뒠釉?二쇱냼(youtube.com ?먮뒗 youtu.be)瑜??낅젰??二쇱꽭??");
         return;
       }
       if (!state.currentUser || !state.member) return;
@@ -700,14 +700,14 @@ export function createAlbumModule(state, callbacks = {}) {
       try {
         const mediaItems = [];
         for (let i = 0; i < draftPhotos.length; i += 1) {
-          submitBtn.textContent = `사진 올리는 중 (${i + 1}/${draftPhotos.length})...`;
+          submitBtn.textContent = `?ъ쭊 ?щ━??以?(${i + 1}/${draftPhotos.length})...`;
           mediaItems.push(await uploadMediaFile(draftPhotos[i], {
             section: "album",
             userId: state.currentUser.id
           }));
         }
         if (draftVideo) {
-          submitBtn.textContent = "동영상 올리는 중...";
+          submitBtn.textContent = "?숈쁺???щ━??以?..";
           mediaItems.push(await uploadMediaFile(draftVideo, {
             section: "album",
             userId: state.currentUser.id
@@ -717,7 +717,7 @@ export function createAlbumModule(state, callbacks = {}) {
           mediaItems.push({ type: "youtube", url: ytUrl, videoId: ytId });
         }
 
-        submitBtn.textContent = "저장 중...";
+        submitBtn.textContent = "???以?..";
         await createAlbumItem({
           userId: state.currentUser.id,
           authorName: getUserDisplayName(state.currentUser, state.member),
@@ -730,12 +730,12 @@ export function createAlbumModule(state, callbacks = {}) {
 
         clearDraft();
         uploadModal.hidden = true;
-        showToast("사진첩에 올렸습니다! 📸");
+        showToast("?ъ쭊泥⑹뿉 ?щ졇?듬땲?? ?벝");
         viewMode = "all";
-        activeTag = "전체";
+        activeTag = "?꾩껜";
         await refresh();
       } catch (err) {
-        setError((err && err.message) || "업로드 중 오류가 발생했습니다.");
+        setError((err && err.message) || "?낅줈??以??ㅻ쪟媛 諛쒖깮?덉뒿?덈떎.");
       } finally {
         isSubmitting = false;
         submitBtn.disabled = false;

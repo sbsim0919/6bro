@@ -1,4 +1,4 @@
-import { formatAudioTime, showToast } from "./utils.js?v=21";
+import { formatAudioTime, showToast } from "./utils.js?v=23";
 
 const SPEEDS = [1, 1.25, 1.5];
 
@@ -34,9 +34,9 @@ export function createAudioPlayer(callbacks = {}) {
     if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.title || "주일설교 말씀",
-        artist: `${track.preacher || "이찬수 목사"} · ${track.churchName || "분당우리교회"}`,
-        album: "6bro 설교 말씀",
+        title: track.title || "二쇱씪?ㅺ탳 留먯?",
+        artist: `${track.preacher || "?댁갔??紐⑹궗"} 쨌 ${track.churchName || "遺꾨떦?곕━援먰쉶"}`,
+        album: "6bro ?ㅺ탳 留먯?",
         artwork: [
           { src: "./assets/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "./assets/icon-512.png", sizes: "512x512", type: "image/png" }
@@ -103,7 +103,7 @@ export function createAudioPlayer(callbacks = {}) {
     if (!playPauseBtn || !audioEl) return;
     const isPlaying = !audioEl.paused && !audioEl.ended;
     playPauseBtn.innerHTML = isPlaying ? ICON_PAUSE : ICON_PLAY;
-    playPauseBtn.setAttribute("aria-label", isPlaying ? "일시정지" : "재생");
+    playPauseBtn.setAttribute("aria-label", isPlaying ? "?쇱떆?뺤?" : "?ъ깮");
     playPauseBtn.classList.toggle("is-playing", isPlaying);
   }
 
@@ -134,7 +134,7 @@ export function createAudioPlayer(callbacks = {}) {
 
   async function toggleSermon(track) {
     if (!audioEl || !barEl || !track || !track.audioUrl) {
-      showToast("이 설교는 음성 파일이 지원되지 않습니다.");
+      showToast("???ㅺ탳???뚯꽦 ?뚯씪??吏?먮릺吏 ?딆뒿?덈떎.");
       return;
     }
 
@@ -144,7 +144,7 @@ export function createAudioPlayer(callbacks = {}) {
         try {
           await audioEl.play();
         } catch {
-          showToast("음성을 재생할 수 없습니다. 다시 눌러주세요.");
+          showToast("?뚯꽦???ъ깮?????놁뒿?덈떎. ?ㅼ떆 ?뚮윭二쇱꽭??");
         }
       } else {
         audioEl.pause();
@@ -157,7 +157,7 @@ export function createAudioPlayer(callbacks = {}) {
 
     currentTrack = { ...track };
     if (titleEl) {
-      titleEl.textContent = `${track.title || "설교 음성"} · ${track.preacher || "이찬수 목사"}`;
+      titleEl.textContent = `${track.title || "?ㅺ탳 ?뚯꽦"} 쨌 ${track.preacher || "?댁갔??紐⑹궗"}`;
     }
     if (curTimeEl) curTimeEl.textContent = "0:00";
     if (durTimeEl) durTimeEl.textContent = "--:--";
@@ -170,9 +170,9 @@ export function createAudioPlayer(callbacks = {}) {
 
     try {
       await audioEl.play();
-      showToast("음성 재생 시작 · 화면을 꺼도 계속 들려요");
+      showToast("?뚯꽦 ?ъ깮 ?쒖옉 쨌 ?붾㈃??爰쇰룄 怨꾩냽 ?ㅻ젮??);
     } catch {
-      showToast("미니 플레이어 재생 버튼을 눌러 시작해 주세요.");
+      showToast("誘몃땲 ?뚮젅?댁뼱 ?ъ깮 踰꾪듉???뚮윭 ?쒖옉??二쇱꽭??");
     }
     syncPlayButton();
     syncMediaSessionPlaybackState();
@@ -235,7 +235,7 @@ export function createAudioPlayer(callbacks = {}) {
     audioEl.addEventListener("error", () => {
       syncPlayButton();
       if (currentTrack) {
-        showToast("음성 파일을 불러오지 못했습니다. 유튜브로 시청해 주세요.");
+        showToast("?뚯꽦 ?뚯씪??遺덈윭?ㅼ? 紐삵뻽?듬땲?? ?좏뒠釉뚮줈 ?쒖껌??二쇱꽭??");
       }
       notify();
     });
@@ -245,7 +245,7 @@ export function createAudioPlayer(callbacks = {}) {
     playPauseBtn.addEventListener("click", () => {
       if (!audioEl || !currentTrack) return;
       if (audioEl.paused) {
-        audioEl.play().catch(() => showToast("음성 재생을 시작할 수 없습니다."));
+        audioEl.play().catch(() => showToast("?뚯꽦 ?ъ깮???쒖옉?????놁뒿?덈떎."));
       } else {
         audioEl.pause();
       }

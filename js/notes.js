@@ -5,9 +5,10 @@ import {
   getEventCountdown,
   parseSafeWebUrl,
   getInitials,
+  copyTextToClipboard,
   showToast,
   showConfirmDialog
-} from "./utils.js?v=21";
+} from "./utils.js?v=23";
 import {
   getUserDisplayName,
   fetchGroupNotices,
@@ -15,22 +16,31 @@ import {
   updateGroupNotice,
   deleteGroupNotice,
   toggleNoticeRsvp,
+  toggleNoticeRead,
   updateMyDisplayName,
   updateMyBirthday,
   fetchAllMembers
-} from "./supabaseSync.js?v=21";
+} from "./supabaseSync.js?v=23";
 
 const ICON_PHONE = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"></rect><line x1="10.5" y1="18" x2="13.5" y2="18"></line></svg>`;
 const ICON_PIN = `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 0-2H8a1 1 0 0 0 0 2 1 1 0 0 1 1 1v3.76z"></path></svg>`;
 const ICON_CAL = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2.5"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
 const ICON_MAP_PIN = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
 const ICON_CHECK = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+const ICON_SHARE = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+
+const NOTICE_TYPE_LABELS = {
+  regular: "정기모임",
+  flash: "⚡ 번개",
+  notice: "공지"
+};
 
 export function createNotesModule(state, callbacks = {}) {
   const {
     onSignOut = null,
     onOpenInstallGuide = null,
     albumModule = null,
+    pollsModule = null,
     onNoticeChanged = null,
     onMemberNameUpdated = null,
     onNavigateForward = null
@@ -42,6 +52,8 @@ export function createNotesModule(state, callbacks = {}) {
 
   const overviewNoticeMetric = document.getElementById("overviewNoticeMetric");
   const overviewNoticeSub = document.getElementById("overviewNoticeSub");
+  const overviewPollMetric = document.getElementById("overviewPollMetric");
+  const overviewPollSub = document.getElementById("overviewPollSub");
   const overviewAlbumMetric = document.getElementById("overviewAlbumMetric");
   const overviewAlbumSub = document.getElementById("overviewAlbumSub");
   const overviewAlbumThumbs = document.getElementById("overviewAlbumThumbs");
@@ -49,6 +61,7 @@ export function createNotesModule(state, callbacks = {}) {
   const overviewProfileSub = document.getElementById("overviewProfileSub");
 
   const noticesView = document.getElementById("myNoteNoticesView");
+  const pollsView = document.getElementById("myNotePollsView");
   const albumView = document.getElementById("myNoteAlbumView");
   const profileView = document.getElementById("myNoteProfileView");
 
@@ -58,26 +71,36 @@ export function createNotesModule(state, callbacks = {}) {
   // Notice modal
   const noticeModal = document.getElementById("noticeWriteModal");
   const noticeModalTitle = document.getElementById("noticeModalTitle");
+  const noticeTypeChips = document.getElementById("noticeTypeChips");
+  const noticeScheduleFields = document.getElementById("noticeScheduleFields");
   const noticeTitleInput = document.getElementById("noticeTitleInput");
   const noticeDateInput = document.getElementById("noticeDateInput");
+  const noticeTimeInput = document.getElementById("noticeTimeInput");
+  const noticeLocationNameInput = document.getElementById("noticeLocationNameInput");
+  const noticeMaxCapInput = document.getElementById("noticeMaxCapInput");
   const noticeLocationInput = document.getElementById("noticeLocationInput");
   const noticeContentInput = document.getElementById("noticeContentInput");
+  const noticeRsvpRow = document.getElementById("noticeRsvpRow");
   const noticeRsvpChk = document.getElementById("noticeRsvpChk");
+  const noticeMandatoryRow = document.getElementById("noticeMandatoryRow");
+  const noticeMandatoryChk = document.getElementById("noticeMandatoryChk");
+  const noticePinnedRow = document.getElementById("noticePinnedRow");
   const noticePinnedChk = document.getElementById("noticePinnedChk");
   const noticeError = document.getElementById("noticeWriteError");
   const noticeCancelBtn = document.getElementById("noticeWriteCancelBtn");
   const noticeSubmitBtn = document.getElementById("noticeWriteSubmitBtn");
 
-  let activeSection = "menu"; // "menu" | "notices" | "album" | "profile"
+  let activeSection = "menu"; // "menu" | "notices" | "polls" | "album" | "profile"
+  let activeNoticeFilter = "all"; // "all" | "notice" | "regular" | "flash"
+  let modalNoticeType = "regular";
   let notices = [];
   let editingNoticeId = null;
 
   async function refreshHubData() {
     if (!state.currentUser || !state.member) return;
-    const [fetchedNotices, members] = await Promise.all([
-      fetchGroupNotices(),
-      fetchAllMembers()
-    ]);
+    const tasks = [fetchGroupNotices(), fetchAllMembers()];
+    if (pollsModule) tasks.push(pollsModule.refresh());
+    const [fetchedNotices, members] = await Promise.all(tasks);
     notices = fetchedNotices;
     state.members = members;
     if (albumModule) {
@@ -86,6 +109,8 @@ export function createNotesModule(state, callbacks = {}) {
     renderOverviewCards();
     if (activeSection === "notices") {
       renderNoticesView();
+    } else if (activeSection === "polls" && pollsModule) {
+      pollsModule.render();
     } else if (activeSection === "album" && albumModule) {
       albumModule.render();
     } else if (activeSection === "profile") {
@@ -113,7 +138,20 @@ export function createNotesModule(state, callbacks = {}) {
       const top = notices[0];
       overviewNoticeSub.textContent = top
         ? `${top.is_pinned ? "[고정] " : ""}${top.title}`
-        : "모임 일정과 참석 투표를 올려보세요";
+        : "정기모임 · 번개 일정과 필독 공지를 올려보세요";
+    }
+
+    const pollSum = pollsModule
+      ? pollsModule.getCachedSummary()
+      : { totalCount: 0, activeCount: 0, latestActiveTitle: "" };
+    if (overviewPollMetric) {
+      overviewPollMetric.textContent =
+        pollSum.activeCount > 0 ? `진행 중 ${pollSum.activeCount}건` : `${pollSum.totalCount}건`;
+    }
+    if (overviewPollSub) {
+      overviewPollSub.textContent = pollSum.latestActiveTitle
+        ? `진행 중: ${pollSum.latestActiveTitle}`
+        : "모임 날짜 · 장소 · 메뉴 의견을 간편하게 모아요";
     }
 
     const albumSum = albumModule ? albumModule.getCachedSummary() : { totalCount: 0, previewUrls: [] };
@@ -150,12 +188,13 @@ export function createNotesModule(state, callbacks = {}) {
   function applyVisibility() {
     if (menuSection) menuSection.hidden = activeSection !== "menu";
     if (noticesView) noticesView.hidden = activeSection !== "notices";
+    if (pollsView) pollsView.hidden = activeSection !== "polls";
     if (albumView) albumView.hidden = activeSection !== "album";
     if (profileView) profileView.hidden = activeSection !== "profile";
   }
 
   async function setActiveSection(section, { scrollTop = true } = {}) {
-    if (!["menu", "notices", "album", "profile"].includes(section)) return;
+    if (!["menu", "notices", "polls", "album", "profile"].includes(section)) return;
     const wasMenu = activeSection === "menu";
     activeSection = section;
     if (wasMenu && section !== "menu" && typeof onNavigateForward === "function") {
@@ -173,6 +212,9 @@ export function createNotesModule(state, callbacks = {}) {
         renderNoticesView();
         renderOverviewCards();
       }
+    } else if (section === "polls" && pollsModule) {
+      await pollsModule.refresh();
+      renderOverviewCards();
     } else if (section === "album" && albumModule) {
       await albumModule.refresh();
     } else if (section === "profile") {
@@ -189,18 +231,40 @@ export function createNotesModule(state, callbacks = {}) {
     setActiveSection("menu", { scrollTop: true });
   }
 
-  // ---------- Notices & Meeting RSVPs (모임 · 공지사항) ----------
+  // ---------- Notices & Meeting RSVPs (일정 · 공지) ----------
+
+  function syncNoticeModalTypeUi(type) {
+    modalNoticeType = ["notice", "regular", "flash"].includes(type) ? type : "regular";
+    const isNotice = modalNoticeType === "notice";
+    if (noticeTypeChips) {
+      noticeTypeChips.querySelectorAll("[data-notice-type-opt]").forEach((btn) => {
+        const active = btn.dataset.noticeTypeOpt === modalNoticeType;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+    }
+    if (noticeScheduleFields) noticeScheduleFields.hidden = isNotice;
+    if (noticeRsvpRow) noticeRsvpRow.hidden = isNotice;
+    if (noticeMandatoryRow) noticeMandatoryRow.hidden = !isNotice;
+  }
 
   function openNoticeModal(notice = null) {
     if (!noticeModal) return;
+    const isLeader = Boolean(state.member && state.member.role === "leader");
     editingNoticeId = notice ? notice.id : null;
-    if (noticeModalTitle) noticeModalTitle.textContent = notice ? "모임 · 공지 수정하기" : "모임 · 공지 올리기";
+    if (noticeModalTitle) noticeModalTitle.textContent = notice ? "일정 · 공지 수정하기" : "일정 · 공지 올리기";
+    syncNoticeModalTypeUi(notice ? notice.notice_type || "regular" : "regular");
     if (noticeTitleInput) noticeTitleInput.value = notice ? notice.title : "";
     if (noticeDateInput) noticeDateInput.value = notice && notice.event_date ? notice.event_date : "";
+    if (noticeTimeInput) noticeTimeInput.value = notice && notice.event_time ? notice.event_time : "";
+    if (noticeLocationNameInput) noticeLocationNameInput.value = notice && notice.location_name ? notice.location_name : "";
+    if (noticeMaxCapInput) noticeMaxCapInput.value = notice && notice.max_capacity ? String(notice.max_capacity) : "";
     if (noticeLocationInput) noticeLocationInput.value = notice && notice.location_url ? notice.location_url : "";
     if (noticeContentInput) noticeContentInput.value = notice ? notice.content : "";
     if (noticeRsvpChk) noticeRsvpChk.checked = notice ? notice.rsvp_enabled !== false : true;
-    if (noticePinnedChk) noticePinnedChk.checked = Boolean(notice && notice.is_pinned);
+    if (noticeMandatoryChk) noticeMandatoryChk.checked = Boolean(notice && notice.is_mandatory);
+    if (noticePinnedRow) noticePinnedRow.hidden = !isLeader;
+    if (noticePinnedChk) noticePinnedChk.checked = Boolean(isLeader && notice && notice.is_pinned);
     if (noticeError) {
       noticeError.textContent = "";
       noticeError.hidden = true;
@@ -215,7 +279,43 @@ export function createNotesModule(state, callbacks = {}) {
     if (noticeModal) noticeModal.hidden = true;
   }
 
+  function buildNoticeShareText(n) {
+    const label = NOTICE_TYPE_LABELS[n.notice_type] || "모임";
+    const lines = [`[6bro ${label}] ${n.title}`];
+    if (n.event_date) {
+      const cd = getEventCountdown(n.event_date);
+      lines.push(`일시: ${cd ? cd.fullDate : n.event_date}${n.event_time ? ` ${n.event_time}` : ""}`);
+    }
+    if (n.location_name) lines.push(`장소: ${n.location_name}`);
+    if (n.location_url) lines.push(`지도: ${n.location_url}`);
+    if (n.content) lines.push(`\n${n.content}`);
+    lines.push("\n자세히 보기 👉 https://6bro.vercel.app");
+    return lines.join("\n");
+  }
+
+  function renderNoticeReadHtml(n) {
+    const reads = Array.isArray(n.reads) ? n.reads : [];
+    const uid = state.currentUser && state.currentUser.id;
+    const hasRead = Boolean(uid && reads.some((r) => r.user_id === uid));
+    const members = state.members || [];
+    const readIds = new Set(reads.map((r) => r.user_id));
+    const unreadNames = members.filter((m) => !readIds.has(m.user_id)).map((m) => m.display_name);
+    const readNames = reads.map((r) => r.user_name).filter(Boolean);
+
+    return `
+      <div class="notice-read-wrap">
+        <button type="button" class="notice-read-btn${hasRead ? " is-read" : ""}" data-read-notice="${escapeHtml(n.id)}" aria-pressed="${hasRead}">
+          ${ICON_CHECK}<span>${hasRead ? "확인 완료" : "공지 확인했어요"}</span>
+          <strong>${reads.length}${members.length ? `/${members.length}` : ""}명</strong>
+        </button>
+        ${readNames.length ? `<p class="notice-rsvp-names">확인: ${escapeHtml(readNames.join(", "))}</p>` : ""}
+        ${unreadNames.length ? `<p class="ops-non-responders">미확인 (${unreadNames.length}명): ${escapeHtml(unreadNames.join(", "))}</p>` : ""}
+      </div>
+    `;
+  }
+
   function renderNoticeRsvpHtml(n) {
+    if (n.notice_type === "notice") return renderNoticeReadHtml(n);
     if (n.rsvp_enabled === false) return "";
     const rsvps = Array.isArray(n.rsvps) ? n.rsvps : [];
     const uid = state.currentUser && state.currentUser.id;
@@ -228,11 +328,20 @@ export function createNotesModule(state, callbacks = {}) {
     const attendingNames = attending.map((r) => r.user_name).filter(Boolean);
     const maybeNames = maybe.map((r) => r.user_name).filter(Boolean);
 
+    const cap = Number(n.max_capacity);
+    const hasCap = Number.isInteger(cap) && cap > 0;
+    const isFull = hasCap && attending.length >= cap && myStatus !== "attending";
+
+    const respondedIds = new Set(rsvps.map((r) => r.user_id));
+    const nonResponders = (state.members || [])
+      .filter((m) => !respondedIds.has(m.user_id))
+      .map((m) => m.display_name);
+
     return `
       <div class="notice-rsvp-wrap">
         <div class="notice-rsvp-bar" role="group" aria-label="모임 참석 여부 선택">
           <button type="button" class="notice-rsvp-btn${myStatus === "attending" ? " is-active is-attending" : ""}" data-rsvp-notice="${escapeHtml(n.id)}" data-rsvp-status="attending" aria-pressed="${myStatus === "attending"}">
-            ${myStatus === "attending" ? ICON_CHECK : ""}<span>참석</span><strong>${attending.length}</strong>
+            ${myStatus === "attending" ? ICON_CHECK : ""}<span>${isFull ? "정원마감" : "참석"}</span><strong>${attending.length}${hasCap ? `/${cap}` : ""}</strong>
           </button>
           <button type="button" class="notice-rsvp-btn${myStatus === "maybe" ? " is-active is-maybe" : ""}" data-rsvp-notice="${escapeHtml(n.id)}" data-rsvp-status="maybe" aria-pressed="${myStatus === "maybe"}">
             ${myStatus === "maybe" ? ICON_CHECK : ""}<span>미정</span><strong>${maybe.length}</strong>
@@ -243,6 +352,7 @@ export function createNotesModule(state, callbacks = {}) {
         </div>
         ${attendingNames.length ? `<p class="notice-rsvp-names">참석: ${escapeHtml(attendingNames.join(", "))}</p>` : ""}
         ${maybeNames.length ? `<p class="notice-rsvp-names is-muted">미정: ${escapeHtml(maybeNames.join(", "))}</p>` : ""}
+        ${nonResponders.length ? `<p class="ops-non-responders">미응답 (${nonResponders.length}명): ${escapeHtml(nonResponders.join(", "))}</p>` : ""}
       </div>
     `;
   }
@@ -252,24 +362,46 @@ export function createNotesModule(state, callbacks = {}) {
     const uid = state.currentUser && state.currentUser.id;
     const isLeader = Boolean(state.member && state.member.role === "leader");
 
-    const listHtml = notices.length
-      ? notices
+    const filteredNotices = notices.filter((n) => {
+      if (activeNoticeFilter === "all") return true;
+      return (n.notice_type || "regular") === activeNoticeFilter;
+    });
+
+    const listHtml = filteredNotices.length
+      ? filteredNotices
           .map((n) => {
             const canEdit = uid && (n.user_id === uid || isLeader);
+            const nType = n.notice_type || "regular";
             const countdown = n.event_date ? getEventCountdown(n.event_date) : null;
             const safeMap = n.location_url ? parseSafeWebUrl(n.location_url) : null;
-            const stripLeft = countdown
-              ? `
-                  ${n.is_pinned ? `<span class="home-notice-pin-pill">${ICON_PIN}고정</span>` : ""}
-                  <span class="home-notice-date-text">${ICON_CAL}${escapeHtml(countdown.fullDate)}</span>
-                `
-              : `
-                  ${n.is_pinned ? `<span class="home-notice-pin-pill">${ICON_PIN}고정</span>` : `<span class="home-notice-type-pill">안내사항</span>`}
-                  <span class="home-notice-date-text is-muted">${escapeHtml(formatRelativeTime(n.created_at))}</span>
-                `;
+
+            let typeBadge = `<span class="notice-kind-badge is-regular">정기모임</span>`;
+            if (nType === "flash") typeBadge = `<span class="notice-kind-badge is-flash">⚡ 번개</span>`;
+            else if (nType === "notice") {
+              typeBadge = n.is_mandatory
+                ? `<span class="notice-kind-badge is-mandatory">필독 공지</span>`
+                : `<span class="notice-kind-badge is-notice">공지</span>`;
+            }
+
+            const stripLeft = `
+              ${n.is_pinned ? `<span class="home-notice-pin-pill">${ICON_PIN}고정</span>` : ""}
+              ${typeBadge}
+              ${countdown
+                ? `<span class="home-notice-date-text">${ICON_CAL}${escapeHtml(countdown.fullDate)}${n.event_time ? ` · ${escapeHtml(n.event_time)}` : ""}</span>`
+                : `<span class="home-notice-date-text is-muted">${escapeHtml(formatRelativeTime(n.created_at))}</span>`}
+            `;
             const ddayPill = countdown
               ? `<span class="home-dday-pill${countdown.isSoon ? " is-soon" : countdown.isPast ? " is-past" : ""}">${escapeHtml(countdown.ddayLabel)}</span>`
               : "";
+
+            const locLineHtml =
+              n.location_name || safeMap
+                ? `<div class="notice-loc-row">
+                     ${n.location_name ? `<span class="notice-loc-text">${ICON_MAP_PIN}${escapeHtml(n.location_name)}</span>` : ""}
+                     ${safeMap ? `<a href="${escapeHtml(safeMap.url)}" target="_blank" rel="noopener noreferrer" class="notice-map-link-btn">${ICON_MAP_PIN}<span>지도 ↗</span></a>` : ""}
+                   </div>`
+                : "";
+
             return `
               <article class="home-notice-editorial is-detail${n.is_pinned ? " is-pinned" : ""}">
                 <div class="home-notice-top-strip">
@@ -277,20 +409,23 @@ export function createNotesModule(state, callbacks = {}) {
                   ${ddayPill}
                 </div>
                 <h3 class="home-notice-heading is-full">${escapeHtml(n.title)}</h3>
-                ${(n.content || safeMap) ? `
+                ${locLineHtml}
+                ${n.content ? `
                   <div class="home-notice-divider" aria-hidden="true"></div>
-                  <div class="home-notice-body-box${safeMap ? " has-map" : ""}">
-                    ${n.content ? `<p class="home-notice-preview is-full">${escapeHtml(n.content)}</p>` : ""}
-                    ${safeMap ? `<a href="${escapeHtml(safeMap.url)}" target="_blank" rel="noopener noreferrer" class="notice-map-link-btn">${ICON_MAP_PIN}<span>지도 ↗</span></a>` : ""}
+                  <div class="home-notice-body-box">
+                    <p class="home-notice-preview is-full">${escapeHtml(n.content)}</p>
                   </div>` : ""}
                 ${renderNoticeRsvpHtml(n)}
                 <div class="notice-card-foot">
                   <span class="notice-author">작성: ${escapeHtml(n.author_name)}</span>
-                  ${canEdit ? `
-                    <div class="notice-actions">
+                  <div class="notice-actions">
+                    <button type="button" class="ops-share-btn" data-share-notice="${escapeHtml(n.id)}" title="카톡방 공유용 복사">
+                      ${ICON_SHARE}<span>공유</span>
+                    </button>
+                    ${canEdit ? `
                       <button type="button" class="feed-edit-btn" data-edit-notice="${escapeHtml(n.id)}">수정</button>
-                      <button type="button" class="feed-delete-btn" data-del-notice="${escapeHtml(n.id)}">삭제</button>
-                    </div>` : ""}
+                      <button type="button" class="feed-delete-btn" data-del-notice="${escapeHtml(n.id)}">삭제</button>` : ""}
+                  </div>
                 </div>
               </article>
             `;
@@ -298,26 +433,76 @@ export function createNotesModule(state, callbacks = {}) {
           .join("")
       : `
           <div class="paper-card sixbro-empty-card">
-            <p class="sixbro-empty-title">아직 등록된 모임 · 공지가 없어요</p>
-            <p class="sixbro-empty-desc">위 ‘+ 공지 올리기’ 버튼으로<br />모임 일정과 참석 투표를 편하게 올려주세요.</p>
+            <p class="sixbro-empty-title">등록된 일정 · 공지가 없어요</p>
+            <p class="sixbro-empty-desc">위 ‘+ 일정 · 공지’ 버튼으로 정기모임, 번개, 공지를 올려보세요.</p>
           </div>
         `;
 
     noticesRoot.innerHTML = `
       <div class="tab-hero-banner is-notices">
         <div class="tab-hero-copy">
-          <h2 class="tab-hero-title">모임 · 공지사항</h2>
-          <p class="tab-hero-sub">일정 안내와 참석 여부를 한눈에 확인해요</p>
+          <h2 class="tab-hero-title">일정 · 공지</h2>
+          <p class="tab-hero-sub">정기모임·번개 일정과 필독 공지를 한눈에 봐요</p>
         </div>
         <div class="tab-hero-action-single">
-          <button type="button" id="openNoticeWriteBtn" class="tab-hero-cta is-gold">+ 공지 올리기</button>
+          <button type="button" id="openNoticeWriteBtn" class="tab-hero-cta is-gold">+ 일정 · 공지</button>
         </div>
       </div>
+
+      <div class="sixbro-filter-wrap" role="tablist" aria-label="일정 공지 분류 필터">
+        <button type="button" class="sixbro-filter-chip${activeNoticeFilter === "all" ? " is-active" : ""}" data-notice-filter="all">전체 (${notices.length})</button>
+        <button type="button" class="sixbro-filter-chip${activeNoticeFilter === "regular" ? " is-active" : ""}" data-notice-filter="regular">정기모임</button>
+        <button type="button" class="sixbro-filter-chip${activeNoticeFilter === "flash" ? " is-active" : ""}" data-notice-filter="flash">⚡ 번개</button>
+        <button type="button" class="sixbro-filter-chip${activeNoticeFilter === "notice" ? " is-active" : ""}" data-notice-filter="notice">공지</button>
+      </div>
+
       <div class="sixbro-feed-stack">${listHtml}</div>
     `;
 
     const openBtn = document.getElementById("openNoticeWriteBtn");
     if (openBtn) openBtn.addEventListener("click", () => openNoticeModal(null));
+
+    noticesRoot.querySelectorAll("[data-notice-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeNoticeFilter = btn.dataset.noticeFilter || "all";
+        renderNoticesView();
+      });
+    });
+
+    noticesRoot.querySelectorAll("[data-share-notice]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const n = notices.find((x) => x.id === btn.dataset.shareNotice);
+        if (!n) return;
+        const copied = await copyTextToClipboard(buildNoticeShareText(n));
+        showToast(copied ? "카톡방 공유 문구를 복사했습니다" : "복사에 실패했습니다.");
+      });
+    });
+
+    noticesRoot.querySelectorAll("[data-read-notice]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!state.currentUser || !state.member) return;
+        const noticeId = btn.dataset.readNotice;
+        const n = notices.find((x) => x.id === noticeId);
+        if (!n) return;
+        const uidNow = state.currentUser.id;
+        const userName = getUserDisplayName(state.currentUser, state.member);
+        if (!Array.isArray(n.reads)) n.reads = [];
+        const idx = n.reads.findIndex((r) => r.user_id === uidNow);
+        const hasRead = idx !== -1;
+        if (hasRead) n.reads.splice(idx, 1);
+        else n.reads.push({ notice_id: noticeId, user_id: uidNow, user_name: userName });
+        renderNoticesView();
+
+        const ok = await toggleNoticeRead({ noticeId, userId: uidNow, userName, hasRead });
+        if (!ok) {
+          showToast("확인 체크 저장에 실패했습니다.");
+          notices = await fetchGroupNotices();
+          renderNoticesView();
+        } else if (typeof onNoticeChanged === "function") {
+          onNoticeChanged();
+        }
+      });
+    });
 
     noticesRoot.querySelectorAll("[data-rsvp-notice]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -327,11 +512,24 @@ export function createNotesModule(state, callbacks = {}) {
         const n = notices.find((x) => x.id === noticeId);
         if (!n) return;
 
-        const uid = state.currentUser.id;
+        const uidNow = state.currentUser.id;
         const userName = getUserDisplayName(state.currentUser, state.member);
         if (!Array.isArray(n.rsvps)) n.rsvps = [];
-        const prevIdx = n.rsvps.findIndex((r) => r.user_id === uid);
+        const prevIdx = n.rsvps.findIndex((r) => r.user_id === uidNow);
         const currentStatus = prevIdx !== -1 ? n.rsvps[prevIdx].status : "";
+
+        const cap = Number(n.max_capacity);
+        const attendingCount = n.rsvps.filter((r) => r.status === "attending").length;
+        if (
+          nextStatus === "attending" &&
+          currentStatus !== "attending" &&
+          Number.isInteger(cap) &&
+          cap > 0 &&
+          attendingCount >= cap
+        ) {
+          showToast(`정원(${cap}명)이 마감되었습니다.`);
+          return;
+        }
 
         if (currentStatus === nextStatus) {
           n.rsvps.splice(prevIdx, 1);
@@ -339,14 +537,14 @@ export function createNotesModule(state, callbacks = {}) {
           n.rsvps[prevIdx].status = nextStatus;
           n.rsvps[prevIdx].user_name = userName;
         } else {
-          n.rsvps.push({ notice_id: noticeId, user_id: uid, user_name: userName, status: nextStatus });
+          n.rsvps.push({ notice_id: noticeId, user_id: uidNow, user_name: userName, status: nextStatus });
         }
         renderNoticesView();
         renderOverviewCards();
 
         const ok = await toggleNoticeRsvp({
           noticeId,
-          userId: uid,
+          userId: uidNow,
           userName,
           status: nextStatus,
           currentStatus
@@ -537,6 +735,7 @@ export function createNotesModule(state, callbacks = {}) {
     renderOverviewCards();
     applyVisibility();
     if (activeSection === "notices") renderNoticesView();
+    else if (activeSection === "polls" && pollsModule) pollsModule.render();
     else if (activeSection === "album" && albumModule) albumModule.render();
     else if (activeSection === "profile") renderProfileView();
   }
@@ -548,6 +747,12 @@ export function createNotesModule(state, callbacks = {}) {
     btn.addEventListener("click", () => setActiveSection("menu"));
   });
 
+  if (noticeTypeChips) {
+    noticeTypeChips.querySelectorAll("[data-notice-type-opt]").forEach((btn) => {
+      btn.addEventListener("click", () => syncNoticeModalTypeUi(btn.dataset.noticeTypeOpt));
+    });
+  }
+
   if (noticeCancelBtn) noticeCancelBtn.addEventListener("click", closeNoticeModal);
   if (noticeModal) {
     noticeModal.addEventListener("click", (e) => {
@@ -556,13 +761,20 @@ export function createNotesModule(state, callbacks = {}) {
   }
   if (noticeSubmitBtn) {
     noticeSubmitBtn.addEventListener("click", async () => {
+      const isLeader = Boolean(state.member && state.member.role === "leader");
       const title = noticeTitleInput ? noticeTitleInput.value.trim() : "";
       const content = noticeContentInput ? noticeContentInput.value.trim() : "";
-      const eventDate = (noticeDateInput && noticeDateInput.value) || null;
-      const rawLoc = noticeLocationInput ? noticeLocationInput.value.trim() : "";
+      const isNotice = modalNoticeType === "notice";
+      const eventDate = !isNotice && noticeDateInput && noticeDateInput.value ? noticeDateInput.value : null;
+      const eventTime = !isNotice && noticeTimeInput ? noticeTimeInput.value.trim() : "";
+      const locationName = !isNotice && noticeLocationNameInput ? noticeLocationNameInput.value.trim() : "";
+      const maxCapRaw = !isNotice && noticeMaxCapInput && noticeMaxCapInput.value ? Number(noticeMaxCapInput.value) : null;
+      const maxCapacity = Number.isInteger(maxCapRaw) && maxCapRaw >= 2 ? maxCapRaw : null;
+      const rawLoc = !isNotice && noticeLocationInput ? noticeLocationInput.value.trim() : "";
       const parsedLoc = rawLoc ? parseSafeWebUrl(rawLoc) : null;
-      const rsvpEnabled = noticeRsvpChk ? Boolean(noticeRsvpChk.checked) : true;
-      const isPinned = Boolean(noticePinnedChk && noticePinnedChk.checked);
+      const rsvpEnabled = isNotice ? false : noticeRsvpChk ? Boolean(noticeRsvpChk.checked) : true;
+      const isMandatory = isNotice && Boolean(noticeMandatoryChk && noticeMandatoryChk.checked);
+      const isPinned = isLeader && Boolean(noticePinnedChk && noticePinnedChk.checked);
 
       if (!title || !content) {
         if (noticeError) {
@@ -583,27 +795,38 @@ export function createNotesModule(state, callbacks = {}) {
       noticeSubmitBtn.disabled = true;
       try {
         if (editingNoticeId) {
-          await updateGroupNotice(editingNoticeId, {
+          const patch = {
             title,
             content,
+            notice_type: modalNoticeType,
+            is_mandatory: isMandatory,
             event_date: eventDate,
-            is_pinned: isPinned,
+            event_time: eventTime,
+            location_name: locationName,
+            max_capacity: maxCapacity,
             location_url: locationUrl,
             rsvp_enabled: rsvpEnabled
-          });
-          showToast("모임 · 공지를 수정했습니다.");
+          };
+          if (isLeader) patch.is_pinned = isPinned;
+          await updateGroupNotice(editingNoticeId, patch);
+          showToast("일정 · 공지를 수정했습니다.");
         } else {
           await createGroupNotice({
             userId: state.currentUser.id,
             authorName: getUserDisplayName(state.currentUser, state.member),
             title,
             content,
+            noticeType: modalNoticeType,
+            isMandatory,
             eventDate,
+            eventTime,
+            locationName,
+            maxCapacity,
             isPinned,
             locationUrl,
             rsvpEnabled
           });
-          showToast("모임 · 공지를 올렸습니다.");
+          showToast("일정 · 공지를 올렸습니다.");
         }
         closeNoticeModal();
         notices = await fetchGroupNotices();

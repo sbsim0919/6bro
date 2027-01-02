@@ -1,4 +1,4 @@
-const CACHE_NAME = "sixbro-v22";
+const CACHE_NAME = "sixbro-v23";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
   "./js/grace.js",
   "./js/prayer.js",
   "./js/album.js",
+  "./js/polls.js",
   "./js/notes.js",
   "./js/main.js"
 ];
