@@ -8,7 +8,7 @@ import {
   formatNamesSummary,
   showToast,
   showConfirmDialog
-} from "./utils.js?v=23";
+} from "./utils.js?v=24";
 import {
   getUserDisplayName,
   fetchGracePosts,
@@ -21,42 +21,42 @@ import {
   deleteGraceComment,
   uploadMediaFile,
   createSignedMediaUrls
-} from "./supabaseSync.js?v=23";
+} from "./supabaseSync.js?v=24";
 
 const ICON_EMPTY_GRACE = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"></path><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"></path></svg>`;
 
 const GRACE_CATEGORIES = [
-  { key: "all", label: "?꾩껜" },
+  { key: "all", label: "전체" },
   { key: "qt", label: "#QT" },
-  { key: "worship", label: "#李ъ뼇" },
-  { key: "word", label: "#留먯?" },
-  { key: "church", label: "#援먰쉶" },
-  { key: "family", label: "#媛?? },
-  { key: "work", label: "#吏곸옣" }
+  { key: "worship", label: "#찬양" },
+  { key: "word", label: "#말씀" },
+  { key: "church", label: "#교회" },
+  { key: "family", label: "#가정" },
+  { key: "work", label: "#직장" }
 ];
 
 const CATEGORY_LABELS = {
   qt: "QT",
-  worship: "李ъ뼇",
-  word: "留먯?",
-  church: "援먰쉶",
-  family: "媛??,
-  work: "吏곸옣"
+  worship: "찬양",
+  word: "말씀",
+  church: "교회",
+  family: "가정",
+  work: "직장"
 };
 
 const MOOD_OPTIONS = [
-  { key: "媛먯궗", emoji: "?삃" },
-  { key: "?됱븞", emoji: "?븡截? },
-  { key: "?꾩쟾", emoji: "?뵦" },
-  { key: "?꾨줈", emoji: "?뮎" },
-  { key: "湲곕?", emoji: "?? },
-  { key: "?ы뵒", emoji: "?삟" }
+  { key: "감사", emoji: "😊" },
+  { key: "평안", emoji: "🕊️" },
+  { key: "도전", emoji: "🔥" },
+  { key: "위로", emoji: "💛" },
+  { key: "기대", emoji: "✨" },
+  { key: "슬픔", emoji: "😢" }
 ];
 
 const REACTION_TYPES = [
-  { key: "amen", emoji: "?솋", label: "?꾨찘" },
-  { key: "grace", emoji: "?ㅿ툘", label: "??쒕뤌?? },
-  { key: "inspired", emoji: "?뵦", label: "?꾩쟾諛쏆븘?? }
+  { key: "amen", emoji: "🙏", label: "아멘" },
+  { key: "grace", emoji: "❤️", label: "은혜돼요" },
+  { key: "inspired", emoji: "🔥", label: "도전받아요" }
 ];
 
 export function createGraceModule(state, callbacks = {}) {
@@ -110,7 +110,7 @@ export function createGraceModule(state, callbacks = {}) {
       sermonCiteText.textContent = "";
       return;
     }
-    const label = `${draftSermon.churchName ? `${draftSermon.churchName} 쨌 ` : ""}${draftSermon.title || "?ㅺ탳 留먯?"}`;
+    const label = `${draftSermon.churchName ? `${draftSermon.churchName} · ` : ""}${draftSermon.title || "설교 말씀"}`;
     sermonCiteText.textContent = label;
     sermonCiteBar.hidden = false;
   }
@@ -189,15 +189,15 @@ export function createGraceModule(state, callbacks = {}) {
       if (m.type === "image" && m.path && signedUrls[m.path]) {
         parts.push(`
           <div class="draft-media-thumb">
-            <img src="${escapeHtml(signedUrls[m.path])}" alt="湲곗〈 ?ъ쭊 ${idx + 1}" />
-            <button type="button" class="draft-media-remove" data-rm-existing="${idx}" aria-label="?ъ쭊 ?쒓굅">??/button>
+            <img src="${escapeHtml(signedUrls[m.path])}" alt="기존 사진 ${idx + 1}" />
+            <button type="button" class="draft-media-remove" data-rm-existing="${idx}" aria-label="사진 제거">✕</button>
           </div>
         `);
       } else if (m.type === "video" && m.path) {
         parts.push(`
           <div class="draft-media-file-pill">
-            <span>?렗 ${escapeHtml(m.name || "泥⑤? ?숈쁺??)}</span>
-            <button type="button" class="draft-file-remove" data-rm-existing="${idx}" aria-label="?숈쁺???쒓굅">??/button>
+            <span>🎬 ${escapeHtml(m.name || "첨부 동영상")}</span>
+            <button type="button" class="draft-file-remove" data-rm-existing="${idx}" aria-label="동영상 제거">✕</button>
           </div>
         `);
       }
@@ -205,8 +205,8 @@ export function createGraceModule(state, callbacks = {}) {
     draftPhotoPreviewUrls.forEach((url, idx) => {
       parts.push(`
         <div class="draft-media-thumb">
-          <img src="${url}" alt="泥⑤? ?ъ쭊 ${idx + 1}" />
-          <button type="button" class="draft-media-remove" data-rm-photo="${idx}" aria-label="?ъ쭊 ?쒓굅">??/button>
+          <img src="${url}" alt="첨부 사진 ${idx + 1}" />
+          <button type="button" class="draft-media-remove" data-rm-photo="${idx}" aria-label="사진 제거">✕</button>
         </div>
       `);
     });
@@ -216,23 +216,23 @@ export function createGraceModule(state, callbacks = {}) {
     if (ytId) {
       parts.push(`
         <div class="draft-yt-preview">
-          <img src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="?좏뒠釉??몃꽕?? />
+          <img src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="유튜브 썸네일" />
           <div class="draft-yt-meta">
-            <strong>?좏뒠釉??곸긽???곌껐?섏뿀?댁슂</strong>
-            <span>?쇰뱶?먯꽌 諛붾줈 ?ъ깮?????덉뼱??/span>
+            <strong>유튜브 영상이 연결되었어요</strong>
+            <span>피드에서 바로 재생할 수 있어요</span>
           </div>
-          <button type="button" class="draft-file-remove" id="rmDraftLinkBtn" aria-label="留곹겕 ?쒓굅">??/button>
+          <button type="button" class="draft-file-remove" id="rmDraftLinkBtn" aria-label="링크 제거">✕</button>
         </div>
       `);
     } else if (parsedLink) {
       parts.push(`
         <div class="draft-link-preview">
-          <span class="draft-link-icon" aria-hidden="true">?뵕</span>
+          <span class="draft-link-icon" aria-hidden="true">🔗</span>
           <div class="draft-link-meta">
             <strong>${escapeHtml(parsedLink.host)}</strong>
             <span>${escapeHtml(parsedLink.label)}</span>
           </div>
-          <button type="button" class="draft-file-remove" id="rmDraftLinkBtn" aria-label="留곹겕 ?쒓굅">??/button>
+          <button type="button" class="draft-file-remove" id="rmDraftLinkBtn" aria-label="링크 제거">✕</button>
         </div>
       `);
     }
@@ -268,19 +268,19 @@ export function createGraceModule(state, callbacks = {}) {
   function openWriteModal(opts = {}) {
     if (!writeModal) return;
     if (!state.currentUser || !state.member) {
-      showToast("濡쒓렇????????섎닎???묒꽦?????덉뼱??");
+      showToast("로그인 후 은혜 나눔을 작성할 수 있어요.");
       return;
     }
     editingPostId = null;
-    if (writeTitleEl) writeTitleEl.textContent = "????섎늻湲?;
-    if (submitBtn) submitBtn.textContent = "????щ━湲?;
+    if (writeTitleEl) writeTitleEl.textContent = "은혜 나누기";
+    if (submitBtn) submitBtn.textContent = "은혜 올리기";
     clearDraftPreviews();
 
     const sermonCtx = opts && opts.sermonContext;
     if (sermonCtx && sermonCtx.videoId) {
       draftSermon = {
         videoId: sermonCtx.videoId,
-        title: sermonCtx.title || "?ㅺ탳 留먯?",
+        title: sermonCtx.title || "설교 말씀",
         churchName: sermonCtx.churchName || ""
       };
       draftCategory = "word";
@@ -306,14 +306,14 @@ export function createGraceModule(state, callbacks = {}) {
     if (!state.currentUser || !state.member) return;
     clearDraftPreviews();
     editingPostId = post.id;
-    if (writeTitleEl) writeTitleEl.textContent = "????섎닎 ?섏젙";
-    if (submitBtn) submitBtn.textContent = "?섏젙 ???;
+    if (writeTitleEl) writeTitleEl.textContent = "은혜 나눔 수정";
+    if (submitBtn) submitBtn.textContent = "수정 저장";
     draftCategory = post.category || "word";
     draftMood = post.mood || "";
     if (post.sermon_video_id) {
       draftSermon = {
         videoId: post.sermon_video_id,
-        title: post.sermon_title || "?ㅺ탳 留먯?",
+        title: post.sermon_title || "설교 말씀",
         churchName: post.sermon_church || ""
       };
     }
@@ -384,8 +384,8 @@ export function createGraceModule(state, callbacks = {}) {
           ${images
             .map(
               (img, idx) => `
-              <button type="button" class="post-media-tile" data-lb-post="${escapeHtml(post.id)}" data-lb-idx="${idx}" aria-label="?ъ쭊 ?ш쾶 蹂닿린">
-                <img src="${escapeHtml(signedUrls[img.path])}" alt="${escapeHtml(post.author_name)}?섏씠 ?щ┛ ?ъ쭊" loading="lazy" />
+              <button type="button" class="post-media-tile" data-lb-post="${escapeHtml(post.id)}" data-lb-idx="${idx}" aria-label="사진 크게 보기">
+                <img src="${escapeHtml(signedUrls[img.path])}" alt="${escapeHtml(post.author_name)}님이 올린 사진" loading="lazy" />
               </button>`
             )
             .join("")}
@@ -403,7 +403,7 @@ export function createGraceModule(state, callbacks = {}) {
       const vidId = encodeURIComponent(yt.videoId);
       blocks.push(`
         <div class="post-youtube-wrap">
-          <iframe src="https://www.youtube-nocookie.com/embed/${vidId}" title="?좏뒠釉??곸긽" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          <iframe src="https://www.youtube-nocookie.com/embed/${vidId}" title="유튜브 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         </div>
       `);
     });
@@ -414,12 +414,12 @@ export function createGraceModule(state, callbacks = {}) {
       const label = lnk.label || safe.label;
       blocks.push(`
         <a class="post-link-card" href="${escapeHtml(safe.url)}" target="_blank" rel="noopener noreferrer">
-          <span class="post-link-icon" aria-hidden="true">?뵕</span>
+          <span class="post-link-icon" aria-hidden="true">🔗</span>
           <span class="post-link-body">
             <strong class="post-link-host">${escapeHtml(host)}</strong>
             <span class="post-link-url">${escapeHtml(label)}</span>
           </span>
-          <span class="post-link-arrow" aria-hidden="true">??/span>
+          <span class="post-link-arrow" aria-hidden="true">↗</span>
         </a>
       `);
     });
@@ -429,10 +429,10 @@ export function createGraceModule(state, callbacks = {}) {
   function renderPostCardHtml(post) {
     const uid = state.currentUser && state.currentUser.id;
     const isMine = uid && post.user_id === uid;
-    const catLabel = CATEGORY_LABELS[post.category] || "????섎닎";
+    const catLabel = CATEGORY_LABELS[post.category] || "은혜 나눔";
     const moodObj = MOOD_OPTIONS.find((m) => m.key === post.mood);
     const timeText = post.category === "qt" && post.qt_date
-      ? `${formatShortDate(post.qt_date)} 臾듭긽`
+      ? `${formatShortDate(post.qt_date)} 묵상`
       : formatRelativeTime(post.created_at);
     const reactions = post.reactions || [];
     const comments = post.comments || [];
@@ -441,7 +441,7 @@ export function createGraceModule(state, callbacks = {}) {
 
     const reactorNames = [...new Set(reactions.map((r) => r.user_name).filter(Boolean))];
     const reactorSummary = reactorNames.length
-      ? formatNamesSummary(reactorNames, "?④퍡 怨듦컧?덉뼱??)
+      ? formatNamesSummary(reactorNames, "함께 공감했어요")
       : "";
 
     return `
@@ -462,12 +462,12 @@ export function createGraceModule(state, callbacks = {}) {
 
         ${post.sermon_video_id ? `
           <button type="button" class="grace-sermon-cite-card" data-open-sermon-vid="${escapeHtml(post.sermon_video_id)}">
-            <span class="grace-sermon-cite-play" aria-hidden="true">??/span>
+            <span class="grace-sermon-cite-play" aria-hidden="true">▶</span>
             <span class="grace-sermon-cite-body">
-              <span class="grace-sermon-cite-church">${escapeHtml(post.sermon_church || "?ㅺ탳 留먯?")}</span>
-              <strong class="grace-sermon-cite-title">${escapeHtml(post.sermon_title || "?ㅺ탳 留먯? 蹂대윭 媛湲?)}</strong>
+              <span class="grace-sermon-cite-church">${escapeHtml(post.sermon_church || "설교 말씀")}</span>
+              <strong class="grace-sermon-cite-title">${escapeHtml(post.sermon_title || "설교 말씀 보러 가기")}</strong>
             </span>
-            <span class="grace-sermon-cite-arrow" aria-hidden="true">??/span>
+            <span class="grace-sermon-cite-arrow" aria-hidden="true">›</span>
           </button>` : ""}
 
         ${post.verse_text ? `
@@ -497,12 +497,12 @@ export function createGraceModule(state, callbacks = {}) {
 
         <div class="feed-footer-bar">
           <button type="button" class="feed-comment-toggle-btn" data-toggle-comments="${escapeHtml(post.id)}" aria-expanded="${isCommentsOpen}">
-            ?뮠 ?볤? ${comments.length}
+            💬 댓글 ${comments.length}
           </button>
           ${isMine ? `
             <div class="feed-owner-actions">
-              <button type="button" class="feed-edit-btn" data-edit-post="${escapeHtml(post.id)}">?섏젙</button>
-              <button type="button" class="feed-delete-btn" data-del-post="${escapeHtml(post.id)}">??젣</button>
+              <button type="button" class="feed-edit-btn" data-edit-post="${escapeHtml(post.id)}">수정</button>
+              <button type="button" class="feed-delete-btn" data-del-post="${escapeHtml(post.id)}">삭제</button>
             </div>` : ""}
         </div>
 
@@ -520,14 +520,14 @@ export function createGraceModule(state, callbacks = {}) {
                           <span class="feed-comment-time">${escapeHtml(formatRelativeTime(c.created_at))}</span>
                           <p>${escapeHtml(c.content)}</p>
                         </div>
-                        ${canDel ? `<button type="button" class="feed-comment-del-btn" data-del-comment="${escapeHtml(c.id)}" data-comment-post="${escapeHtml(post.id)}" aria-label="?볤? ??젣">??젣</button>` : ""}
+                        ${canDel ? `<button type="button" class="feed-comment-del-btn" data-del-comment="${escapeHtml(c.id)}" data-comment-post="${escapeHtml(post.id)}" aria-label="댓글 삭제">삭제</button>` : ""}
                       </li>`;
                   })
                   .join("")}
-              </ul>` : `<p class="feed-comments-empty">?곕쑜??泥??묒썝 ?볤????④꺼蹂댁꽭??</p>`}
+              </ul>` : `<p class="feed-comments-empty">따뜻한 첫 응원 댓글을 남겨보세요.</p>`}
             <form class="feed-comment-form" data-comment-form="${escapeHtml(post.id)}">
-              <input type="text" class="feed-comment-input" placeholder="?묒썝怨???쒖쓽 ?볤????곸뼱二쇱꽭?? maxlength="300" aria-label="?볤? ?낅젰" />
-              <button type="submit" class="feed-comment-submit">?깅줉</button>
+              <input type="text" class="feed-comment-input" placeholder="응원과 은혜의 댓글을 적어주세요" maxlength="300" aria-label="댓글 입력" />
+              <button type="submit" class="feed-comment-submit">등록</button>
             </form>
           </div>` : ""}
       </article>
@@ -541,7 +541,7 @@ export function createGraceModule(state, callbacks = {}) {
       return;
     }
     if (!state.currentUser || !state.member) {
-      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">6bro 硫ㅻ쾭 濡쒓렇????????섎닎???④퍡?????덉뼱??</p></div>`;
+      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">6bro 멤버 로그인 후 은혜 나눔을 함께할 수 있어요.</p></div>`;
       return;
     }
 
@@ -559,8 +559,8 @@ export function createGraceModule(state, callbacks = {}) {
       bodyHtml = `
         <div class="paper-card sixbro-empty-card">
           <div class="sixbro-empty-icon-svg" aria-hidden="true">${ICON_EMPTY_GRACE}</div>
-          <p class="sixbro-empty-title">?꾩쭅 ?섎닠吏????湲???놁뼱??/p>
-          <p class="sixbro-empty-desc">???? ????섎늻湲겸?踰꾪듉?쇰줈<br />?ㅻ뒛 諛쏆? ??쒖? 媛먯궗瑜?媛蹂띻쾶 ?섎닠蹂댁꽭??</p>
+          <p class="sixbro-empty-title">아직 나눠진 은혜 글이 없어요</p>
+          <p class="sixbro-empty-desc">위 ‘+ 은혜 나누기’ 버튼으로<br />오늘 받은 은혜와 감사를 가볍게 나눠보세요.</p>
         </div>
       `;
     } else {
@@ -570,15 +570,15 @@ export function createGraceModule(state, callbacks = {}) {
     rootEl.innerHTML = `
       <div class="tab-hero-banner is-grace">
         <div class="tab-hero-copy">
-          <h2 class="tab-hero-title">????섎닎</h2>
-          <p class="tab-hero-sub">留먯?怨??쇱긽?먯꽌 諛쏆? ??쒕? ?④퍡 ?섎닠??/p>
+          <h2 class="tab-hero-title">은혜 나눔</h2>
+          <p class="tab-hero-sub">말씀과 일상에서 받은 은혜를 함께 나눠요</p>
         </div>
         <div class="tab-hero-action-single">
-          <button type="button" id="openGraceWriteBtn" class="tab-hero-cta is-gold">+ ????섎늻湲?/button>
+          <button type="button" id="openGraceWriteBtn" class="tab-hero-cta is-gold">+ 은혜 나누기</button>
         </div>
       </div>
 
-      <div class="sixbro-filter-row-7" role="tablist" aria-label="????섎닎 移댄뀒怨좊━">
+      <div class="sixbro-filter-row-7" role="tablist" aria-label="은혜 나눔 카테고리">
         ${filterChipsHtml}
       </div>
 
@@ -626,7 +626,7 @@ export function createGraceModule(state, callbacks = {}) {
         const ok = await toggleGraceReaction({ postId, userId: uid, userName, reactionType: rType, hasReacted });
         if (!ok) {
           await refresh();
-          showToast("諛섏쓳 泥섎━ 以??ㅻ쪟媛 諛쒖깮?덉뒿?덈떎.");
+          showToast("반응 처리 중 오류가 발생했습니다.");
         }
       });
     });
@@ -663,7 +663,7 @@ export function createGraceModule(state, callbacks = {}) {
           }
           render();
         } else {
-          showToast("?볤? ?깅줉???ㅽ뙣?덉뒿?덈떎.");
+          showToast("댓글 등록에 실패했습니다.");
         }
       });
     });
@@ -678,7 +678,7 @@ export function createGraceModule(state, callbacks = {}) {
           if (post) post.comments = (post.comments || []).filter((c) => c.id !== commentId);
           render();
         } else {
-          showToast("?볤? ??젣???ㅽ뙣?덉뒿?덈떎.");
+          showToast("댓글 삭제에 실패했습니다.");
         }
       });
     });
@@ -704,9 +704,9 @@ export function createGraceModule(state, callbacks = {}) {
         const post = posts.find((p) => p.id === postId);
         if (!post) return;
         const confirmed = await showConfirmDialog({
-          title: "????섎닎 ??젣",
-          message: "??????섎닎 湲????젣?좉퉴??",
-          confirmText: "??젣",
+          title: "은혜 나눔 삭제",
+          message: "이 은혜 나눔 글을 삭제할까요?",
+          confirmText: "삭제",
           danger: true
         });
         if (!confirmed) return;
@@ -717,10 +717,10 @@ export function createGraceModule(state, callbacks = {}) {
           }
           posts = posts.filter((p) => p.id !== postId);
           render();
-          showToast("??젣?덉뒿?덈떎.");
+          showToast("삭제했습니다.");
           if (typeof onGraceChanged === "function") onGraceChanged();
         } else {
-          showToast("??젣???ㅽ뙣?덉뒿?덈떎.");
+          showToast("삭제에 실패했습니다.");
         }
       });
     });
@@ -737,7 +737,7 @@ export function createGraceModule(state, callbacks = {}) {
         onOpenLightbox({
           items: imgs,
           startIndex: idx,
-          title: CATEGORY_LABELS[post.category] || "????섎닎",
+          title: CATEGORY_LABELS[post.category] || "은혜 나눔",
           caption: post.content,
           authorName: post.author_name,
           dateLabel: formatRelativeTime(post.created_at),
@@ -754,7 +754,7 @@ export function createGraceModule(state, callbacks = {}) {
       const existingImgCount = editingExistingMedia.filter((m) => m.type === "image").length;
       const remain = Math.max(0, 4 - existingImgCount - draftPhotos.length);
       if (files.length > remain) {
-        showToast("?ъ쭊? 理쒕? 4?κ퉴吏 泥⑤??????덉뼱??");
+        showToast("사진은 최대 4장까지 첨부할 수 있어요.");
       }
       files.slice(0, remain).forEach((f) => {
         draftPhotos.push(f);
@@ -800,15 +800,15 @@ export function createGraceModule(state, callbacks = {}) {
       const ytId = parsedLink ? extractYoutubeVideoId(parsedLink.url) : "";
 
       if (!content) {
-        setError("?섎닃 ??쒕굹 媛먯궗 ?댁슜???낅젰??二쇱꽭??");
+        setError("나눌 은혜나 감사 내용을 입력해 주세요.");
         return;
       }
       if (rawLink && !parsedLink) {
-        setError("?щ컮瑜???二쇱냼(https://...)瑜??낅젰??二쇱꽭??");
+        setError("올바른 웹 주소(https://...)를 입력해 주세요.");
         return;
       }
       if (!state.currentUser || !state.member) {
-        setError("濡쒓렇?몄씠 ?꾩슂?⑸땲??");
+        setError("로그인이 필요합니다.");
         return;
       }
 
@@ -820,7 +820,7 @@ export function createGraceModule(state, callbacks = {}) {
       try {
         const mediaItems = editingPostId ? [...editingExistingMedia] : [];
         for (let i = 0; i < draftPhotos.length; i += 1) {
-          submitBtn.textContent = `?ъ쭊 ?щ━??以?(${i + 1}/${draftPhotos.length})...`;
+          submitBtn.textContent = `사진 올리는 중 (${i + 1}/${draftPhotos.length})...`;
           const uploaded = await uploadMediaFile(draftPhotos[i], {
             section: "grace",
             userId: state.currentUser.id
@@ -843,7 +843,7 @@ export function createGraceModule(state, callbacks = {}) {
         const sermonVideoId = draftSermon ? draftSermon.videoId : null;
         const sermonTitle = draftSermon ? draftSermon.title : "";
         const sermonChurch = draftSermon ? draftSermon.churchName : "";
-        submitBtn.textContent = "???以?..";
+        submitBtn.textContent = "저장 중...";
         if (wasEdit) {
           await updateGracePost(editingPostId, {
             category: draftCategory,
@@ -872,12 +872,12 @@ export function createGraceModule(state, callbacks = {}) {
         editingPostId = null;
         clearDraftPreviews();
         writeModal.hidden = true;
-        showToast(wasEdit ? "????섎닎???섏젙?덉뒿?덈떎." : "????섎닎???щ졇?듬땲?? ?솋");
+        showToast(wasEdit ? "은혜 나눔을 수정했습니다." : "은혜 나눔을 올렸습니다! 🙏");
         if (!wasEdit) activeFilter = "all";
         await refresh();
         if (typeof onGraceChanged === "function") onGraceChanged();
       } catch (err) {
-        setError((err && err.message) || "?낅줈??以??ㅻ쪟媛 諛쒖깮?덉뒿?덈떎.");
+        setError((err && err.message) || "업로드 중 오류가 발생했습니다.");
       } finally {
         isSubmitting = false;
         submitBtn.disabled = false;

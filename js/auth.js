@@ -11,9 +11,9 @@ import {
   signOutUser,
   translateAuthError,
   disablePushSubscriptionInDb
-} from "./supabaseSync.js?v=23";
-import { loadCachedMember, saveCachedMember } from "./storage.js?v=23";
-import { showToast } from "./utils.js?v=23";
+} from "./supabaseSync.js?v=24";
+import { loadCachedMember, saveCachedMember } from "./storage.js?v=24";
+import { showToast } from "./utils.js?v=24";
 
 const PENDING_INVITE_KEY = "sixbro_pending_invite_code";
 
@@ -83,13 +83,13 @@ export function createAuthModule(state, callbacks) {
     if (authPasswordInput) authPasswordInput.required = !isInviteOnly;
 
     if (authPasswordLabel) {
-      authPasswordLabel.textContent = isSignup ? "鍮꾨?踰덊샇 (6???댁긽)" : "鍮꾨?踰덊샇";
+      authPasswordLabel.textContent = isSignup ? "비밀번호 (6자 이상)" : "비밀번호";
     }
 
     if (authSubmitBtn) {
-      if (isInviteOnly) authSubmitBtn.textContent = "6bro ?낆옣 ?꾨즺";
-      else if (isSignup) authSubmitBtn.textContent = "6bro ?뚯썝媛??;
-      else authSubmitBtn.textContent = "濡쒓렇??;
+      if (isInviteOnly) authSubmitBtn.textContent = "6bro 입장 완료";
+      else if (isSignup) authSubmitBtn.textContent = "6bro 회원가입";
+      else authSubmitBtn.textContent = "로그인";
     }
     setAuthError("");
   }
@@ -116,7 +116,7 @@ export function createAuthModule(state, callbacks) {
 
     let member = memRes.member;
     if (!member && memRes.error) {
-      // ?쇱떆???듭떊 ?μ븷/?ㅽ봽?쇱씤 ??濡쒖뺄 罹먯떆??硫ㅻ쾭 ?뺣낫濡??몄뀡 ?덉쟾 ?좎?
+      // 일시적 통신 장애/오프라인 시 로컬 캐시된 멤버 정보로 세션 안전 유지
       const cached = loadCachedMember(user.id);
       if (cached) {
         member = cached;
@@ -211,7 +211,7 @@ export function createAuthModule(state, callbacks) {
     if (callbacks && callbacks.onSignedOut) {
       callbacks.onSignedOut();
     }
-    showToast("濡쒓렇?꾩썐?섏뿀?듬땲??");
+    showToast("로그아웃되었습니다.");
     openAuthOverlay("login");
   }
 
@@ -231,11 +231,11 @@ export function createAuthModule(state, callbacks) {
 
       if (authMode === "invite-only") {
         if (!name) {
-          setAuthError("?쒖떆???대쫫(?뺤젣???깊븿/?됰꽕?????낅젰??二쇱꽭??");
+          setAuthError("표시할 이름(형제님 성함/닉네임)을 입력해 주세요.");
           return;
         }
         if (!inviteCode) {
-          setAuthError("26???⑥옄諛?珥덈?肄붾뱶瑜??낅젰??二쇱꽭??");
+          setAuthError("26년 남자반 초대코드를 입력해 주세요.");
           return;
         }
         if (authSubmitBtn) authSubmitBtn.disabled = true;
@@ -243,7 +243,7 @@ export function createAuthModule(state, callbacks) {
           const member = await joinSixBroWithCode(inviteCode, name);
           state.member = member;
           closeAuthOverlay();
-          showToast(`${member.display_name}?? 6bro???ㅼ떊 寃껋쓣 ?섏쁺?⑸땲??`);
+          showToast(`${member.display_name}님, 6bro에 오신 것을 환영합니다!`);
           if (callbacks && callbacks.onSignedIn) {
             await callbacks.onSignedIn(state.currentUser, member);
           }
@@ -257,20 +257,20 @@ export function createAuthModule(state, callbacks) {
 
       if (authMode === "signup") {
         if (!name) {
-          setAuthError("?대쫫(?깊븿 ?먮뒗 ?됰꽕?????낅젰??二쇱꽭??");
+          setAuthError("이름(성함 또는 닉네임)을 입력해 주세요.");
           return;
         }
         if (!inviteCode) {
-          setAuthError("26???⑥옄諛?珥덈?肄붾뱶瑜??낅젰??二쇱꽭??");
+          setAuthError("26년 남자반 초대코드를 입력해 주세요.");
           return;
         }
       }
       if (!email || !password) {
-        setAuthError("?대찓?쇨낵 鍮꾨?踰덊샇瑜?紐⑤몢 ?낅젰??二쇱꽭??");
+        setAuthError("이메일과 비밀번호를 모두 입력해 주세요.");
         return;
       }
       if (password.length < 6) {
-        setAuthError("鍮꾨?踰덊샇??6???댁긽 ?낅젰??二쇱꽭??");
+        setAuthError("비밀번호는 6자 이상 입력해 주세요.");
         return;
       }
 
@@ -280,7 +280,7 @@ export function createAuthModule(state, callbacks) {
         if (authMode === "signup") {
           const isValid = await verifyInviteCode(inviteCode);
           if (!isValid) {
-            setAuthError("珥덈?肄붾뱶媛 ?щ컮瑜댁? ?딆뒿?덈떎. 26???⑥옄諛?珥덈?肄붾뱶瑜??ㅼ떆 ?뺤씤??二쇱꽭??");
+            setAuthError("초대코드가 올바르지 않습니다. 26년 남자반 초대코드를 다시 확인해 주세요.");
             return;
           }
           pendingSignupMeta = { code: inviteCode, name };
@@ -294,17 +294,17 @@ export function createAuthModule(state, callbacks) {
             if (authPasswordInput) authPasswordInput.value = "";
             if (authInviteInput) authInviteInput.value = "";
             const ok = await finalizeMemberAndEnter(data.user, inviteCode, name);
-            if (ok) showToast(`${name}?? 6bro???ㅼ떊 寃껋쓣 ?섏쁺?⑸땲??`);
+            if (ok) showToast(`${name}님, 6bro에 오신 것을 환영합니다!`);
           } else {
             setAuthMode("login");
-            setAuthError("媛?낆씠 ?꾨즺?섏뿀?듬땲?? ?대찓???몄쬆 留곹겕瑜??꾨Ⅸ ??濡쒓렇?명빐 二쇱꽭??", true);
+            setAuthError("가입이 완료되었습니다! 이메일 인증 링크를 누른 뒤 로그인해 주세요.", true);
           }
         } else {
           const data = await signInWithEmail({ email, password });
           if (data && data.user) {
             if (authPasswordInput) authPasswordInput.value = "";
             const ok = await finalizeMemberAndEnter(data.user);
-            if (ok) showToast(`${getUserDisplayName(data.user, state.member)}?? 諛섍컩?듬땲??`);
+            if (ok) showToast(`${getUserDisplayName(data.user, state.member)}님, 반갑습니다!`);
           }
         }
       } catch (err) {
@@ -342,24 +342,24 @@ export function createAuthModule(state, callbacks) {
         state.member = fallback.member;
         state.authReady = true;
         closeAuthOverlay();
-        showToast("?ㅽ봽?쇱씤 ?곹깭?낅땲?? ??λ맂 濡쒓렇???뺣낫濡??댁뿀?듬땲??");
+        showToast("오프라인 상태입니다. 저장된 로그인 정보로 열었습니다.");
         window.addEventListener("online", () => { initAuth(); }, { once: true });
         return;
       }
       state.authReady = true;
       openAuthOverlay("login");
-      setAuthError("?쒕쾭???곌껐?????놁뒿?덈떎. ?명꽣???곌껐???뺤씤?????덈줈怨좎묠??二쇱꽭??");
+      setAuthError("서버에 연결할 수 없습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.");
       return;
     }
 
-    // 諛깃렇?쇱슫??蹂듦? ???좏겙 ?먮룞 媛깆떊 ?ш컻
+    // 백그라운드 복귀 시 토큰 자동 갱신 재개
     if (!authListenerBound) {
       document.addEventListener("visibilitychange", () => {
         handleAppVisibilityResume();
       });
     }
 
-    // ?몄뀡 ?뺤씤 (留뚮즺 ?꾨컯 ???좎젣?곸쑝濡?refreshSession)
+    // 세션 확인 (만료 임박 시 선제적으로 refreshSession)
     let session = await ensureFreshSession();
     if (!session) {
       const { data } = await sb.auth.getSession();

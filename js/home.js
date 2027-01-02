@@ -9,7 +9,7 @@ import {
   getInitials,
   showToast,
   showConfirmDialog
-} from "./utils.js?v=23";
+} from "./utils.js?v=24";
 import {
   getUserDisplayName,
   fetchAllMembers,
@@ -23,15 +23,15 @@ import {
   fetchAlbumItems,
   deleteAlbumItem,
   createSignedMediaUrls
-} from "./supabaseSync.js?v=23";
+} from "./supabaseSync.js?v=24";
 
 const GRACE_CATEGORY_LABELS = {
   qt: "QT",
-  worship: "李ъ뼇",
-  word: "留먯?",
-  church: "援먰쉶",
-  family: "媛??,
-  work: "吏곸옣"
+  worship: "찬양",
+  word: "말씀",
+  church: "교회",
+  family: "가정",
+  work: "직장"
 };
 
 const HOME_REFRESH_COOLDOWN_MS = 15000;
@@ -51,9 +51,9 @@ const ICON_SVG = {
 
 function getTimeGreeting() {
   const hour = new Date().getHours();
-  if (hour >= 5 && hour < 12) return "醫뗭? ?꾩묠?댁뿉??;
-  if (hour >= 12 && hour < 18) return "??쒕줈???섎（ 蹂대궡?몄슂";
-  return "?ㅻ뒛 ?섎（???섍퀬?섏뀲?댁슂";
+  if (hour >= 5 && hour < 12) return "좋은 아침이에요";
+  if (hour >= 12 && hour < 18) return "은혜로운 하루 보내세요";
+  return "오늘 하루도 수고하셨어요";
 }
 
 export function createHomeModule(state, callbacks = {}) {
@@ -126,9 +126,9 @@ export function createHomeModule(state, callbacks = {}) {
         id: item.id,
         ownerId: item.user_id,
         source: "album",
-        title: item.title || `#${item.album_tag || "紐⑥엫"}`,
+        title: item.title || `#${item.album_tag || "모임"}`,
         caption: item.caption || "",
-        authorName: item.author_name || "?뺤젣",
+        authorName: item.author_name || "형제",
         dateLabel: formatShortDate(item.taken_date || item.created_at),
         sortKey: String(item.created_at || item.taken_date || ""),
         media,
@@ -164,9 +164,9 @@ export function createHomeModule(state, callbacks = {}) {
         id: post.id,
         ownerId: post.user_id,
         source: "grace",
-        title: GRACE_CATEGORY_LABELS[post.category] || "????섎닎",
+        title: GRACE_CATEGORY_LABELS[post.category] || "은혜 나눔",
         caption: post.content || "",
-        authorName: post.author_name || "?뺤젣",
+        authorName: post.author_name || "형제",
         dateLabel: formatRelativeTime(post.created_at),
         sortKey: String(post.created_at || ""),
         media,
@@ -299,9 +299,9 @@ export function createHomeModule(state, callbacks = {}) {
 
     const first = upcoming[0];
     const headline = first.isToday
-      ? `?ㅻ뒛 <strong>${escapeHtml(first.displayName)}</strong> ?뺤젣???앹씪 <span class="home-birthday-date">(${escapeHtml(first.labelMd)})</span>`
-      : `?대쾲 二?<strong>${escapeHtml(first.displayName)}</strong> ?뺤젣???앹씪 <span class="home-birthday-date">(${escapeHtml(first.labelMd)})</span>`;
-    const extra = upcoming.length > 1 ? ` ??${upcoming.length - 1}紐? : "";
+      ? `오늘 <strong>${escapeHtml(first.displayName)}</strong> 형제님 생일 <span class="home-birthday-date">(${escapeHtml(first.labelMd)})</span>`
+      : `이번 주 <strong>${escapeHtml(first.displayName)}</strong> 형제님 생일 <span class="home-birthday-date">(${escapeHtml(first.labelMd)})</span>`;
+    const extra = upcoming.length > 1 ? ` 외 ${upcoming.length - 1}명` : "";
 
     return `
       <button
@@ -312,7 +312,7 @@ export function createHomeModule(state, callbacks = {}) {
       >
         <span class="home-birthday-icon" aria-hidden="true">${ICON_SVG.spark}</span>
         <span class="home-birthday-text">${headline}${escapeHtml(extra)}</span>
-        <span class="home-birthday-cta">異뺥븯 ?④린湲???/span>
+        <span class="home-birthday-cta">축하 남기기 ›</span>
       </button>
     `;
   }
@@ -325,7 +325,7 @@ export function createHomeModule(state, callbacks = {}) {
     let bodyHtml = "";
     if (!sermon) {
       bodyHtml = `
-        <div class="home-sermon-loading skel-hero" aria-busy="true" aria-label="?ㅺ탳 留먯? 遺덈윭?ㅻ뒗 以?>
+        <div class="home-sermon-loading skel-hero" aria-busy="true" aria-label="설교 말씀 불러오는 중">
           <div class="skel-thumb is-dark"></div>
           <div class="skel-line is-short is-dark"></div>
           <div class="skel-line is-title is-dark"></div>
@@ -351,12 +351,12 @@ export function createHomeModule(state, callbacks = {}) {
               type="button"
               id="homePlaySermonBtn"
               class="home-sermon-thumb"
-              aria-label="${escapeHtml(sermon.title)} ?ㅺ탳 ?ъ깮"
+              aria-label="${escapeHtml(sermon.title)} 설교 재생"
             >
               <img src="${escapeHtml(sermon.thumbnailUrl)}" alt="${escapeHtml(sermon.title)}" decoding="async" />
               <span class="home-sermon-scrim" aria-hidden="true"></span>
-              <span class="home-sermon-badge">${escapeHtml(sermon.serviceType || "二쇱씪?ㅺ탳")}</span>
-              <span class="home-sermon-play-pill">${ICON_SVG.play}<span>?곸긽 ?ъ깮</span></span>
+              <span class="home-sermon-badge">${escapeHtml(sermon.serviceType || "주일설교")}</span>
+              <span class="home-sermon-play-pill">${ICON_SVG.play}<span>영상 재생</span></span>
             </button>
           `;
 
@@ -366,25 +366,26 @@ export function createHomeModule(state, callbacks = {}) {
         metaParts.push(cleanDate);
       }
       if (sermon.preacher) {
-        metaParts.push(String(sermon.preacher).replace(/\s*?댁엫紐⑹궗$/, " 紐⑹궗"));
+        metaParts.push(String(sermon.preacher).replace(/\s*담임목사$/, " 목사"));
       }
       if (sermon.passageRef) metaParts.push(sermon.passageRef);
 
       bodyHtml = `
         ${stageHtml}
-        <p class="home-sermon-meta">${escapeHtml(metaParts.join(" 쨌 "))}</p>
+        <p class="home-sermon-meta">${escapeHtml(metaParts.join(" · "))}</p>
         <h2 class="home-qt-title home-sermon-title">${escapeHtml(sermon.title)}</h2>
         <div class="home-qt-cta-row">
           <button type="button" id="homeOpenSermonBtn" class="home-qt-cta is-gold">
-            ?ㅺ탳 쨌 ?볤? 蹂닿린 ??          </button>
-          <button type="button" id="homeShareSermonGraceBtn" class="home-qt-copy-btn" aria-label="??留먯??쇰줈 ????섎늻湲?>
-            ${ICON_SVG.spark}<span>????섎닎</span>
+            설교 · 댓글 보기 →
+          </button>
+          <button type="button" id="homeShareSermonGraceBtn" class="home-qt-copy-btn" aria-label="이 말씀으로 은혜 나누기">
+            ${ICON_SVG.spark}<span>은혜 나눔</span>
           </button>
         </div>
         ${sermon.audioUrl ? `
           <button type="button" id="homePlayAudioBtn" class="home-sermon-audio-btn${isAudioPlaying ? " is-playing" : ""}">
             ${isAudioPlaying ? ICON_SVG.pause : ICON_SVG.headphone}
-            <span>${isAudioPlaying ? "?뚯꽦 ?ъ깮 以?쨌 ?쇱떆?뺤?" : isAudioActive ? "?뚯꽦 ?댁뼱?ｊ린" : "?뚯꽦?쇰줈 ?ｊ린 (?붾㈃ 爰쇱쭚 媛??"}</span>
+            <span>${isAudioPlaying ? "음성 재생 중 · 일시정지" : isAudioActive ? "음성 이어듣기" : "음성으로 듣기 (화면 꺼짐 가능)"}</span>
           </button>
         ` : ""}
       `;
@@ -393,23 +394,23 @@ export function createHomeModule(state, callbacks = {}) {
     return `
       <article class="home-qt-hero home-sermon-hero">
         <div class="home-sermon-top">
-          <div class="home-church-pills" role="tablist" aria-label="?대쾲 二??ㅺ탳 援먰쉶 ?좏깮">
+          <div class="home-church-pills" role="tablist" aria-label="이번 주 설교 교회 선택">
             <button
               type="button"
               class="home-church-pill${homeSermonChurch === "werye" ? " is-active" : ""}"
               data-home-sermon-ch="werye"
               role="tab"
               aria-selected="${homeSermonChurch === "werye"}"
-            >WE濡援먰쉶</button>
+            >WE례교회</button>
             <button
               type="button"
               class="home-church-pill${homeSermonChurch === "bundang" ? " is-active" : ""}"
               data-home-sermon-ch="bundang"
               role="tab"
               aria-selected="${homeSermonChurch === "bundang"}"
-            >遺꾨떦?곕━援먰쉶</button>
+            >분당우리교회</button>
           </div>
-          <button type="button" id="homeAllSermonsBtn" class="home-qt-bros-pill">?꾩껜 ?ㅺ탳 ??/button>
+          <button type="button" id="homeAllSermonsBtn" class="home-qt-bros-pill">전체 설교 ›</button>
         </div>
         ${bodyHtml}
       </article>
@@ -419,21 +420,21 @@ export function createHomeModule(state, callbacks = {}) {
   function renderNoticeCardHtml() {
     const headerHtml = `
       <div class="home-section-head">
-        <span class="home-section-label">${ICON_SVG.bell}怨듭? 쨌 紐⑥엫</span>
+        <span class="home-section-label">${ICON_SVG.bell}공지 · 모임</span>
         <button type="button" id="homeNoticeAllBtn" class="home-section-more-btn">
-          ${allNotices.length ? "?꾩껜 蹂닿린 ?? : "?깅줉?섍린 ??}
+          ${allNotices.length ? "전체 보기 ›" : "등록하기 ›"}
         </button>
       </div>
     `;
 
     if (!allNotices.length) {
       return `
-        <section class="home-notice-section" aria-label="怨듭? 諛?紐⑥엫 ?쇱젙">
+        <section class="home-notice-section" aria-label="공지 및 모임 일정">
           ${headerHtml}
           <button type="button" id="homeNoticeBtn" class="home-notice-editorial is-empty">
             <span class="home-notice-empty-icon" aria-hidden="true">${ICON_SVG.bell}</span>
-            <span class="home-notice-empty-copy">?깅줉??紐⑥엫 쨌 怨듭?媛 ?놁뼱??/span>
-            <span class="home-notice-empty-cta">?깅줉?섍린 ??/span>
+            <span class="home-notice-empty-copy">등록된 모임 · 공지가 없어요</span>
+            <span class="home-notice-empty-cta">등록하기 ›</span>
           </button>
         </section>
       `;
@@ -445,19 +446,19 @@ export function createHomeModule(state, callbacks = {}) {
     const countdown = top.event_date ? getEventCountdown(top.event_date) : null;
     const safeMap = top.location_url ? parseSafeWebUrl(top.location_url) : null;
 
-    let typeBadge = `<span class="notice-kind-badge is-regular">?뺢린紐⑥엫</span>`;
-    if (nType === "flash") typeBadge = `<span class="notice-kind-badge is-flash">??踰덇컻</span>`;
+    let typeBadge = `<span class="notice-kind-badge is-regular">정기모임</span>`;
+    if (nType === "flash") typeBadge = `<span class="notice-kind-badge is-flash">⚡ 번개</span>`;
     else if (nType === "notice") {
       typeBadge = top.is_mandatory
-        ? `<span class="notice-kind-badge is-mandatory">?꾨룆</span>`
-        : `<span class="notice-kind-badge is-notice">怨듭?</span>`;
+        ? `<span class="notice-kind-badge is-mandatory">필독</span>`
+        : `<span class="notice-kind-badge is-notice">공지</span>`;
     }
 
     const topStripLeft = `
-      ${top.is_pinned ? `<span class="home-notice-pin-pill">${ICON_SVG.pin}怨좎젙</span>` : ""}
+      ${top.is_pinned ? `<span class="home-notice-pin-pill">${ICON_SVG.pin}고정</span>` : ""}
       ${typeBadge}
       ${countdown
-        ? `<span class="home-notice-date-text">${ICON_SVG.calendar}${escapeHtml(countdown.fullDate)}${top.event_time ? ` 쨌 ${escapeHtml(top.event_time)}` : ""}</span>`
+        ? `<span class="home-notice-date-text">${ICON_SVG.calendar}${escapeHtml(countdown.fullDate)}${top.event_time ? ` · ${escapeHtml(top.event_time)}` : ""}</span>`
         : `<span class="home-notice-date-text is-muted">${escapeHtml(formatRelativeTime(top.created_at))}</span>`}
     `;
 
@@ -474,12 +475,12 @@ export function createHomeModule(state, callbacks = {}) {
                 ${top.location_name ? `<p class="notice-loc-inline">${ICON_SVG.mapPin}${escapeHtml(top.location_name)}</p>` : ""}
                 ${top.content ? `<p class="home-notice-preview">${escapeHtml(top.content)}</p>` : ""}
               </div>
-              ${safeMap ? `<a href="${escapeHtml(safeMap.url)}" target="_blank" rel="noopener noreferrer" class="notice-map-link-btn">${ICON_SVG.mapPin}<span>吏????/span></a>` : ""}
+              ${safeMap ? `<a href="${escapeHtml(safeMap.url)}" target="_blank" rel="noopener noreferrer" class="notice-map-link-btn">${ICON_SVG.mapPin}<span>지도 ↗</span></a>` : ""}
             </div>
           `
         : "";
 
-    // 怨듭? ?쎌쓬 ?뺤씤 OR 紐⑥엫 李몄꽍 ?ы몴 ?곸뿭
+    // 공지 읽음 확인 OR 모임 참석 투표 영역
     let rsvpHtml = "";
     if (nType === "notice") {
       const reads = Array.isArray(top.reads) ? top.reads : [];
@@ -489,8 +490,8 @@ export function createHomeModule(state, callbacks = {}) {
       rsvpHtml = `
         <div class="notice-read-wrap">
           <button type="button" class="notice-read-btn${hasRead ? " is-read" : ""}" data-home-read-notice="${escapeHtml(top.id)}" aria-pressed="${hasRead}">
-            ${ICON_SVG.check}<span>${hasRead ? "?뺤씤 ?꾨즺" : "怨듭? ?뺤씤?덉뼱??}</span>
-            <strong>${reads.length}${totalMembers ? `/${totalMembers}` : ""}紐?/strong>
+            ${ICON_SVG.check}<span>${hasRead ? "확인 완료" : "공지 확인했어요"}</span>
+            <strong>${reads.length}${totalMembers ? `/${totalMembers}` : ""}명</strong>
           </button>
         </div>
       `;
@@ -509,18 +510,18 @@ export function createHomeModule(state, callbacks = {}) {
 
       rsvpHtml = `
         <div class="notice-rsvp-wrap">
-          <div class="notice-rsvp-bar" role="group" aria-label="紐⑥엫 李몄꽍 ?щ? ?좏깮">
+          <div class="notice-rsvp-bar" role="group" aria-label="모임 참석 여부 선택">
             <button type="button" class="notice-rsvp-btn${myStatus === "attending" ? " is-active is-attending" : ""}" data-home-rsvp-notice="${escapeHtml(top.id)}" data-home-rsvp="attending" aria-pressed="${myStatus === "attending"}">
-              ${myStatus === "attending" ? ICON_SVG.check : ""}<span>李몄꽍</span><strong>${attending.length}${hasCap ? `/${cap}` : ""}</strong>
+              ${myStatus === "attending" ? ICON_SVG.check : ""}<span>참석</span><strong>${attending.length}${hasCap ? `/${cap}` : ""}</strong>
             </button>
             <button type="button" class="notice-rsvp-btn${myStatus === "maybe" ? " is-active is-maybe" : ""}" data-home-rsvp-notice="${escapeHtml(top.id)}" data-home-rsvp="maybe" aria-pressed="${myStatus === "maybe"}">
-              ${myStatus === "maybe" ? ICON_SVG.check : ""}<span>誘몄젙</span><strong>${maybe.length}</strong>
+              ${myStatus === "maybe" ? ICON_SVG.check : ""}<span>미정</span><strong>${maybe.length}</strong>
             </button>
             <button type="button" class="notice-rsvp-btn${myStatus === "absent" ? " is-active is-absent" : ""}" data-home-rsvp-notice="${escapeHtml(top.id)}" data-home-rsvp="absent" aria-pressed="${myStatus === "absent"}">
-              ${myStatus === "absent" ? ICON_SVG.check : ""}<span>遺덉갭</span><strong>${absent.length}</strong>
+              ${myStatus === "absent" ? ICON_SVG.check : ""}<span>불참</span><strong>${absent.length}</strong>
             </button>
           </div>
-          ${attendingNames.length ? `<p class="notice-rsvp-names">李몄꽍: ${escapeHtml(attendingNames.join(", "))}</p>` : ""}
+          ${attendingNames.length ? `<p class="notice-rsvp-names">참석: ${escapeHtml(attendingNames.join(", "))}</p>` : ""}
         </div>
       `;
     }
@@ -528,9 +529,9 @@ export function createHomeModule(state, callbacks = {}) {
     const activePollBannerHtml = activePolls.length
       ? `
           <button type="button" id="homeActivePollBtn" class="home-poll-banner">
-            <span class="home-poll-badge">?ы몴 吏꾪뻾 以?{activePolls.length > 1 ? ` ${activePolls.length}` : ""}</span>
+            <span class="home-poll-badge">투표 진행 중${activePolls.length > 1 ? ` ${activePolls.length}` : ""}</span>
             <span class="home-poll-title">${escapeHtml(activePolls[0].title)}</span>
-            <span class="home-poll-cta">李몄뿬 ??/span>
+            <span class="home-poll-cta">참여 ›</span>
           </button>
         `
       : "";
@@ -538,17 +539,17 @@ export function createHomeModule(state, callbacks = {}) {
     const secondHtml = second
       ? `
           <div class="home-notice-second" id="homeNoticeSecondZone" role="button" tabindex="0">
-            <span class="home-notice-second-text">??${escapeHtml(second.title)}</span>
+            <span class="home-notice-second-text">• ${escapeHtml(second.title)}</span>
             ${allNotices.length > 2 ? `<span class="home-notice-extra">+${allNotices.length - 2}</span>` : ""}
           </div>
         `
       : "";
 
     return `
-      <section class="home-notice-section" aria-label="怨듭? 諛?紐⑥엫 ?쇱젙">
+      <section class="home-notice-section" aria-label="공지 및 모임 일정">
         ${headerHtml}
         <article class="home-notice-editorial is-interactive${top.is_pinned ? " is-pinned" : ""}">
-          <div id="homeNoticeBtn" class="home-notice-click-zone" role="button" tabindex="0" aria-label="${escapeHtml(top.title)} 怨듭? ?먯꽭??蹂닿린">
+          <div id="homeNoticeBtn" class="home-notice-click-zone" role="button" tabindex="0" aria-label="${escapeHtml(top.title)} 공지 자세히 보기">
             <div class="home-notice-top-strip">
               <div class="home-notice-top-left">${topStripLeft}</div>
               ${ddayPillHtml}
@@ -571,15 +572,15 @@ export function createHomeModule(state, callbacks = {}) {
     if (!latestGraces.length) {
       return `
         <div class="home-feed-empty-wrap">
-          <p class="home-feed-empty">?꾩쭅 ?섎닠吏????湲???놁뼱??</p>
-          <button type="button" class="home-feed-more-btn" data-home-start-grace="1">+ ????섎늻湲???/button>
+          <p class="home-feed-empty">아직 나눠진 은혜 글이 없어요.</p>
+          <button type="button" class="home-feed-more-btn" data-home-start-grace="1">+ 은혜 나누기 ›</button>
         </div>
       `;
     }
 
     const itemsHtml = latestGraces
       .map((p) => {
-        const catLabel = GRACE_CATEGORY_LABELS[p.category] || "???;
+        const catLabel = GRACE_CATEGORY_LABELS[p.category] || "은혜";
         const avatarBg = getMemberColor(p.user_id);
         const firstImg = (p.media_items || []).find(
           (m) => m.type === "image" && m.path && signedUrls[m.path]
@@ -612,7 +613,7 @@ export function createHomeModule(state, callbacks = {}) {
 
     return `
       <div class="home-mini-list">${itemsHtml}</div>
-      <button type="button" class="home-feed-more-btn" data-home-go-tab="grace">????섎닎 ?꾩껜 蹂닿린 ??/button>
+      <button type="button" class="home-feed-more-btn" data-home-go-tab="grace">은혜 나눔 전체 보기 ›</button>
     `;
   }
 
@@ -623,8 +624,8 @@ export function createHomeModule(state, callbacks = {}) {
     if (!latestPrayers.length) {
       return `
         <div class="home-feed-empty-wrap">
-          <p class="home-feed-empty">?꾩쭅 ?щ씪??湲곕룄?쒕ぉ???놁뼱??</p>
-          <button type="button" class="home-feed-more-btn" data-home-start-prayer="1">+ 湲곕룄?쒕ぉ ?щ━湲???/button>
+          <p class="home-feed-empty">아직 올라온 기도제목이 없어요.</p>
+          <button type="button" class="home-feed-more-btn" data-home-start-prayer="1">+ 기도제목 올리기 ›</button>
         </div>
       `;
     }
@@ -635,9 +636,9 @@ export function createHomeModule(state, callbacks = {}) {
         const isAnswered = p.status === "answered";
         const reactions = Array.isArray(p.reactions) ? p.reactions : [];
         const hasReacted = Boolean(uid && reactions.some((r) => r.user_id === uid));
-        let badge = `<span class="prayer-status-badge is-praying home-mini-badge">?솋 湲곕룄以?/span>`;
-        if (isAnswered) badge = `<span class="prayer-status-badge is-answered home-mini-badge">?럦 ?묐떟??/span>`;
-        else if (p.is_urgent) badge = `<span class="prayer-status-badge is-urgent home-mini-badge">?뵦 湲닿툒</span>`;
+        let badge = `<span class="prayer-status-badge is-praying home-mini-badge">🙏 기도중</span>`;
+        if (isAnswered) badge = `<span class="prayer-status-badge is-answered home-mini-badge">🎉 응답됨</span>`;
+        else if (p.is_urgent) badge = `<span class="prayer-status-badge is-urgent home-mini-badge">🔥 긴급</span>`;
 
         return `
           <div class="home-mini-prayer-row">
@@ -649,8 +650,8 @@ export function createHomeModule(state, callbacks = {}) {
               </div>
               <p class="home-mini-text">${escapeHtml(p.content)}</p>
             </button>
-            <button type="button" class="home-prayer-mini-btn${hasReacted ? " is-active" : ""}" data-home-pray-id="${escapeHtml(p.id)}" aria-pressed="${hasReacted}" aria-label="?④퍡 湲곕룄?댁슂">
-              <span>?솋</span>
+            <button type="button" class="home-prayer-mini-btn${hasReacted ? " is-active" : ""}" data-home-pray-id="${escapeHtml(p.id)}" aria-pressed="${hasReacted}" aria-label="함께 기도해요">
+              <span>🙏</span>
               <strong>${reactions.length}</strong>
             </button>
           </div>
@@ -660,7 +661,7 @@ export function createHomeModule(state, callbacks = {}) {
 
     return `
       <div class="home-mini-list">${itemsHtml}</div>
-      <button type="button" class="home-feed-more-btn" data-home-go-tab="prayer">湲곕룄 ?섎닎 ?꾩껜 蹂닿린 ??/button>
+      <button type="button" class="home-feed-more-btn" data-home-go-tab="prayer">기도 나눔 전체 보기 ›</button>
     `;
   }
 
@@ -671,8 +672,8 @@ export function createHomeModule(state, callbacks = {}) {
     if (!latestPhotos.length) {
       return `
         <div class="home-feed-empty-wrap">
-          <p class="home-feed-empty">?꾩쭅 ?щ씪???ъ쭊쨌?곸긽???놁뼱??</p>
-          <button type="button" class="home-feed-more-btn" data-home-open-album="1">+ ?ъ쭊 ?щ━??媛湲???/button>
+          <p class="home-feed-empty">아직 올라온 사진·영상이 없어요.</p>
+          <button type="button" class="home-feed-more-btn" data-home-open-album="1">+ 사진 올리러 가기 ›</button>
         </div>
       `;
     }
@@ -683,9 +684,9 @@ export function createHomeModule(state, callbacks = {}) {
           ? `<img src="${escapeHtml(entry.thumbUrl)}" alt="${escapeHtml(entry.title)}" loading="lazy" decoding="async" />`
           : `<video muted playsinline preload="metadata" src="${escapeHtml(entry.videoUrl)}"></video>`;
         return `
-          <button type="button" class="home-album-tile" data-home-lb-idx="${idx}" aria-label="${escapeHtml(entry.title)} ?ш쾶 蹂닿린">
+          <button type="button" class="home-album-tile" data-home-lb-idx="${idx}" aria-label="${escapeHtml(entry.title)} 크게 보기">
             ${inner}
-            ${entry.hasVideo ? `<span class="album-video-badge" aria-hidden="true">??/span>` : ""}
+            ${entry.hasVideo ? `<span class="album-video-badge" aria-hidden="true">▶</span>` : ""}
           </button>
         `;
       })
@@ -693,7 +694,7 @@ export function createHomeModule(state, callbacks = {}) {
 
     return `
       <div class="home-album-grid-3">${tilesHtml}</div>
-      <button type="button" class="home-feed-more-btn" data-home-open-album="1">?곕━ ?ъ쭊泥??꾩껜 蹂닿린 ??/button>
+      <button type="button" class="home-feed-more-btn" data-home-open-album="1">우리 사진첩 전체 보기 ›</button>
     `;
   }
 
@@ -703,10 +704,10 @@ export function createHomeModule(state, callbacks = {}) {
     const displayName =
       state.currentUser && state.member
         ? getUserDisplayName(state.currentUser, state.member)
-        : "?뺤젣";
+        : "형제";
     const avatarBg = (state.member && state.member.avatar_color) || "#1B2A4A";
     const memberCount = (state.members || []).length;
-    const meetPillLabel = memberCount > 0 ? `6bro ${memberCount}紐??? : "?곕━ 紐⑥엫 ??;
+    const meetPillLabel = memberCount > 0 ? `6bro ${memberCount}명 ›` : "우리 모임 ›";
 
     let feedBodyHtml = "";
     if (activeFeedTab === "prayer") feedBodyHtml = renderPrayerPanelHtml();
@@ -718,11 +719,11 @@ export function createHomeModule(state, callbacks = {}) {
         <div class="home-greeting-left">
           <span class="home-user-avatar" style="background:${escapeHtml(avatarBg)};" aria-hidden="true">${escapeHtml(getInitials(displayName))}</span>
           <div class="home-greeting-copy">
-            <strong class="home-greeting-name">${escapeHtml(displayName)} ?뺤젣??/strong>
+            <strong class="home-greeting-name">${escapeHtml(displayName)} 형제님</strong>
             <span class="home-greeting-sub">${escapeHtml(getTimeGreeting())}</span>
           </div>
         </div>
-        <button type="button" id="homeMeetPillBtn" class="home-streak-pill" aria-label="6bro 硫ㅻ쾭 諛?紐⑥엫 ?닿린">
+        <button type="button" id="homeMeetPillBtn" class="home-streak-pill" aria-label="6bro 멤버 및 모임 열기">
           ${ICON_SVG.meet}<span>${escapeHtml(meetPillLabel)}</span>
         </button>
       </div>
@@ -733,16 +734,16 @@ export function createHomeModule(state, callbacks = {}) {
 
       ${renderNoticeCardHtml()}
 
-      <section class="paper-card home-feed-shell" aria-label="怨듬룞泥?理쒓렐 ?뚯떇">
-        <div class="home-feed-switch" role="tablist" aria-label="理쒓렐 ?뚯떇 ?좏깮">
+      <section class="paper-card home-feed-shell" aria-label="공동체 최근 소식">
+        <div class="home-feed-switch" role="tablist" aria-label="최근 소식 선택">
           <button type="button" class="home-feed-tab-btn${activeFeedTab === "grace" ? " is-active" : ""}" data-home-feed-tab="grace" role="tab" aria-selected="${activeFeedTab === "grace"}">
-            理쒓렐 ???<span class="home-tab-count">${totalGraceCount}</span>
+            최근 은혜 <span class="home-tab-count">${totalGraceCount}</span>
           </button>
           <button type="button" class="home-feed-tab-btn${activeFeedTab === "prayer" ? " is-active" : ""}" data-home-feed-tab="prayer" role="tab" aria-selected="${activeFeedTab === "prayer"}">
-            ?④퍡 湲곕룄 <span class="home-tab-count">${totalPrayerCount}</span>
+            함께 기도 <span class="home-tab-count">${totalPrayerCount}</span>
           </button>
           <button type="button" class="home-feed-tab-btn${activeFeedTab === "album" ? " is-active" : ""}" data-home-feed-tab="album" role="tab" aria-selected="${activeFeedTab === "album"}">
-            ?ъ쭊泥?<span class="home-tab-count">${totalPhotoCount}</span>
+            사진첩 <span class="home-tab-count">${totalPhotoCount}</span>
           </button>
         </div>
 
@@ -768,12 +769,12 @@ export function createHomeModule(state, callbacks = {}) {
     const bdayBtn = document.getElementById("homeBirthdayBtn");
     if (bdayBtn) {
       bdayBtn.addEventListener("click", () => {
-        const name = bdayBtn.dataset.bdayName || "?뺤젣";
+        const name = bdayBtn.dataset.bdayName || "형제";
         if (typeof onStartGraceWrite === "function") {
           onStartGraceWrite({
             defaultCategory: "church",
-            defaultMood: "媛먯궗",
-            prefillText: `${name} ?뺤젣?? ?앹씪??吏꾩떖?쇰줈 異뺥븯?섍퀬 異뺣났?⑸땲?? `
+            defaultMood: "감사",
+            prefillText: `${name} 형제님, 생일을 진심으로 축하하고 축복합니다! `
           });
         }
       });
@@ -899,7 +900,7 @@ export function createHomeModule(state, callbacks = {}) {
 
         const ok = await toggleNoticeRead({ noticeId, userId: uid, userName, hasRead });
         if (!ok) {
-          showToast("?뺤씤 泥댄겕 ??μ뿉 ?ㅽ뙣?덉뒿?덈떎.");
+          showToast("확인 체크 저장에 실패했습니다.");
           await refresh({ force: true });
         } else if (typeof onRsvpChanged === "function") {
           onRsvpChanged();
@@ -911,7 +912,7 @@ export function createHomeModule(state, callbacks = {}) {
       btn.addEventListener("click", async (e) => {
         e.stopPropagation();
         if (!state.currentUser || !state.member) {
-          showToast("濡쒓렇????李몄꽍 ?щ?瑜??좏깮?????덉뼱??");
+          showToast("로그인 후 참석 여부를 선택할 수 있어요.");
           return;
         }
         const noticeId = btn.dataset.homeRsvpNotice;
@@ -943,7 +944,7 @@ export function createHomeModule(state, callbacks = {}) {
           currentStatus
         });
         if (!ok) {
-          showToast("李몄꽍 ?щ? ???以??ㅻ쪟媛 諛쒖깮?덉뒿?덈떎.");
+          showToast("참석 여부 저장 중 오류가 발생했습니다.");
           await refresh({ force: true });
         } else if (typeof onRsvpChanged === "function") {
           onRsvpChanged();
@@ -1010,7 +1011,7 @@ export function createHomeModule(state, callbacks = {}) {
           hasReacted
         });
         if (!ok) {
-          showToast("湲곕룄 ?쒖떆 泥섎━ 以??ㅻ쪟媛 諛쒖깮?덉뒿?덈떎.");
+          showToast("기도 표시 처리 중 오류가 발생했습니다.");
           await refresh({ force: true });
         } else if (typeof onPrayerToggled === "function") {
           onPrayerToggled();
@@ -1041,19 +1042,19 @@ export function createHomeModule(state, callbacks = {}) {
           onDelete: entry.source === "album"
             ? async () => {
                 const confirmed = await showConfirmDialog({
-                  title: "?ъ쭊 ??젣",
-                  message: "???ъ쭊泥?寃뚯떆臾쇱쓣 ??젣?좉퉴??",
-                  confirmText: "??젣",
+                  title: "사진 삭제",
+                  message: "이 사진첩 게시물을 삭제할까요?",
+                  confirmText: "삭제",
                   danger: true
                 });
                 if (!confirmed) return false;
                 const ok = await deleteAlbumItem(entry.id, entry.rawMedia);
                 if (ok) {
-                  showToast("??젣?덉뒿?덈떎.");
+                  showToast("삭제했습니다.");
                   await refresh({ force: true });
                   if (typeof onAlbumChanged === "function") onAlbumChanged();
                 } else {
-                  showToast("??젣???ㅽ뙣?덉뒿?덈떎.");
+                  showToast("삭제에 실패했습니다.");
                 }
                 return ok;
               }

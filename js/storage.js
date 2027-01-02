@@ -1,4 +1,4 @@
-import { showToast } from "./utils.js?v=23";
+import { showToast } from "./utils.js?v=24";
 
 export const STORAGE_KEYS = {
   theme: "sixbro_theme",
@@ -28,7 +28,7 @@ export function writeStorage(key, value) {
   } catch {
     if (!warnedStorageError) {
       warnedStorageError = true;
-      showToast("釉뚮씪?곗? ???怨듦컙??遺議깊븯嫄곕굹 ?쒗븳?섏뼱 湲곕줉????λ릺吏 ?딆쓣 ???덉뒿?덈떎.");
+      showToast("브라우저 저장 공간이 부족하거나 제한되어 기록이 저장되지 않을 수 있습니다.");
     }
     return false;
   }

@@ -9,7 +9,7 @@ import {
   getBskoreaPassageUrl,
   showToast,
   showConfirmDialog
-} from "./utils.js?v=23";
+} from "./utils.js?v=24";
 import {
   getUserDisplayName,
   fetchAutoSermons,
@@ -20,17 +20,17 @@ import {
   addSermonComment,
   deleteSermonComment,
   fetchGracePosts
-} from "./supabaseSync.js?v=23";
+} from "./supabaseSync.js?v=24";
 
 const CHURCH_LABELS = {
-  werye: "WE濡援먰쉶",
-  bundang: "遺꾨떦?곕━援먰쉶",
-  custom: "異붿쿇 留먯?"
+  werye: "WE례교회",
+  bundang: "분당우리교회",
+  custom: "추천 말씀"
 };
 
 const DEFAULT_PREACHERS = {
-  werye: "?μ꽦誘??댁엫紐⑹궗",
-  bundang: "?댁갔??紐⑹궗",
+  werye: "장성민 담임목사",
+  bundang: "이찬수 목사",
   custom: ""
 };
 
@@ -129,8 +129,8 @@ export function createSermonModule(state, callbacks = {}) {
           map.set(m.video_id, {
             videoId: m.video_id,
             churchKey,
-            churchName: CHURCH_LABELS[churchKey] || "異붿쿇 留먯?",
-            serviceType: churchKey === "custom" ? `${m.author_name || "?뺤젣"} 異붿쿇` : "二쇱씪?ㅺ탳",
+            churchName: CHURCH_LABELS[churchKey] || "추천 말씀",
+            serviceType: churchKey === "custom" ? `${m.author_name || "형제"} 추천` : "주일설교",
             title: m.title,
             preacher: m.preacher || DEFAULT_PREACHERS[churchKey],
             passageRef: m.passage_ref || "",
@@ -227,7 +227,7 @@ export function createSermonModule(state, callbacks = {}) {
   function openAddModal(sermonToEdit = null) {
     if (!addModal) return;
     if (!state.currentUser || !state.member) {
-      showToast("濡쒓렇?????ㅺ탳 留곹겕瑜?異붽??섍굅???섏젙?????덉뼱??");
+      showToast("로그인 후 설교 링크를 추가하거나 수정할 수 있어요.");
       return;
     }
     setError("");
@@ -235,10 +235,10 @@ export function createSermonModule(state, callbacks = {}) {
     const isEdit = Boolean(sermonToEdit);
 
     if (modalTitleEl) {
-      modalTitleEl.textContent = isEdit ? "?ㅺ탳 ?뺣낫 蹂댁젙 쨌 ?섏젙" : "?ㅺ탳 쨌 留먯? 留곹겕 異붽?";
+      modalTitleEl.textContent = isEdit ? "설교 정보 보정 · 수정" : "설교 · 말씀 링크 추가";
     }
     if (submitBtn) {
-      submitBtn.textContent = isEdit ? "?섏젙 ??? : "?ㅺ탳 ?깅줉?섍린";
+      submitBtn.textContent = isEdit ? "수정 저장" : "설교 등록하기";
     }
 
     const ck = isEdit ? sermonToEdit.churchKey : activeChurch;
@@ -281,8 +281,8 @@ export function createSermonModule(state, callbacks = {}) {
     if (!sermon) {
       return `
         <div class="paper-card sixbro-empty-card">
-          <p class="sixbro-empty-title">?ㅺ탳 留먯???遺덈윭?ㅺ퀬 ?덉뒿?덈떎</p>
-          <p class="sixbro-empty-desc">?좎떆留?湲곕떎??二쇱떆嫄곕굹 ???? 留곹겕 異붽??숇줈 吏곸젒 ?깅줉?????덉뼱??</p>
+          <p class="sixbro-empty-title">설교 말씀을 불러오고 있습니다</p>
+          <p class="sixbro-empty-desc">잠시만 기다려 주시거나 위 ‘+ 링크 추가’로 직접 등록할 수 있어요.</p>
         </div>
       `;
     }
@@ -290,7 +290,7 @@ export function createSermonModule(state, callbacks = {}) {
     const uid = state.currentUser && state.currentUser.id;
     const isPlaying = playingVideoId === sermon.videoId;
     const dateText = sermon.sermonDate ? formatKoreanEventDate(sermon.sermonDate) : "";
-    const serviceBadge = sermon.serviceType || "二쇱씪?ㅺ탳";
+    const serviceBadge = sermon.serviceType || "주일설교";
     const bskoreaUrl = sermon.passageRef ? getBskoreaPassageUrl(sermon.passageRef) : "";
     const comments = commentsByVideo.get(sermon.videoId) || [];
     const linkedGraces = gracesByVideo.get(sermon.videoId) || [];
@@ -310,11 +310,11 @@ export function createSermonModule(state, callbacks = {}) {
           </div>
         `
       : `
-          <button type="button" class="sermon-thumb-stage" data-play-sermon="${escapeHtml(sermon.videoId)}" aria-label="${escapeHtml(sermon.title)} ?곸긽 ?ъ깮">
+          <button type="button" class="sermon-thumb-stage" data-play-sermon="${escapeHtml(sermon.videoId)}" aria-label="${escapeHtml(sermon.title)} 영상 재생">
             <img src="${escapeHtml(sermon.thumbnailUrl)}" alt="${escapeHtml(sermon.title)}" decoding="async" />
             <span class="sermon-thumb-scrim" aria-hidden="true"></span>
-            <span class="sermon-thumb-badge">${escapeHtml(sermon.churchName)} 쨌 ${escapeHtml(serviceBadge)}</span>
-            <span class="sermon-play-pill">${ICON_PLAY}<span>?ㅺ탳 ?ъ깮</span></span>
+            <span class="sermon-thumb-badge">${escapeHtml(sermon.churchName)} · ${escapeHtml(serviceBadge)}</span>
+            <span class="sermon-play-pill">${ICON_PLAY}<span>설교 재생</span></span>
           </button>
         `;
 
@@ -327,7 +327,7 @@ export function createSermonModule(state, callbacks = {}) {
                 (g) => `
                   <button type="button" class="sermon-linked-grace-item" data-jump-grace="1">
                     <div class="sermon-linked-grace-top">
-                      <span class="sermon-linked-tag">????섎닎</span>
+                      <span class="sermon-linked-tag">은혜 나눔</span>
                       <strong>${escapeHtml(g.author_name)}</strong>
                       <span>${escapeHtml(formatRelativeTime(g.created_at))}</span>
                     </div>
@@ -355,14 +355,14 @@ export function createSermonModule(state, callbacks = {}) {
                       <span class="feed-comment-time">${escapeHtml(formatRelativeTime(c.created_at))}</span>
                       <p>${escapeHtml(c.content)}</p>
                     </div>
-                    ${canDel ? `<button type="button" class="feed-comment-del-btn" data-del-scomment="${escapeHtml(c.id)}" data-scomment-vid="${escapeHtml(sermon.videoId)}">??젣</button>` : ""}
+                    ${canDel ? `<button type="button" class="feed-comment-del-btn" data-del-scomment="${escapeHtml(c.id)}" data-scomment-vid="${escapeHtml(sermon.videoId)}">삭제</button>` : ""}
                   </li>
                 `;
               })
               .join("")}
           </ul>
         `
-      : `<p class="feed-comments-empty">留먯????ｊ퀬 ??우? ??以??뚭컧??泥??볤?濡??섎닠蹂댁꽭??</p>`;
+      : `<p class="feed-comments-empty">말씀을 듣고 와닿은 한 줄 소감을 첫 댓글로 나눠보세요.</p>`;
 
     return `
       <article class="paper-card sermon-featured-card">
@@ -371,9 +371,9 @@ export function createSermonModule(state, callbacks = {}) {
         <div class="sermon-featured-body">
           <div class="sermon-meta-top">
             <span class="sermon-date-preacher">
-              ${dateText ? `${escapeHtml(dateText)} 쨌 ` : ""}${escapeHtml(sermon.preacher || sermon.churchName)}
+              ${dateText ? `${escapeHtml(dateText)} · ` : ""}${escapeHtml(sermon.preacher || sermon.churchName)}
             </span>
-            <button type="button" class="sermon-edit-meta-btn" data-edit-sermon="${escapeHtml(sermon.videoId)}">?뺣낫 ?섏젙</button>
+            <button type="button" class="sermon-edit-meta-btn" data-edit-sermon="${escapeHtml(sermon.videoId)}">정보 수정</button>
           </div>
 
           <h3 class="sermon-featured-title">${escapeHtml(sermon.title)}</h3>
@@ -382,7 +382,8 @@ export function createSermonModule(state, callbacks = {}) {
             <div class="sermon-passage-row">
               <span class="sermon-passage-pill">${escapeHtml(sermon.passageRef)}</span>
               <a href="${escapeHtml(bskoreaUrl)}" target="_blank" rel="noopener noreferrer" class="sermon-bible-link">
-                蹂몃Ц ?쎄린 (媛쒖뿭媛쒖젙) ??              </a>
+                본문 읽기 (개역개정) ↗
+              </a>
             </div>
           ` : ""}
 
@@ -391,31 +392,32 @@ export function createSermonModule(state, callbacks = {}) {
           ${sermon.audioUrl ? `
             <button type="button" id="playSermonAudioBtn" class="sermon-audio-btn${isAudioPlaying ? " is-playing" : ""}">
               ${isAudioPlaying ? ICON_PAUSE : ICON_HEADPHONE}
-              <span>${isAudioPlaying ? "?뚯꽦 ?쇱떆?뺤?" : isAudioActive ? "?뚯꽦 ?댁뼱?ｊ린" : "?뚯꽦 ?ｊ린 (?붾㈃ 爰쇱쭚 媛??"}</span>
+              <span>${isAudioPlaying ? "음성 일시정지" : isAudioActive ? "음성 이어듣기" : "음성 듣기 (화면 꺼짐 가능)"}</span>
             </button>
           ` : ""}
 
           <div class="sermon-action-row">
             <button type="button" id="shareSermonGraceBtn" class="sermon-share-grace-btn">
-              ${ICON_SPARK}<span>??留먯??쇰줈 ????섎늻湲?/span>
+              ${ICON_SPARK}<span>이 말씀으로 은혜 나누기</span>
             </button>
-            <a href="https://www.youtube.com/watch?v=${encodeURIComponent(sermon.videoId)}" target="_blank" rel="noopener noreferrer" class="sermon-yt-ext-btn" title="?좏뒠釉??깆뿉???닿린">
-              YouTube ??            </a>
+            <a href="https://www.youtube.com/watch?v=${encodeURIComponent(sermon.videoId)}" target="_blank" rel="noopener noreferrer" class="sermon-yt-ext-btn" title="유튜브 앱에서 열기">
+              YouTube ↗
+            </a>
           </div>
         </div>
 
         <div class="sermon-thread-section">
           <div class="sermon-thread-head">
-            <span class="sermon-thread-title">?섎늿 ???쨌 ?볤?</span>
-            <span class="sermon-thread-count">???${linkedGraces.length} 쨌 ?볤? ${comments.length}</span>
+            <span class="sermon-thread-title">나눈 은혜 · 댓글</span>
+            <span class="sermon-thread-count">은혜 ${linkedGraces.length} · 댓글 ${comments.length}</span>
           </div>
 
           ${gracesHtml}
           ${commentsHtml}
 
           <form id="sermonCommentForm" class="feed-comment-form" data-sermon-vid="${escapeHtml(sermon.videoId)}">
-            <input type="text" id="sermonCommentInput" class="feed-comment-input" placeholder="??以???쒕? ?④꺼蹂댁꽭?? maxlength="400" aria-label="?ㅺ탳 ?볤? ?낅젰" />
-            <button type="submit" class="feed-comment-submit">?깅줉</button>
+            <input type="text" id="sermonCommentInput" class="feed-comment-input" placeholder="한 줄 은혜를 남겨보세요" maxlength="400" aria-label="설교 댓글 입력" />
+            <button type="submit" class="feed-comment-submit">등록</button>
           </form>
         </div>
       </article>
@@ -429,8 +431,8 @@ export function createSermonModule(state, callbacks = {}) {
     return `
       <div class="sermon-archive-section">
         <div class="home-section-head">
-          <span class="home-section-label">理쒓렐 二쇱씪?ㅺ탳 쨌 留먯? 紐⑸줉</span>
-          <span class="prayer-section-count">${others.length}??/span>
+          <span class="home-section-label">최근 주일설교 · 말씀 목록</span>
+          <span class="prayer-section-count">${others.length}편</span>
         </div>
         <div class="sermon-archive-list">
           ${others
@@ -443,13 +445,13 @@ export function createSermonModule(state, callbacks = {}) {
                 <button type="button" class="sermon-archive-item${isSelected ? " is-selected" : ""}" data-pick-sermon="${escapeHtml(s.videoId)}">
                   <div class="sermon-archive-thumb">
                     <img src="${escapeHtml(s.thumbnailUrl)}" alt="" loading="lazy" decoding="async" />
-                    <span class="sermon-archive-play" aria-hidden="true">??/span>
+                    <span class="sermon-archive-play" aria-hidden="true">▶</span>
                   </div>
                   <div class="sermon-archive-info">
                     <div class="sermon-archive-meta">
                       <span>${escapeHtml(s.sermonDate ? formatShortDate(s.sermonDate) : s.serviceType || "")}</span>
-                      ${s.passageRef ? `<span>쨌 ${escapeHtml(s.passageRef)}</span>` : ""}
-                      ${totalCount > 0 ? `<span class="sermon-archive-count">?섎닎 ${totalCount}</span>` : ""}
+                      ${s.passageRef ? `<span>· ${escapeHtml(s.passageRef)}</span>` : ""}
+                      ${totalCount > 0 ? `<span class="sermon-archive-count">나눔 ${totalCount}</span>` : ""}
                     </div>
                     <strong class="sermon-archive-title">${escapeHtml(s.title)}</strong>
                   </div>
@@ -476,33 +478,33 @@ export function createSermonModule(state, callbacks = {}) {
     rootEl.innerHTML = `
       <div class="tab-hero-banner is-sermon">
         <div class="tab-hero-copy">
-          <h2 class="tab-hero-title">?ㅺ탳 留먯?</h2>
-          <p class="tab-hero-sub">WE濡援먰쉶? 遺꾨떦?곕━援먰쉶 留먯????④퍡 ?ｊ퀬 ?섎닠??/p>
+          <h2 class="tab-hero-title">설교 말씀</h2>
+          <p class="tab-hero-sub">WE례교회와 분당우리교회 말씀을 함께 듣고 나눠요</p>
         </div>
         <div class="tab-hero-action-single">
-          <button type="button" id="openSermonAddBtn" class="tab-hero-cta is-gold">+ 留곹겕 異붽?</button>
+          <button type="button" id="openSermonAddBtn" class="tab-hero-cta is-gold">+ 링크 추가</button>
         </div>
       </div>
 
-      <div class="sermon-church-switch${hasCustom ? " is-three" : ""}" role="tablist" aria-label="援먰쉶蹂??ㅺ탳 ?좏깮">
+      <div class="sermon-church-switch${hasCustom ? " is-three" : ""}" role="tablist" aria-label="교회별 설교 선택">
         <button type="button" class="sermon-church-tab${activeChurch === "werye" ? " is-active" : ""}" data-sermon-church="werye" role="tab" aria-selected="${activeChurch === "werye"}">
-          <strong>WE濡援먰쉶</strong>
-          <span>?μ꽦誘?紐⑹궗</span>
+          <strong>WE례교회</strong>
+          <span>장성민 목사</span>
         </button>
         <button type="button" class="sermon-church-tab${activeChurch === "bundang" ? " is-active" : ""}" data-sermon-church="bundang" role="tab" aria-selected="${activeChurch === "bundang"}">
-          <strong>遺꾨떦?곕━援먰쉶</strong>
-          <span>?댁갔??紐⑹궗</span>
+          <strong>분당우리교회</strong>
+          <span>이찬수 목사</span>
         </button>
         ${hasCustom ? `
           <button type="button" class="sermon-church-tab${activeChurch === "custom" ? " is-active" : ""}" data-sermon-church="custom" role="tab" aria-selected="${activeChurch === "custom"}">
-            <strong>異붿쿇 留먯?</strong>
-            <span>${catalog.custom.length}??/span>
+            <strong>추천 말씀</strong>
+            <span>${catalog.custom.length}편</span>
           </button>
         ` : ""}
       </div>
 
       ${isLoading && !currentSermon
-        ? `<div class="paper-card skel-card" aria-busy="true" aria-label="?ㅺ탳 留먯? 遺덈윭?ㅻ뒗 以?>
+        ? `<div class="paper-card skel-card" aria-busy="true" aria-label="설교 말씀 불러오는 중">
              <div class="skel-thumb"></div>
              <div class="skel-line is-short"></div>
              <div class="skel-line is-title"></div>
@@ -597,7 +599,7 @@ export function createSermonModule(state, callbacks = {}) {
       commentForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!state.currentUser || !state.member) {
-          showToast("濡쒓렇?????볤????④만 ???덉뼱??");
+          showToast("로그인 후 댓글을 남길 수 있어요.");
           return;
         }
         const input = document.getElementById("sermonCommentInput");
@@ -619,7 +621,7 @@ export function createSermonModule(state, callbacks = {}) {
           render();
           if (typeof onSermonChanged === "function") onSermonChanged();
         } else {
-          showToast("?볤? ?깅줉???ㅽ뙣?덉뒿?덈떎.");
+          showToast("댓글 등록에 실패했습니다.");
         }
       });
     }
@@ -638,7 +640,7 @@ export function createSermonModule(state, callbacks = {}) {
           render();
           if (typeof onSermonChanged === "function") onSermonChanged();
         } else {
-          showToast("?볤? ??젣???ㅽ뙣?덉뒿?덈떎.");
+          showToast("댓글 삭제에 실패했습니다.");
         }
       });
     });
@@ -664,9 +666,9 @@ export function createSermonModule(state, callbacks = {}) {
     deleteEntryBtn.addEventListener("click", async () => {
       if (!editingManualEntry || isSubmitting) return;
       const confirmed = await showConfirmDialog({
-        title: "?ㅺ탳 ??젣",
-        message: "吏곸젒 ?깅줉?????ㅺ탳 ??ぉ????젣?좉퉴??",
-        confirmText: "??젣",
+        title: "설교 삭제",
+        message: "직접 등록한 이 설교 항목을 삭제할까요?",
+        confirmText: "삭제",
         danger: true
       });
       if (!confirmed) return;
@@ -678,11 +680,11 @@ export function createSermonModule(state, callbacks = {}) {
           addModal.hidden = true;
           editingManualEntry = null;
           if (urlInput) urlInput.disabled = false;
-          showToast("??젣?덉뒿?덈떎.");
+          showToast("삭제했습니다.");
           await loadCatalog({ force: true });
           if (typeof onSermonChanged === "function") onSermonChanged();
         } else {
-          setError("??젣???ㅽ뙣?덉뒿?덈떎.");
+          setError("삭제에 실패했습니다.");
         }
       } finally {
         isSubmitting = false;
@@ -695,7 +697,7 @@ export function createSermonModule(state, callbacks = {}) {
     submitBtn.addEventListener("click", async () => {
       if (isSubmitting) return;
       if (!state.currentUser || !state.member) {
-        setError("濡쒓렇?몄씠 ?꾩슂?⑸땲??");
+        setError("로그인이 필요합니다.");
         return;
       }
       const vid = parseVideoIdInput(urlInput ? urlInput.value : "");
@@ -707,11 +709,11 @@ export function createSermonModule(state, callbacks = {}) {
       const note = noteInput ? noteInput.value.trim() : "";
 
       if (!vid) {
-        setError("?щ컮瑜??좏뒠釉??ㅺ탳 留곹겕(youtube.com ?먮뒗 youtu.be)瑜??낅젰??二쇱꽭??");
+        setError("올바른 유튜브 설교 링크(youtube.com 또는 youtu.be)를 입력해 주세요.");
         return;
       }
       if (!title) {
-        setError("?ㅺ탳 ?쒕ぉ???낅젰??二쇱꽭??");
+        setError("설교 제목을 입력해 주세요.");
         return;
       }
 
@@ -736,11 +738,11 @@ export function createSermonModule(state, callbacks = {}) {
         addModal.hidden = true;
         activeChurch = churchKey;
         selectedVideoByChurch[churchKey] = vid;
-        showToast("?ㅺ탳 留먯?????ν뻽?듬땲??");
+        showToast("설교 말씀을 저장했습니다.");
         await loadCatalog({ force: true });
         if (typeof onSermonChanged === "function") onSermonChanged();
       } catch (err) {
-        setError((err && err.message) || "???以??ㅻ쪟媛 諛쒖깮?덉뒿?덈떎.");
+        setError((err && err.message) || "저장 중 오류가 발생했습니다.");
       } finally {
         isSubmitting = false;
         submitBtn.disabled = false;

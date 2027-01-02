@@ -6,7 +6,7 @@ import {
   formatNamesSummary,
   showToast,
   showConfirmDialog
-} from "./utils.js?v=23";
+} from "./utils.js?v=24";
 import {
   getUserDisplayName,
   fetchAllMembers,
@@ -21,7 +21,7 @@ import {
   togglePrayerReaction,
   addPrayerComment,
   deletePrayerComment
-} from "./supabaseSync.js?v=23";
+} from "./supabaseSync.js?v=24";
 
 const ICON_EMPTY_PRAYER = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`;
 const ICON_EMPTY_ANSWERED = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
@@ -96,7 +96,7 @@ export function createPrayerModule(state, callbacks = {}) {
   function openPinnedModal() {
     if (!pinnedModal) return;
     if (!state.currentUser || !state.member) {
-      showToast("濡쒓렇????怨좎젙 湲곕룄?쒕ぉ???깅줉?????덉뼱??");
+      showToast("로그인 후 고정 기도제목을 등록할 수 있어요.");
       return;
     }
     const mine = getPinnedByUser(state.currentUser.id);
@@ -114,12 +114,12 @@ export function createPrayerModule(state, callbacks = {}) {
   function openWriteModal() {
     if (!writeModal) return;
     if (!state.currentUser || !state.member) {
-      showToast("濡쒓렇????湲곕룄?쒕ぉ???섎닃 ???덉뼱??");
+      showToast("로그인 후 기도제목을 나눌 수 있어요.");
       return;
     }
     editingPrayerId = null;
-    if (writeTitleEl) writeTitleEl.textContent = "??湲곕룄?쒕ぉ ?섎늻湲?;
-    if (writeSubmitBtn) writeSubmitBtn.textContent = "湲곕룄?쒕ぉ ?щ━湲?;
+    if (writeTitleEl) writeTitleEl.textContent = "새 기도제목 나누기";
+    if (writeSubmitBtn) writeSubmitBtn.textContent = "기도제목 올리기";
     if (contentInput) contentInput.value = "";
     if (urgentChk) urgentChk.checked = false;
     setError(writeError, "");
@@ -132,8 +132,8 @@ export function createPrayerModule(state, callbacks = {}) {
     if (!writeModal || !prayer) return;
     if (!state.currentUser || !state.member) return;
     editingPrayerId = prayer.id;
-    if (writeTitleEl) writeTitleEl.textContent = "湲곕룄?쒕ぉ ?섏젙";
-    if (writeSubmitBtn) writeSubmitBtn.textContent = "?섏젙 ???;
+    if (writeTitleEl) writeTitleEl.textContent = "기도제목 수정";
+    if (writeSubmitBtn) writeSubmitBtn.textContent = "수정 저장";
     if (contentInput) contentInput.value = prayer.content || "";
     if (urgentChk) urgentChk.checked = Boolean(prayer.is_urgent);
     setError(writeError, "");
@@ -216,12 +216,12 @@ export function createPrayerModule(state, callbacks = {}) {
 
     const prayingNames = reactions.map((r) => r.user_name).filter(Boolean);
     const prayingSummary = prayingNames.length
-      ? formatNamesSummary(prayingNames, "?④퍡 湲곕룄?덉뼱??)
+      ? formatNamesSummary(prayingNames, "함께 기도했어요")
       : "";
 
-    let badgeHtml = `<span class="prayer-status-badge is-praying">?솋 湲곕룄以?/span>`;
-    if (isAnswered) badgeHtml = `<span class="prayer-status-badge is-answered">?럦 ?묐떟??/span>`;
-    else if (p.is_urgent) badgeHtml = `<span class="prayer-status-badge is-urgent">?뵦 湲닿툒湲곕룄</span>`;
+    let badgeHtml = `<span class="prayer-status-badge is-praying">🙏 기도중</span>`;
+    if (isAnswered) badgeHtml = `<span class="prayer-status-badge is-answered">🎉 응답됨</span>`;
+    else if (p.is_urgent) badgeHtml = `<span class="prayer-status-badge is-urgent">🔥 긴급기도</span>`;
 
     return `
       <article class="paper-card sixbro-feed-card prayer-card${isAnswered ? " is-answered" : p.is_urgent ? " is-urgent" : ""}" data-prayer-id="${escapeHtml(p.id)}">
@@ -241,22 +241,22 @@ export function createPrayerModule(state, callbacks = {}) {
         ${isAnswered ? `
           <div class="prayer-answer-box">
             <div class="prayer-answer-head">
-              <strong>?럦 ?섎굹?섍퍡???묐떟?섏뀲?댁슂</strong>
+              <strong>🎉 하나님께서 응답하셨어요</strong>
               ${p.answered_at ? `<span>${escapeHtml(formatShortDate(p.answered_at))}</span>` : ""}
             </div>
-            ${p.answer_note ? `<p class="prayer-answer-text">${escapeHtml(p.answer_note)}</p>` : `<p class="prayer-answer-text is-muted">湲곕룄??二쇱떊 ?뺤젣?섎뱾猿?媛먯궗?쒕┰?덈떎.</p>`}
+            ${p.answer_note ? `<p class="prayer-answer-text">${escapeHtml(p.answer_note)}</p>` : `<p class="prayer-answer-text is-muted">기도해 주신 형제님들께 감사드립니다.</p>`}
           </div>` : ""}
 
         <div class="prayer-action-strip">
           <button type="button" class="prayer-pray-btn${hasReacted ? " is-active" : ""}" data-pray-toggle="${escapeHtml(p.id)}" aria-pressed="${Boolean(hasReacted)}">
-            <span>?솋</span>
-            <span>${hasReacted ? "?④퍡 湲곕룄以? : "?④퍡 湲곕룄?댁슂"}</span>
+            <span>🙏</span>
+            <span>${hasReacted ? "함께 기도중" : "함께 기도해요"}</span>
             <strong>${reactions.length}</strong>
           </button>
 
           ${isMine ? `
             <button type="button" class="prayer-status-action-btn" data-open-answer="${escapeHtml(p.id)}">
-              ${isAnswered ? "媛꾩쬆 ?섏젙" : "?묐떟??湲곕줉 ?럦"}
+              ${isAnswered ? "간증 수정" : "응답됨 기록 🎉"}
             </button>` : ""}
         </div>
 
@@ -264,12 +264,12 @@ export function createPrayerModule(state, callbacks = {}) {
 
         <div class="feed-footer-bar">
           <button type="button" class="feed-comment-toggle-btn" data-prayer-comments="${escapeHtml(p.id)}" aria-expanded="${isCommentsOpen}">
-            ?뮠 ?묒썝쨌以묐낫 ?볤? ${comments.length}
+            💬 응원·중보 댓글 ${comments.length}
           </button>
           ${isMine ? `
             <div class="feed-owner-actions">
-              <button type="button" class="feed-edit-btn" data-edit-prayer="${escapeHtml(p.id)}">?섏젙</button>
-              <button type="button" class="feed-delete-btn" data-del-prayer="${escapeHtml(p.id)}">??젣</button>
+              <button type="button" class="feed-edit-btn" data-edit-prayer="${escapeHtml(p.id)}">수정</button>
+              <button type="button" class="feed-delete-btn" data-del-prayer="${escapeHtml(p.id)}">삭제</button>
             </div>` : ""}
         </div>
 
@@ -287,14 +287,14 @@ export function createPrayerModule(state, callbacks = {}) {
                           <span class="feed-comment-time">${escapeHtml(formatRelativeTime(c.created_at))}</span>
                           <p>${escapeHtml(c.content)}</p>
                         </div>
-                        ${canDel ? `<button type="button" class="feed-comment-del-btn" data-del-pcomment="${escapeHtml(c.id)}" data-pcomment-prayer="${escapeHtml(p.id)}" aria-label="?볤? ??젣">??젣</button>` : ""}
+                        ${canDel ? `<button type="button" class="feed-comment-del-btn" data-del-pcomment="${escapeHtml(c.id)}" data-pcomment-prayer="${escapeHtml(p.id)}" aria-label="댓글 삭제">삭제</button>` : ""}
                       </li>`;
                   })
                   .join("")}
-              </ul>` : `<p class="feed-comments-empty">?④퍡 湲곕룄?쒕떎??吏㏃? 寃⑸젮 ??留덈뵒瑜??④꺼蹂댁꽭??</p>`}
+              </ul>` : `<p class="feed-comments-empty">함께 기도한다는 짧은 격려 한 마디를 남겨보세요.</p>`}
             <form class="feed-comment-form" data-pcomment-form="${escapeHtml(p.id)}">
-              <input type="text" class="feed-comment-input" placeholder="?④퍡 湲곕룄?섍쿋?듬땲???솋" maxlength="300" aria-label="湲곕룄 ?볤? ?낅젰" />
-              <button type="submit" class="feed-comment-submit">?깅줉</button>
+              <input type="text" class="feed-comment-input" placeholder="함께 기도하겠습니다 🙏" maxlength="300" aria-label="기도 댓글 입력" />
+              <button type="submit" class="feed-comment-submit">등록</button>
             </form>
           </div>` : ""}
       </article>
@@ -307,10 +307,10 @@ export function createPrayerModule(state, callbacks = {}) {
 
     return `
       <div class="prayer-section-head">
-        <span class="prayer-section-label">?뺤젣蹂?湲곕룄 移대뱶</span>
-        <span class="prayer-section-count">${orderedMembers.length}紐?/span>
+        <span class="prayer-section-label">형제별 기도 카드</span>
+        <span class="prayer-section-count">${orderedMembers.length}명</span>
       </div>
-      <div class="prayer-member-grid" role="list" aria-label="?뺤젣蹂?湲곕룄 移대뱶 紐⑸줉">
+      <div class="prayer-member-grid" role="list" aria-label="형제별 기도 카드 목록">
         ${orderedMembers
           .map((m) => {
             const isMe = m.user_id === uid;
@@ -335,22 +335,22 @@ export function createPrayerModule(state, callbacks = {}) {
             const previewText = hasPinned
               ? pinned.content.trim().replace(/\n+/g, " ")
               : isMe
-                ? "怨좎젙 湲곕룄?쒕ぉ 誘몃벑濡?
-                : "?꾩쭅 怨좎젙 湲곕룄?쒕ぉ???놁뼱??;
+                ? "고정 기도제목 미등록"
+                : "아직 고정 기도제목이 없어요";
 
             return `
-              <button type="button" class="prayer-member-card${isMe ? " is-me" : ""}${hasUrgent ? " is-urgent" : ""}${hasPrayedForBrother ? " is-prayed" : ""}" data-open-member="${escapeHtml(m.user_id)}" role="listitem" aria-label="${escapeHtml(m.display_name)} ?뺤젣 湲곕룄?쒕ぉ 蹂닿린">
+              <button type="button" class="prayer-member-card${isMe ? " is-me" : ""}${hasUrgent ? " is-urgent" : ""}${hasPrayedForBrother ? " is-prayed" : ""}" data-open-member="${escapeHtml(m.user_id)}" role="listitem" aria-label="${escapeHtml(m.display_name)} 형제 기도제목 보기">
                 <div class="pmc-top">
                   <span class="member-avatar pmc-avatar" style="background:${escapeHtml(m.avatar_color || "#1B2A4A")};" aria-hidden="true">${escapeHtml(getInitials(m.display_name))}</span>
                   <div class="pmc-name-wrap">
                     <strong class="pmc-name">${escapeHtml(m.display_name)}</strong>
                   </div>
-                  ${hasPrayedForBrother ? `<span class="pmc-prayed-badge" title="?닿? ?④퍡 湲곕룄 以?>?솋</span>` : ""}
+                  ${hasPrayedForBrother ? `<span class="pmc-prayed-badge" title="내가 함께 기도 중">🙏</span>` : ""}
                 </div>
                 <p class="pmc-preview${hasPinned ? "" : " is-empty"}">${escapeHtml(previewText)}</p>
                 <div class="pmc-foot">
-                  <span class="pmc-count">${isMe ? `<span class="pmc-me-badge">??/span> ` : ""}湲곕룄以?${activeCount}嫄?/span>
-                  ${hasUrgent ? `<span class="pmc-urgent-dot">?뵦 湲닿툒</span>` : hasPinned ? `<span class="pmc-pin-dot">?뱦 怨좎젙</span>` : ""}
+                  <span class="pmc-count">${isMe ? `<span class="pmc-me-badge">나</span> ` : ""}기도중 ${activeCount}건</span>
+                  ${hasUrgent ? `<span class="pmc-urgent-dot">🔥 긴급</span>` : hasPinned ? `<span class="pmc-pin-dot">📌 고정</span>` : ""}
                 </div>
               </button>
             `;
@@ -376,7 +376,7 @@ export function createPrayerModule(state, callbacks = {}) {
     const hasReactedPinned = Boolean(uid && pinnedReactions.some((r) => r.user_id === uid));
     const pinnedPrayNames = pinnedReactions.map((r) => r.user_name).filter(Boolean);
     const pinnedPraySummary = pinnedPrayNames.length
-      ? formatNamesSummary(pinnedPrayNames, "?④퍡 湲곕룄?덉뼱??)
+      ? formatNamesSummary(pinnedPrayNames, "함께 기도했어요")
       : "";
 
     const memberPrayers = sortPrayersList(
@@ -393,19 +393,19 @@ export function createPrayerModule(state, callbacks = {}) {
           <div class="feed-author-row">
             <span class="member-avatar" style="background:${escapeHtml(member.avatar_color || "#1B2A4A")};" aria-hidden="true">${escapeHtml(getInitials(member.display_name))}</span>
             <div class="feed-author-meta">
-              <strong class="feed-author-name">?뱦 ${escapeHtml(member.display_name)} ?뺤젣??怨좎젙 湲곕룄?쒕ぉ</strong>
-              <span class="feed-time">${hasPinned && pinned.updated_at ? `理쒓렐 ?섏젙 쨌 ${escapeHtml(formatRelativeTime(pinned.updated_at))}` : "??긽 ?덇퀬 湲곕룄???곸떆 ?쒕ぉ"}</span>
+              <strong class="feed-author-name">📌 ${escapeHtml(member.display_name)} 형제의 고정 기도제목</strong>
+              <span class="feed-time">${hasPinned && pinned.updated_at ? `최근 수정 · ${escapeHtml(formatRelativeTime(pinned.updated_at))}` : "항상 품고 기도할 상시 제목"}</span>
             </div>
           </div>
-          ${isMe ? `<button type="button" id="editPinnedInDetailBtn" class="pinned-edit-btn">${hasPinned ? "?섏젙?섍린" : "?깅줉?섍린"}</button>` : ""}
+          ${isMe ? `<button type="button" id="editPinnedInDetailBtn" class="pinned-edit-btn">${hasPinned ? "수정하기" : "등록하기"}</button>` : ""}
         </div>
 
         ${hasPinned ? `
           <p class="feed-body-text pinned-prayer-body">${escapeHtml(pinned.content)}</p>
           <div class="prayer-action-strip">
             <button type="button" id="togglePinnedPrayBtn" class="prayer-pray-btn${hasReactedPinned ? " is-active" : ""}" data-pinned-target="${escapeHtml(member.user_id)}" aria-pressed="${hasReactedPinned}">
-              <span>?솋</span>
-              <span>${hasReactedPinned ? "?④퍡 湲곕룄以? : "?④퍡 湲곕룄?댁슂"}</span>
+              <span>🙏</span>
+              <span>${hasReactedPinned ? "함께 기도중" : "함께 기도해요"}</span>
               <strong>${pinnedReactions.length}</strong>
             </button>
           </div>
@@ -413,8 +413,8 @@ export function createPrayerModule(state, callbacks = {}) {
         ` : `
           <p class="pinned-empty-text">
             ${isMe
-              ? "?꾩쭅 ?깅줉??怨좎젙 湲곕룄?쒕ぉ???놁뼱?? ???섎벑濡앺븯湲겸숇? ?뚮윭 ?뺤젣?ㅼ씠 ??긽 ?④퍡 湲곕룄?????덈뒗 ?쒕ぉ???곸뼱蹂댁꽭??"
-              : `${escapeHtml(member.display_name)} ?뺤젣?섏씠 ?꾩쭅 怨좎젙 湲곕룄?쒕ぉ???깅줉?섏? ?딆븯?댁슂.`}
+              ? "아직 등록한 고정 기도제목이 없어요. 위 ‘등록하기’를 눌러 형제들이 항상 함께 기도할 수 있는 제목을 적어보세요!"
+              : `${escapeHtml(member.display_name)} 형제님이 아직 고정 기도제목을 등록하지 않았어요.`}
           </p>
         `}
       </article>
@@ -425,34 +425,34 @@ export function createPrayerModule(state, callbacks = {}) {
       : `
           <div class="paper-card sixbro-empty-card">
             <div class="sixbro-empty-icon-svg" aria-hidden="true">${ICON_EMPTY_PRAYER}</div>
-            <p class="sixbro-empty-title">?꾩쭅 ?섏떆 湲곕룄?쒕ぉ???놁뼱??/p>
-            <p class="sixbro-empty-desc">${isMe ? "?대쾲 二쇰굹 湲닿툒?섍쾶 ?④퍡 湲곕룄???쒕ぉ???덈떎硫??щ젮蹂댁꽭??" : "怨좎젙 湲곕룄?쒕ぉ?쇰줈 怨꾩냽 ?④퍡 湲곕룄??二쇱꽭??"}</p>
+            <p class="sixbro-empty-title">아직 수시 기도제목이 없어요</p>
+            <p class="sixbro-empty-desc">${isMe ? "이번 주나 긴급하게 함께 기도할 제목이 있다면 올려보세요." : "고정 기도제목으로 계속 함께 기도해 주세요!"}</p>
           </div>
         `;
 
     const navHtml = orderedMembers.length > 1
       ? `
-          <nav class="prayer-view-nav" aria-label="?뺤젣蹂?湲곕룄酉??섍린湲?>
-            <button type="button" class="prayer-view-nav-btn" data-open-member="${escapeHtml(prevMember.user_id)}">??${escapeHtml(prevMember.display_name)}</button>
+          <nav class="prayer-view-nav" aria-label="형제별 기도뷰 넘기기">
+            <button type="button" class="prayer-view-nav-btn" data-open-member="${escapeHtml(prevMember.user_id)}">‹ ${escapeHtml(prevMember.display_name)}</button>
             <span class="prayer-view-nav-pos">${idx + 1} / ${orderedMembers.length}</span>
-            <button type="button" class="prayer-view-nav-btn" data-open-member="${escapeHtml(nextMember.user_id)}">${escapeHtml(nextMember.display_name)} ??/button>
+            <button type="button" class="prayer-view-nav-btn" data-open-member="${escapeHtml(nextMember.user_id)}">${escapeHtml(nextMember.display_name)} ›</button>
           </nav>
         `
       : "";
 
     return `
       <div class="bible-subview-bar">
-        <button type="button" id="backToPrayerMembersBtn" class="bible-back-btn">???뺤젣 紐⑸줉?쇰줈</button>
-        <span class="bible-subview-label">${escapeHtml(member.display_name)} ?뺤젣??湲곕룄</span>
+        <button type="button" id="backToPrayerMembersBtn" class="bible-back-btn">← 형제 목록으로</button>
+        <span class="bible-subview-label">${escapeHtml(member.display_name)} 형제의 기도</span>
       </div>
 
       ${pinnedCardHtml}
 
       <div class="prayer-section-head">
-        <span class="prayer-section-label">${escapeHtml(member.display_name)} ?뺤젣???섏떆 湲곕룄?쒕ぉ</span>
+        <span class="prayer-section-label">${escapeHtml(member.display_name)} 형제의 수시 기도제목</span>
         <div class="prayer-section-right">
-          <span class="prayer-section-count">${memberPrayers.length}嫄?/span>
-          ${isMe ? `<button type="button" id="openPrayerWriteFromDetailBtn" class="prayer-inline-add-btn">+ 異붽?</button>` : ""}
+          <span class="prayer-section-count">${memberPrayers.length}건</span>
+          ${isMe ? `<button type="button" id="openPrayerWriteFromDetailBtn" class="prayer-inline-add-btn">+ 추가</button>` : ""}
         </div>
       </div>
 
@@ -480,8 +480,8 @@ export function createPrayerModule(state, callbacks = {}) {
       bodyHtml = `
         <div class="paper-card sixbro-empty-card">
           <div class="sixbro-empty-icon-svg" aria-hidden="true">${activeStatusFilter === "answered" ? ICON_EMPTY_ANSWERED : ICON_EMPTY_PRAYER}</div>
-          <p class="sixbro-empty-title">${activeStatusFilter === "answered" ? "?꾩쭅 湲곕줉???묐떟 媛꾩쬆???놁뼱?? : "?꾩쭅 ?щ씪??湲곕룄?쒕ぉ???놁뼱??}</p>
-          <p class="sixbro-empty-desc">${activeStatusFilter === "answered" ? "?묐떟諛쏆? 湲곕룄媛 ?덈떎硫??섏쓳?듬맖 湲곕줉?숈쑝濡??④퍡 湲곕퍙?댁슂!" : "???? 湲곕룄?쒕ぉ??踰꾪듉?쇰줈 ?④퍡 湲곕룄???쒕ぉ???섎닠二쇱꽭??"}</p>
+          <p class="sixbro-empty-title">${activeStatusFilter === "answered" ? "아직 기록된 응답 간증이 없어요" : "아직 올라온 기도제목이 없어요"}</p>
+          <p class="sixbro-empty-desc">${activeStatusFilter === "answered" ? "응답받은 기도가 있다면 ‘응답됨 기록’으로 함께 기뻐해요!" : "위 ‘+ 기도제목’ 버튼으로 함께 기도할 제목을 나눠주세요."}</p>
         </div>
       `;
     } else {
@@ -491,26 +491,26 @@ export function createPrayerModule(state, callbacks = {}) {
     return `
       <div class="tab-hero-banner is-prayer">
         <div class="tab-hero-copy">
-          <h2 class="tab-hero-title">湲곕룄 ?섎닎</h2>
-          <p class="tab-hero-sub">?쒕줈???띠쓣 ?덇퀬 ?④퍡 湲곕룄?댁슂</p>
+          <h2 class="tab-hero-title">기도 나눔</h2>
+          <p class="tab-hero-sub">서로의 삶을 품고 함께 기도해요</p>
         </div>
         <div class="tab-hero-actions-grid">
-          <button type="button" id="openPinnedPrayerBtn" class="tab-hero-cta is-glass">?뱦 ??怨좎젙湲곕룄</button>
-          <button type="button" id="openPrayerWriteBtn" class="tab-hero-cta is-gold">+ 湲곕룄?쒕ぉ</button>
+          <button type="button" id="openPinnedPrayerBtn" class="tab-hero-cta is-glass">📌 내 고정기도</button>
+          <button type="button" id="openPrayerWriteBtn" class="tab-hero-cta is-gold">+ 기도제목</button>
         </div>
       </div>
 
       ${renderMemberCardsHtml(orderedMembers)}
 
       <div class="prayer-section-head">
-        <span class="prayer-section-label">?ㅼ떆媛?湲곕룄 ?쇰뱶</span>
-        <span class="prayer-section-count">?꾩껜 ${prayers.length}嫄?/span>
+        <span class="prayer-section-label">실시간 기도 피드</span>
+        <span class="prayer-section-count">전체 ${prayers.length}건</span>
       </div>
 
-      <div class="bible-mode-switch" role="group" aria-label="湲곕룄 ?곹깭 ?꾪꽣">
-        <button type="button" class="bible-mode-btn${activeStatusFilter === "all" ? " is-active" : ""}" data-prayer-filter="all">?꾩껜</button>
-        <button type="button" class="bible-mode-btn${activeStatusFilter === "praying" ? " is-active" : ""}" data-prayer-filter="praying">?솋 湲곕룄以?(${prayingCount})</button>
-        <button type="button" class="bible-mode-btn${activeStatusFilter === "answered" ? " is-active" : ""}" data-prayer-filter="answered">?럦 ?묐떟??(${answeredCount})</button>
+      <div class="bible-mode-switch" role="group" aria-label="기도 상태 필터">
+        <button type="button" class="bible-mode-btn${activeStatusFilter === "all" ? " is-active" : ""}" data-prayer-filter="all">전체</button>
+        <button type="button" class="bible-mode-btn${activeStatusFilter === "praying" ? " is-active" : ""}" data-prayer-filter="praying">🙏 기도중 (${prayingCount})</button>
+        <button type="button" class="bible-mode-btn${activeStatusFilter === "answered" ? " is-active" : ""}" data-prayer-filter="answered">🎉 응답됨 (${answeredCount})</button>
       </div>
 
       <div class="sixbro-feed-stack">${bodyHtml}</div>
@@ -524,7 +524,7 @@ export function createPrayerModule(state, callbacks = {}) {
       return;
     }
     if (!state.currentUser || !state.member) {
-      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">6bro 硫ㅻ쾭 濡쒓렇????湲곕룄 ?섎닎??李몄뿬?????덉뼱??</p></div>`;
+      rootEl.innerHTML = `<div class="paper-card"><p class="card-body" style="margin:0;">6bro 멤버 로그인 후 기도 나눔에 참여할 수 있어요.</p></div>`;
       return;
     }
 
@@ -589,7 +589,7 @@ export function createPrayerModule(state, callbacks = {}) {
         const ok = await togglePinnedPrayerReaction({ targetUserId, userId: uid, userName, hasReacted });
         if (!ok) {
           await refresh();
-          showToast("湲곕룄 ?쒖떆 泥섎━ 以??ㅻ쪟媛 諛쒖깮?덉뒿?덈떎.");
+          showToast("기도 표시 처리 중 오류가 발생했습니다.");
         } else if (typeof onPrayerChanged === "function") {
           onPrayerChanged();
         }
@@ -620,7 +620,7 @@ export function createPrayerModule(state, callbacks = {}) {
         const ok = await togglePrayerReaction({ prayerId, userId: uid, userName, hasReacted });
         if (!ok) {
           await refresh();
-          showToast("湲곕룄 ?쒖떆 泥섎━ 以??ㅻ쪟媛 諛쒖깮?덉뒿?덈떎.");
+          showToast("기도 표시 처리 중 오류가 발생했습니다.");
         } else if (typeof onPrayerChanged === "function") {
           onPrayerChanged();
         }
@@ -664,7 +664,7 @@ export function createPrayerModule(state, callbacks = {}) {
           if (p) p.comments = [...(p.comments || []), created];
           render();
         } else {
-          showToast("?볤? ?깅줉???ㅽ뙣?덉뒿?덈떎.");
+          showToast("댓글 등록에 실패했습니다.");
         }
       });
     });
@@ -693,9 +693,9 @@ export function createPrayerModule(state, callbacks = {}) {
       btn.addEventListener("click", async () => {
         const prayerId = btn.dataset.delPrayer;
         const confirmed = await showConfirmDialog({
-          title: "湲곕룄?쒕ぉ ??젣",
-          message: "??湲곕룄?쒕ぉ????젣?좉퉴??",
-          confirmText: "??젣",
+          title: "기도제목 삭제",
+          message: "이 기도제목을 삭제할까요?",
+          confirmText: "삭제",
           danger: true
         });
         if (!confirmed) return;
@@ -703,10 +703,10 @@ export function createPrayerModule(state, callbacks = {}) {
         if (ok) {
           prayers = prayers.filter((x) => x.id !== prayerId);
           render();
-          showToast("湲곕룄?쒕ぉ????젣?덉뒿?덈떎.");
+          showToast("기도제목을 삭제했습니다.");
           if (typeof onPrayerChanged === "function") onPrayerChanged();
         } else {
-          showToast("??젣???ㅽ뙣?덉뒿?덈떎.");
+          showToast("삭제에 실패했습니다.");
         }
       });
     });
@@ -723,7 +723,7 @@ export function createPrayerModule(state, callbacks = {}) {
     pinnedSubmitBtn.addEventListener("click", async () => {
       const content = pinnedInput ? pinnedInput.value.trim() : "";
       if (!content) {
-        setError(pinnedError, "怨좎젙 湲곕룄?쒕ぉ???낅젰??二쇱꽭??");
+        setError(pinnedError, "고정 기도제목을 입력해 주세요.");
         return;
       }
       if (!state.currentUser || !state.member) return;
@@ -736,11 +736,11 @@ export function createPrayerModule(state, callbacks = {}) {
           content
         });
         closePinnedModal();
-        showToast("?섏쓽 怨좎젙 湲곕룄?쒕ぉ????ν뻽?듬땲?? ?뱦");
+        showToast("나의 고정 기도제목을 저장했습니다! 📌");
         await refresh();
         if (typeof onPrayerChanged === "function") onPrayerChanged();
       } catch (err) {
-        setError(pinnedError, (err && err.message) || "???以??ㅻ쪟媛 諛쒖깮?덉뒿?덈떎.");
+        setError(pinnedError, (err && err.message) || "저장 중 오류가 발생했습니다.");
       } finally {
         pinnedSubmitBtn.disabled = false;
       }
@@ -758,7 +758,7 @@ export function createPrayerModule(state, callbacks = {}) {
     writeSubmitBtn.addEventListener("click", async () => {
       const content = contentInput ? contentInput.value.trim() : "";
       if (!content) {
-        setError(writeError, "湲곕룄?쒕ぉ???낅젰??二쇱꽭??");
+        setError(writeError, "기도제목을 입력해 주세요.");
         return;
       }
       if (!state.currentUser || !state.member) return;
@@ -780,11 +780,11 @@ export function createPrayerModule(state, callbacks = {}) {
           });
         }
         closeWriteModal();
-        showToast(wasEdit ? "湲곕룄?쒕ぉ???섏젙?덉뒿?덈떎." : "湲곕룄?쒕ぉ???щ졇?듬땲?? ?④퍡 湲곕룄?섍쿋?듬땲?? ?솋");
+        showToast(wasEdit ? "기도제목을 수정했습니다." : "기도제목을 올렸습니다. 함께 기도하겠습니다! 🙏");
         await refresh();
         if (typeof onPrayerChanged === "function") onPrayerChanged();
       } catch (err) {
-        setError(writeError, (err && err.message) || "?깅줉 以??ㅻ쪟媛 諛쒖깮?덉뒿?덈떎.");
+        setError(writeError, (err && err.message) || "등록 중 오류가 발생했습니다.");
       } finally {
         writeSubmitBtn.disabled = false;
       }
@@ -809,11 +809,11 @@ export function createPrayerModule(state, callbacks = {}) {
       answerSubmitBtn.disabled = false;
       if (ok) {
         closeAnswerModal();
-        showToast("?묐떟 媛꾩쬆??湲곕줉?덉뒿?덈떎! ?④퍡 湲곕퍙?⑸땲???럦");
+        showToast("응답 간증을 기록했습니다! 함께 기뻐합니다 🎉");
         await refresh();
         if (typeof onPrayerChanged === "function") onPrayerChanged();
       } else {
-        setError(answerError, "???以??ㅻ쪟媛 諛쒖깮?덉뒿?덈떎.");
+        setError(answerError, "저장 중 오류가 발생했습니다.");
       }
     });
   }
@@ -828,7 +828,7 @@ export function createPrayerModule(state, callbacks = {}) {
       answerRevertBtn.disabled = false;
       if (ok) {
         closeAnswerModal();
-        showToast("湲곕룄以??곹깭濡??섎룎?몄뒿?덈떎.");
+        showToast("기도중 상태로 되돌렸습니다.");
         await refresh();
         if (typeof onPrayerChanged === "function") onPrayerChanged();
       }

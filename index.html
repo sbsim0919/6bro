@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="6bro" />
-  <title>6bro 쨌 ?④퍡 ?섎늻??留먯?怨?紐⑥엫</title>
+  <title>6bro · 함께 나누는 말씀과 모임</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -16,29 +16,29 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=23" />
-  <link rel="modulepreload" href="js/main.js?v=23" />
+  <link rel="stylesheet" href="styles.css?v=24" />
+  <link rel="modulepreload" href="js/main.js?v=24" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- ?곷떒 諛? 6bro + 湲???ш린 + ?ㅽ겕紐⑤뱶 -->
+    <!-- 상단 바: 6bro + 글씨 크기 + 다크모드 -->
     <header class="top-bar is-slim" role="banner">
       <div class="top-bar-inner">
         <div class="top-brand-group">
-          <button type="button" id="brandHomeBtn" class="brand-home-btn" aria-label="6bro ???붾㈃?쇰줈 ?대룞" title="?덉쑝濡??대룞">
-            <img src="assets/6bro-logo-light.png?v=23" alt="6bro" class="brand-logo logo-light" />
-            <img src="assets/6bro-logo-dark.png?v=23" alt="6bro" class="brand-logo logo-dark" />
+          <button type="button" id="brandHomeBtn" class="brand-home-btn" aria-label="6bro 홈 화면으로 이동" title="홈으로 이동">
+            <img src="assets/6bro-logo-light.png?v=24" alt="6bro" class="brand-logo logo-light" />
+            <img src="assets/6bro-logo-dark.png?v=24" alt="6bro" class="brand-logo logo-dark" />
           </button>
         </div>
 
-        <div class="top-controls" aria-label="?붾㈃ 蹂닿린 ?ㅼ젙">
-          <div class="font-size-stepper" role="group" aria-label="湲???ш린 議곗젅">
-            <button type="button" id="fontDecBtn" class="font-step-btn" aria-label="湲???묎쾶" title="湲???묎쾶">媛-</button>
-            <span id="fontSizeLabel" class="font-step-label" aria-live="polite">蹂댄넻</span>
-            <button type="button" id="fontIncBtn" class="font-step-btn" aria-label="湲???ш쾶" title="湲???ш쾶">媛+</button>
+        <div class="top-controls" aria-label="화면 보기 설정">
+          <div class="font-size-stepper" role="group" aria-label="글씨 크기 조절">
+            <button type="button" id="fontDecBtn" class="font-step-btn" aria-label="글씨 작게" title="글씨 작게">가-</button>
+            <span id="fontSizeLabel" class="font-step-label" aria-live="polite">보통</span>
+            <button type="button" id="fontIncBtn" class="font-step-btn" aria-label="글씨 크게" title="글씨 크게">가+</button>
           </div>
 
-          <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-pressed="false" aria-label="?ㅽ겕 紐⑤뱶濡??꾪솚" title="?ㅽ겕 紐⑤뱶 ?꾪솚">
+          <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-pressed="false" aria-label="다크 모드로 전환" title="다크 모드 전환">
             <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4"></circle>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
@@ -51,50 +51,50 @@
       </div>
     </header>
 
-    <!-- ???ㅼ튂 ?덈궡 ?щ┝ 諛?-->
+    <!-- 앱 설치 안내 슬림 바 -->
     <div class="top-utility-strip">
-      <div id="installGuideBanner" class="install-banner is-slim-tip" role="region" aria-label="???ㅼ튂 ?덈궡" hidden>
-        <span class="install-banner-text">???붾㈃??異붽??섎㈃ ?깆쿂??諛붾줈 ?대젮??/span>
+      <div id="installGuideBanner" class="install-banner is-slim-tip" role="region" aria-label="앱 설치 안내" hidden>
+        <span class="install-banner-text">홈 화면에 추가하면 앱처럼 바로 열려요</span>
         <div class="install-banner-actions">
-          <button type="button" id="installAppNowBtn" class="install-action-btn is-primary" hidden>異붽?</button>
-          <button type="button" id="installGuideOpenBtn" class="install-action-btn is-guide">諛⑸쾿 蹂닿린</button>
-          <button type="button" id="installDismissOnceBtn" class="install-action-btn is-icon-close" aria-label="?リ린" title="?リ린">??/button>
-          <button type="button" id="installDismissForeverBtn" class="install-action-btn is-muted" hidden>蹂댁? ?딄린</button>
+          <button type="button" id="installAppNowBtn" class="install-action-btn is-primary" hidden>추가</button>
+          <button type="button" id="installGuideOpenBtn" class="install-action-btn is-guide">방법 보기</button>
+          <button type="button" id="installDismissOnceBtn" class="install-action-btn is-icon-close" aria-label="닫기" title="닫기">✕</button>
+          <button type="button" id="installDismissForeverBtn" class="install-action-btn is-muted" hidden>보지 않기</button>
         </div>
       </div>
     </div>
 
-    <!-- 硫붿씤 蹂몃Ц ?곸뿭 -->
+    <!-- 메인 본문 영역 -->
     <main class="main-content" id="mainContent">
-      <!-- ??0: ??-->
+      <!-- 탭 0: 홈 -->
       <section id="panel-home" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-home">
         <div id="homeRoot" class="home-stack"></div>
       </section>
 
-      <!-- ??1: ?ㅺ탳 留먯? (WE濡援먰쉶 쨌 遺꾨떦?곕━援먰쉶 二쇨컙 ?ㅺ탳 & ??쑣룸뙎湲) -->
+      <!-- 탭 1: 설교 말씀 (WE례교회 · 분당우리교회 주간 설교 & 은혜·댓글) -->
       <section id="panel-sermon" class="tab-panel" role="tabpanel" aria-labelledby="tab-sermon" hidden>
         <div id="sermonRoot" class="sixbro-tab-stack"></div>
       </section>
 
-      <!-- ??2: ????섎닎 -->
+      <!-- 탭 2: 은혜 나눔 -->
       <section id="panel-grace" class="tab-panel" role="tabpanel" aria-labelledby="tab-grace" hidden>
         <div id="graceRoot" class="sixbro-tab-stack"></div>
       </section>
 
-      <!-- ??3: 湲곕룄 ?섎닎 -->
+      <!-- 탭 3: 기도 나눔 -->
       <section id="panel-prayer" class="tab-panel" role="tabpanel" aria-labelledby="tab-prayer" hidden>
         <div id="prayerRoot" class="sixbro-tab-stack"></div>
       </section>
 
-      <!-- ??4: ?곕━ 紐⑥엫 (紐⑥엫쨌怨듭?/李몄꽍?ы몴 쨌 ?곕━ ?ъ쭊泥?쨌 6bro 硫ㅻ쾭/?앹씪) -->
+      <!-- 탭 4: 우리 모임 (모임·공지/참석투표 · 우리 사진첩 · 6bro 멤버/생일) -->
       <section id="panel-notes" class="tab-panel" role="tabpanel" aria-labelledby="tab-notes" hidden>
         <div class="notes-stack">
-          <!-- 1?④퀎 3移대뱶 ?덈툕 硫붾돱 -->
-          <div id="myNoteMenuSection" class="mynote-menu-stack" aria-label="?곕━ 紐⑥엫 硫붾돱 ?좏깮">
+          <!-- 1단계 3카드 허브 메뉴 -->
+          <div id="myNoteMenuSection" class="mynote-menu-stack" aria-label="우리 모임 메뉴 선택">
             <div class="tab-hero-banner is-notes">
               <div class="tab-hero-copy">
-                <h2 class="tab-hero-title">?곕━ 紐⑥엫</h2>
-                <p class="tab-hero-sub">?쇱젙 쨌 怨듭? 쨌 ?ы몴 쨌 ?ъ쭊泥?쨌 6bro 硫ㅻ쾭</p>
+                <h2 class="tab-hero-title">우리 모임</h2>
+                <p class="tab-hero-sub">일정 · 공지 · 투표 · 사진첩 · 6bro 멤버</p>
               </div>
             </div>
 
@@ -110,12 +110,12 @@
               </span>
               <span class="mynote-hub-main">
                 <span class="mynote-hub-top">
-                  <span class="mynote-hub-title">?쇱젙 쨌 怨듭?</span>
-                  <span id="overviewNoticeMetric" class="mynote-hub-metric">0嫄?/span>
+                  <span class="mynote-hub-title">일정 · 공지</span>
+                  <span id="overviewNoticeMetric" class="mynote-hub-metric">0건</span>
                 </span>
-                <p id="overviewNoticeSub" class="mynote-hub-sub">?뺢린紐⑥엫 쨌 踰덇컻 ?쇱젙怨??꾨룆 怨듭?瑜??뺤씤?댁슂</p>
+                <p id="overviewNoticeSub" class="mynote-hub-sub">정기모임 · 번개 일정과 필독 공지를 확인해요</p>
               </span>
-              <span class="mynote-hub-chevron" aria-hidden="true">??/span>
+              <span class="mynote-hub-chevron" aria-hidden="true">›</span>
             </button>
 
             <button type="button" class="mynote-hub-card is-polls" data-note-section="polls">
@@ -129,12 +129,12 @@
               </span>
               <span class="mynote-hub-main">
                 <span class="mynote-hub-top">
-                  <span class="mynote-hub-title">?ы몴</span>
-                  <span id="overviewPollMetric" class="mynote-hub-metric">0嫄?/span>
+                  <span class="mynote-hub-title">투표</span>
+                  <span id="overviewPollMetric" class="mynote-hub-metric">0건</span>
                 </span>
-                <p id="overviewPollSub" class="mynote-hub-sub">紐⑥엫 ?좎쭨 쨌 ?μ냼 쨌 硫붾돱 ?섍껄??媛꾪렪?섍쾶 紐⑥븘??/p>
+                <p id="overviewPollSub" class="mynote-hub-sub">모임 날짜 · 장소 · 메뉴 의견을 간편하게 모아요</p>
               </span>
-              <span class="mynote-hub-chevron" aria-hidden="true">??/span>
+              <span class="mynote-hub-chevron" aria-hidden="true">›</span>
             </button>
 
             <button type="button" class="mynote-hub-card is-album" data-note-section="album">
@@ -147,17 +147,17 @@
               </span>
               <span class="mynote-hub-main">
                 <span class="mynote-hub-top">
-                  <span class="mynote-hub-title">?곕━ ?ъ쭊泥?/span>
-                  <span id="overviewAlbumMetric" class="mynote-hub-metric">0媛?/span>
+                  <span class="mynote-hub-title">우리 사진첩</span>
+                  <span id="overviewAlbumMetric" class="mynote-hub-metric">0개</span>
                 </span>
-                <p id="overviewAlbumSub" class="mynote-hub-sub">?④퍡 ?섎늿 ?ъ쭊怨??숈쁺?곸쓣 紐⑥븘遊먯슂</p>
+                <p id="overviewAlbumSub" class="mynote-hub-sub">함께 나눈 사진과 동영상을 모아봐요</p>
                 <div id="overviewAlbumThumbs" class="hub-mini-thumbs" hidden></div>
               </span>
-              <span class="mynote-hub-chevron" aria-hidden="true">??/span>
+              <span class="mynote-hub-chevron" aria-hidden="true">›</span>
             </button>
 
             <div class="mynote-group-divider">
-              <p class="mynote-group-label">硫ㅻ쾭 諛??꾨줈??/p>
+              <p class="mynote-group-label">멤버 및 프로필</p>
             </div>
 
             <button type="button" class="mynote-hub-card is-profile" data-note-section="profile">
@@ -171,47 +171,47 @@
               </span>
               <span class="mynote-hub-main">
                 <span class="mynote-hub-top">
-                  <span class="mynote-hub-title">6bro 硫ㅻ쾭 쨌 ???뺣낫</span>
-                  <span id="overviewProfileMetric" class="mynote-hub-metric">硫ㅻ쾭 蹂닿린</span>
+                  <span class="mynote-hub-title">6bro 멤버 · 내 정보</span>
+                  <span id="overviewProfileMetric" class="mynote-hub-metric">멤버 보기</span>
                 </span>
-                <p id="overviewProfileSub" class="mynote-hub-sub">硫ㅻ쾭 ?앹씪 쨌 ?꾨줈??쨌 ???ㅼ튂 ?덈궡</p>
+                <p id="overviewProfileSub" class="mynote-hub-sub">멤버 생일 · 프로필 · 앱 설치 안내</p>
               </span>
-              <span class="mynote-hub-chevron" aria-hidden="true">??/span>
+              <span class="mynote-hub-chevron" aria-hidden="true">›</span>
             </button>
           </div>
 
-          <!-- ?곸꽭 1: ?쇱젙 쨌 怨듭? -->
+          <!-- 상세 1: 일정 · 공지 -->
           <div id="myNoteNoticesView" class="mynote-detail-section" hidden>
             <div class="bible-subview-bar">
-              <button type="button" class="bible-back-btn" data-notes-back="menu">???곕━ 紐⑥엫?쇰줈</button>
-              <span class="bible-subview-label">?쇱젙 쨌 怨듭?</span>
+              <button type="button" class="bible-back-btn" data-notes-back="menu">← 우리 모임으로</button>
+              <span class="bible-subview-label">일정 · 공지</span>
             </div>
             <div id="myNoteNoticesRoot" class="sixbro-tab-stack"></div>
           </div>
 
-          <!-- ?곸꽭 2: ?ы몴 -->
+          <!-- 상세 2: 투표 -->
           <div id="myNotePollsView" class="mynote-detail-section" hidden>
             <div class="bible-subview-bar">
-              <button type="button" class="bible-back-btn" data-notes-back="menu">???곕━ 紐⑥엫?쇰줈</button>
-              <span class="bible-subview-label">6bro ?ы몴</span>
+              <button type="button" class="bible-back-btn" data-notes-back="menu">← 우리 모임으로</button>
+              <span class="bible-subview-label">6bro 투표</span>
             </div>
             <div id="myNotePollsRoot" class="sixbro-tab-stack"></div>
           </div>
 
-          <!-- ?곸꽭 3: ?곕━ ?ъ쭊泥?-->
+          <!-- 상세 3: 우리 사진첩 -->
           <div id="myNoteAlbumView" class="mynote-detail-section" hidden>
             <div class="bible-subview-bar">
-              <button type="button" class="bible-back-btn" data-notes-back="menu">???곕━ 紐⑥엫?쇰줈</button>
-              <span class="bible-subview-label">?곕━ ?ъ쭊泥?/span>
+              <button type="button" class="bible-back-btn" data-notes-back="menu">← 우리 모임으로</button>
+              <span class="bible-subview-label">우리 사진첩</span>
             </div>
             <div id="myNoteAlbumRoot" class="sixbro-tab-stack"></div>
           </div>
 
-          <!-- ?곸꽭 3: 6bro 硫ㅻ쾭 쨌 ???뺣낫 -->
+          <!-- 상세 3: 6bro 멤버 · 내 정보 -->
           <div id="myNoteProfileView" class="mynote-detail-section" hidden>
             <div class="bible-subview-bar">
-              <button type="button" class="bible-back-btn" data-notes-back="menu">???곕━ 紐⑥엫?쇰줈</button>
-              <span class="bible-subview-label">6bro 硫ㅻ쾭 쨌 ???뺣낫</span>
+              <button type="button" class="bible-back-btn" data-notes-back="menu">← 우리 모임으로</button>
+              <span class="bible-subview-label">6bro 멤버 · 내 정보</span>
             </div>
             <div id="myNoteProfileRoot" class="mynote-profile-stack"></div>
           </div>
@@ -219,31 +219,31 @@
       </section>
     </main>
 
-    <!-- 湲濡쒕쾶 ?ㅺ탳 ?뚯꽦 誘몃땲 ?뚮젅?댁뼱 (遺꾨떦?곕━援먰쉶 怨듭떇 MP3 諛깃렇?쇱슫???ъ깮) -->
-    <div id="globalAudioBar" class="global-audio-bar" role="region" aria-label="?ㅺ탳 ?뚯꽦 ?뚮젅?댁뼱" hidden>
+    <!-- 글로벌 설교 음성 미니 플레이어 (분당우리교회 공식 MP3 백그라운드 재생) -->
+    <div id="globalAudioBar" class="global-audio-bar" role="region" aria-label="설교 음성 플레이어" hidden>
       <div class="gab-top-row">
         <div class="gab-meta">
-          <span class="gab-badge">?뚯꽦 ?ъ깮</span>
-          <strong id="gabTitle" class="gab-title">?ㅺ탳 留먯?</strong>
+          <span class="gab-badge">음성 재생</span>
+          <strong id="gabTitle" class="gab-title">설교 말씀</strong>
         </div>
         <div class="gab-controls">
-          <button type="button" id="gabBack15Btn" class="gab-icon-btn" aria-label="15珥??ㅻ줈" title="15珥??ㅻ줈">-15</button>
-          <button type="button" id="gabPlayPauseBtn" class="gab-play-btn" aria-label="?ъ깮/?쇱떆?뺤?">??/button>
-          <button type="button" id="gabFwd15Btn" class="gab-icon-btn" aria-label="15珥??욎쑝濡? title="15珥??욎쑝濡?>+15</button>
-          <button type="button" id="gabSpeedBtn" class="gab-speed-btn" aria-label="?ъ깮 ?띾룄 蹂寃?>1.0x</button>
-          <button type="button" id="gabCloseBtn" class="gab-close-btn" aria-label="?뚮젅?댁뼱 ?リ린">??/button>
+          <button type="button" id="gabBack15Btn" class="gab-icon-btn" aria-label="15초 뒤로" title="15초 뒤로">-15</button>
+          <button type="button" id="gabPlayPauseBtn" class="gab-play-btn" aria-label="재생/일시정지">▶</button>
+          <button type="button" id="gabFwd15Btn" class="gab-icon-btn" aria-label="15초 앞으로" title="15초 앞으로">+15</button>
+          <button type="button" id="gabSpeedBtn" class="gab-speed-btn" aria-label="재생 속도 변경">1.0x</button>
+          <button type="button" id="gabCloseBtn" class="gab-close-btn" aria-label="플레이어 닫기">✕</button>
         </div>
       </div>
       <div class="gab-progress-row">
         <span id="gabCurTime" class="gab-time">0:00</span>
-        <input type="range" id="gabSeekRange" class="gab-seek-range" min="0" max="1000" value="0" step="1" aria-label="?ъ깮 ?꾩튂 議곗젅" />
+        <input type="range" id="gabSeekRange" class="gab-seek-range" min="0" max="1000" value="0" step="1" aria-label="재생 위치 조절" />
         <span id="gabDurTime" class="gab-time">0:00</span>
       </div>
     </div>
     <audio id="globalSermonAudio" preload="metadata" playsinline></audio>
 
-    <!-- ?섎떒 怨좎젙 ?ㅻ퉬寃뚯씠??諛?(5?? ??쨌 ?ㅺ탳 쨌 ???쨌 湲곕룄 쨌 紐⑥엫) -->
-    <nav class="bottom-nav" role="tablist" aria-label="二쇱슂 硫붾돱">
+    <!-- 하단 고정 네비게이션 바 (5탭: 홈 · 설교 · 은혜 · 기도 · 모임) -->
+    <nav class="bottom-nav" role="tablist" aria-label="주요 메뉴">
       <div class="bottom-nav-track is-five">
         <button type="button" id="tab-home" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="panel-home" data-tab="home">
           <span class="nav-tab-indicator" aria-hidden="true"></span>
@@ -257,7 +257,7 @@
               <path d="M11.36 2.75a1 1 0 0 1 1.28 0l8.75 7.29a1 1 0 0 1-1.28 1.54L19 10.65V19a2.5 2.5 0 0 1-2.5 2.5h-2a.5.5 0 0 1-.5-.5v-5.25a1.5 1.5 0 0 0-1.5-1.5h-1a1.5 1.5 0 0 0-1.5 1.5V21a.5.5 0 0 1-.5.5h-2A2.5 2.5 0 0 1 5 19v-8.35l-1.11.93a1 1 0 1 1-1.28-1.54l8.75-7.29Z"></path>
             </svg>
           </span>
-          <span class="nav-tab-label">??/span>
+          <span class="nav-tab-label">홈</span>
         </button>
 
         <button type="button" id="tab-sermon" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-sermon" data-tab="sermon">
@@ -271,7 +271,7 @@
               <path d="M6.2 3.75A3.95 3.95 0 0 0 2.25 7.7v8.6a3.95 3.95 0 0 0 3.95 3.95h11.6a3.95 3.95 0 0 0 3.95-3.95V7.7a3.95 3.95 0 0 0-3.95-3.95H6.2Zm3.92 5.02a.85.85 0 0 1 1.25-.75l5.4 3.23a.85.85 0 0 1 0 1.46l-5.4 3.23a.85.85 0 0 1-1.25-.75V8.77Z" fill-rule="evenodd" clip-rule="evenodd"></path>
             </svg>
           </span>
-          <span class="nav-tab-label">?ㅺ탳</span>
+          <span class="nav-tab-label">설교</span>
         </button>
 
         <button type="button" id="tab-grace" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-grace" data-tab="grace">
@@ -285,7 +285,7 @@
               <path d="M12.5 2.5a9.1 9.1 0 0 0-9.1 9.1c0 1.4.32 2.72.9 3.9l-1.76 5.28a.9.9 0 0 0 1.14 1.14l5.28-1.76a9.06 9.06 0 0 0 3.9.9 9.1 9.1 0 0 0 9.1-9.1V11.5a9 9 0 0 0-9-9h-.46Zm-.5 5.4a.9.9 0 0 1 .9.9v2.2h2.2a.9.9 0 0 1 0 1.8h-2.2V15a.9.9 0 0 1-1.8 0v-2.2H8.9a.9.9 0 0 1 0-1.8h2.2V8.8a.9.9 0 0 1 .9-.9Z"></path>
             </svg>
           </span>
-          <span class="nav-tab-label">???/span>
+          <span class="nav-tab-label">은혜</span>
         </button>
 
         <button type="button" id="tab-prayer" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-prayer" data-tab="prayer">
@@ -301,7 +301,7 @@
               <path d="M11.2 3.4a1.9 1.9 0 0 0-2.05 1.95v5.95L6.1 13.75a2.35 2.35 0 0 0-.4 3.3l1.15 1.45a2.6 2.6 0 0 0 3.05.78l1.3-.56V3.4Zm1.6 0v15.32l1.3.56a2.6 2.6 0 0 0 3.05-.78l1.15-1.45a2.35 2.35 0 0 0-.4-3.3L14.85 11.3V5.35A1.9 1.9 0 0 0 12.8 3.4Z"></path>
             </svg>
           </span>
-          <span class="nav-tab-label">湲곕룄</span>
+          <span class="nav-tab-label">기도</span>
         </button>
 
         <button type="button" id="tab-notes" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-notes" data-tab="notes">
@@ -318,160 +318,160 @@
               <path d="M8 2a.9.9 0 0 1 .9.9v1.1h6.2V2.9a.9.9 0 1 1 1.8 0V4h.6A3.75 3.75 0 0 1 21.25 7.75v9.5A3.75 3.75 0 0 1 17.5 21h-11a3.75 3.75 0 0 1-3.75-3.75v-9.5A3.75 3.75 0 0 1 6.5 4h.6V2.9A.9.9 0 0 1 8 2Zm-3 7.5v7.75c0 1.08.87 1.95 1.95 1.95h10.1c1.08 0 1.95-.87 1.95-1.95V9.5H5Zm11.14 3.16a.9.9 0 0 1 0 1.27l-4.2 4.2a.9.9 0 0 1-1.28 0l-2.3-2.3a.9.9 0 1 1 1.28-1.27l1.66 1.66 3.56-3.56a.9.9 0 0 1 1.28 0Z" fill-rule="evenodd" clip-rule="evenodd"></path>
             </svg>
           </span>
-          <span class="nav-tab-label">紐⑥엫</span>
+          <span class="nav-tab-label">모임</span>
         </button>
       </div>
     </nav>
   </div>
 
-  <!-- 濡쒓렇??/ 珥덈?肄붾뱶 ?뚯썝媛???ㅻ쾭?덉씠 (6bro 硫ㅻ쾭 ?꾩슜) -->
-  <div id="authScreenOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-label="6bro 濡쒓렇??諛??뚯썝媛?? hidden>
+  <!-- 로그인 / 초대코드 회원가입 오버레이 (6bro 멤버 전용) -->
+  <div id="authScreenOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-label="6bro 로그인 및 회원가입" hidden>
     <div class="auth-card">
       <div class="auth-brand-wrap">
-        <img src="assets/6bro-logo-light.png?v=23" alt="6bro" class="auth-logo logo-light" />
-        <img src="assets/6bro-logo-dark.png?v=23" alt="6bro" class="auth-logo logo-dark" />
-        <p class="auth-subtitle auth-verse">"?닿? 洹몃━?ㅻ룄瑜?蹂몃컺???먭? ??寃?媛숈씠 ?덊씗???섎? 蹂몃컺???먭? ?섎씪"<span class="auth-verse-ref">怨좊┛?꾩쟾??11:1</span></p>
+        <img src="assets/6bro-logo-light.png?v=24" alt="6bro" class="auth-logo logo-light" />
+        <img src="assets/6bro-logo-dark.png?v=24" alt="6bro" class="auth-logo logo-dark" />
+        <p class="auth-subtitle auth-verse">"내가 그리스도를 본받는 자가 된 것 같이 너희는 나를 본받는 자가 되라"<span class="auth-verse-ref">고린도전서 11:1</span></p>
       </div>
 
-      <div id="authModeTabs" class="auth-mode-tabs" role="group" aria-label="濡쒓렇???먮뒗 ?뚯썝媛???좏깮">
-        <button type="button" id="authTabLoginBtn" class="auth-tab-btn is-active" aria-pressed="true">濡쒓렇??/button>
-        <button type="button" id="authTabSignupBtn" class="auth-tab-btn" aria-pressed="false">?뚯썝媛??/button>
+      <div id="authModeTabs" class="auth-mode-tabs" role="group" aria-label="로그인 또는 회원가입 선택">
+        <button type="button" id="authTabLoginBtn" class="auth-tab-btn is-active" aria-pressed="true">로그인</button>
+        <button type="button" id="authTabSignupBtn" class="auth-tab-btn" aria-pressed="false">회원가입</button>
       </div>
 
       <p id="authInviteNotice" class="auth-invite-notice" hidden>
-        26???⑥옄諛?珥덈?肄붾뱶瑜???踰덈쭔 ?낅젰?섏떆硫?諛붾줈 ?낆옣?????덉뼱??
+        26년 남자반 초대코드를 한 번만 입력하시면 바로 입장할 수 있어요.
       </p>
 
       <form id="authForm" class="auth-form" novalidate>
         <div id="authNameField" class="new-plan-field" hidden>
-          <label class="new-plan-label" for="authNameInput">?대쫫 (?깊븿 ?먮뒗 ?됰꽕??</label>
-          <input type="text" id="authNameInput" class="plan-title-input" maxlength="30" placeholder="?? ?띻만?? autocomplete="name" />
+          <label class="new-plan-label" for="authNameInput">이름 (성함 또는 닉네임)</label>
+          <input type="text" id="authNameInput" class="plan-title-input" maxlength="30" placeholder="예: 홍길동" autocomplete="name" />
         </div>
 
         <div id="authInviteField" class="new-plan-field" hidden>
-          <label class="new-plan-label" for="authInviteInput">?곕━ 諛?珥덈?肄붾뱶</label>
-          <input type="text" id="authInviteInput" class="plan-title-input darakbang-code-input" maxlength="20" placeholder="?? 6BRO26" autocomplete="off" />
+          <label class="new-plan-label" for="authInviteInput">우리 반 초대코드</label>
+          <input type="text" id="authInviteInput" class="plan-title-input darakbang-code-input" maxlength="20" placeholder="예: 6BRO26" autocomplete="off" />
         </div>
 
         <div id="authEmailField" class="new-plan-field">
-          <label class="new-plan-label" for="authEmailInput">?대찓??/label>
+          <label class="new-plan-label" for="authEmailInput">이메일</label>
           <input type="email" id="authEmailInput" class="plan-title-input" placeholder="example@email.com" autocomplete="email" required />
         </div>
 
         <div id="authPasswordField" class="new-plan-field">
-          <label id="authPasswordLabel" class="new-plan-label" for="authPasswordInput">鍮꾨?踰덊샇</label>
-          <input type="password" id="authPasswordInput" class="plan-title-input" placeholder="鍮꾨?踰덊샇瑜??낅젰??二쇱꽭?? autocomplete="current-password" minlength="6" required />
+          <label id="authPasswordLabel" class="new-plan-label" for="authPasswordInput">비밀번호</label>
+          <input type="password" id="authPasswordInput" class="plan-title-input" placeholder="비밀번호를 입력해 주세요" autocomplete="current-password" minlength="6" required />
         </div>
 
         <div id="authErrorBox" class="auth-error-box" role="alert" hidden></div>
 
-        <button type="submit" id="authSubmitBtn" class="auth-submit-btn">濡쒓렇??/button>
+        <button type="submit" id="authSubmitBtn" class="auth-submit-btn">로그인</button>
       </form>
 
-      <button type="button" id="authLogoutOnlyBtn" class="auth-guest-btn" hidden>?ㅻⅨ 怨꾩젙?쇰줈 濡쒓렇??/button>
+      <button type="button" id="authLogoutOnlyBtn" class="auth-guest-btn" hidden>다른 계정으로 로그인</button>
     </div>
   </div>
 
-  <!-- ?ㅺ탳 쨌 留먯? 留곹겕 吏곸젒 異붽?/?섏젙 紐⑤떖 -->
+  <!-- 설교 · 말씀 링크 직접 추가/수정 모달 -->
   <div id="sermonAddModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sermonModalTitle" hidden>
     <div class="modal-card new-plan-modal-card modal-scroll-card">
-      <h2 id="sermonModalTitle" class="modal-title">?ㅺ탳 쨌 留먯? 留곹겕 異붽?</h2>
-      <p class="modal-desc">?④퍡 ?ｊ퀬 ?띠? 二쇱씪?ㅺ탳????쒕컺? 留먯? ?좏뒠釉?留곹겕瑜??깅줉??二쇱꽭??</p>
+      <h2 id="sermonModalTitle" class="modal-title">설교 · 말씀 링크 추가</h2>
+      <p class="modal-desc">함께 듣고 싶은 주일설교나 은혜받은 말씀 유튜브 링크를 등록해 주세요.</p>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="sermonChurchSelect">援щ텇</label>
+        <label class="new-plan-label" for="sermonChurchSelect">구분</label>
         <select id="sermonChurchSelect" class="plan-title-input">
-          <option value="werye">WE濡援먰쉶</option>
-          <option value="bundang">遺꾨떦?곕━援먰쉶</option>
-          <option value="custom">異붿쿇 留먯? (?몃? ?ㅺ탳 쨌 李ъ뼇)</option>
+          <option value="werye">WE례교회</option>
+          <option value="bundang">분당우리교회</option>
+          <option value="custom">추천 말씀 (외부 설교 · 찬양)</option>
         </select>
       </div>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="sermonUrlInput">?좏뒠釉??곸긽 留곹겕</label>
-        <input type="url" id="sermonUrlInput" class="plan-title-input" placeholder="https://youtu.be/... ?먮뒗 youtube.com/watch?v=..." />
+        <label class="new-plan-label" for="sermonUrlInput">유튜브 영상 링크</label>
+        <input type="url" id="sermonUrlInput" class="plan-title-input" placeholder="https://youtu.be/... 또는 youtube.com/watch?v=..." />
       </div>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="sermonTitleInput">?ㅺ탳 ?쒕ぉ</label>
-        <input type="text" id="sermonTitleInput" class="plan-title-input" maxlength="80" placeholder="?? ?덈Т?⑥씠 ?녿뒗 ?띠쓽 吏?? />
+        <label class="new-plan-label" for="sermonTitleInput">설교 제목</label>
+        <input type="text" id="sermonTitleInput" class="plan-title-input" maxlength="80" placeholder="예: 허무함이 없는 삶의 지혜" />
       </div>
 
       <div class="sermon-modal-two-col">
         <div class="new-plan-field">
-          <label class="new-plan-label" for="sermonPreacherInput">?ㅺ탳??/label>
-          <input type="text" id="sermonPreacherInput" class="plan-title-input" maxlength="30" placeholder="?? ?μ꽦誘??댁엫紐⑹궗" />
+          <label class="new-plan-label" for="sermonPreacherInput">설교자</label>
+          <input type="text" id="sermonPreacherInput" class="plan-title-input" maxlength="30" placeholder="예: 장성민 담임목사" />
         </div>
         <div class="new-plan-field">
-          <label class="new-plan-label" for="sermonDateInput">?ㅺ탳??/label>
+          <label class="new-plan-label" for="sermonDateInput">설교일</label>
           <input type="date" id="sermonDateInput" class="plan-title-input" />
         </div>
       </div>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="sermonPassageInput">?깃꼍 蹂몃Ц (?좏깮 쨌 媛쒖뿭媛쒖젙 留곹겕 ?곌껐)</label>
-        <input type="text" id="sermonPassageInput" class="plan-title-input" maxlength="40" placeholder="?? ?쒗렪 90:1-12" />
+        <label class="new-plan-label" for="sermonPassageInput">성경 본문 (선택 · 개역개정 링크 연결)</label>
+        <input type="text" id="sermonPassageInput" class="plan-title-input" maxlength="40" placeholder="예: 시편 90:1-12" />
       </div>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="sermonNoteInput">異붿쿇 ?쒕쭏??(?좏깮)</label>
-        <textarea id="sermonNoteInput" class="qt-textarea" rows="3" maxlength="400" placeholder="?뺤젣?ㅺ낵 ?④퍡 ?ｊ퀬 ?띠? ?댁쑀???듭떖 硫붿떆吏瑜?吏㏐쾶 ?곸뼱蹂댁꽭??"></textarea>
+        <label class="new-plan-label" for="sermonNoteInput">추천 한마디 (선택)</label>
+        <textarea id="sermonNoteInput" class="qt-textarea" rows="3" maxlength="400" placeholder="형제들과 함께 듣고 싶은 이유나 핵심 메시지를 짧게 적어보세요."></textarea>
       </div>
 
       <div id="sermonModalError" class="auth-error-box" role="alert" hidden></div>
 
       <div class="prayer-revert-row">
-        <button type="button" id="sermonModalDeleteBtn" class="prayer-revert-btn" hidden>吏곸젒 異붽????ㅺ탳 ??젣</button>
+        <button type="button" id="sermonModalDeleteBtn" class="prayer-revert-btn" hidden>직접 추가한 설교 삭제</button>
       </div>
 
       <div class="modal-actions">
-        <button type="button" id="sermonModalCancelBtn" class="modal-btn modal-btn-cancel">痍⑥냼</button>
-        <button type="button" id="sermonModalSubmitBtn" class="modal-btn modal-btn-primary">?ㅺ탳 ?깅줉?섍린</button>
+        <button type="button" id="sermonModalCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="sermonModalSubmitBtn" class="modal-btn modal-btn-primary">설교 등록하기</button>
       </div>
     </div>
   </div>
 
-  <!-- ????섎닎 ?묒꽦 紐⑤떖 -->
+  <!-- 은혜 나눔 작성 모달 -->
   <div id="graceWriteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="graceWriteTitle" hidden>
     <div class="modal-card new-plan-modal-card modal-scroll-card">
-      <h2 id="graceWriteTitle" class="modal-title">????섎늻湲?/h2>
-      <p class="modal-desc">留먯??대굹 ?쇱긽?먯꽌 諛쏆? ??쒖? 媛먯궗瑜??명븯寃??щ젮二쇱꽭??</p>
+      <h2 id="graceWriteTitle" class="modal-title">은혜 나누기</h2>
+      <p class="modal-desc">말씀이나 일상에서 받은 은혜와 감사를 편하게 올려주세요.</p>
 
       <div id="graceSermonCiteBar" class="grace-sermon-cite-bar" hidden>
-        <span class="grace-sermon-cite-badge">?ㅺ탳 留먯?</span>
+        <span class="grace-sermon-cite-badge">설교 말씀</span>
         <strong id="graceSermonCiteText" class="grace-sermon-cite-label"></strong>
-        <button type="button" id="graceSermonCiteClearBtn" class="grace-sermon-cite-rm" aria-label="?ㅺ탳 ?몄슜 ?댁젣">??/button>
+        <button type="button" id="graceSermonCiteClearBtn" class="grace-sermon-cite-rm" aria-label="설교 인용 해제">✕</button>
       </div>
 
       <div class="new-plan-field">
-        <span class="new-plan-label">移댄뀒怨좊━</span>
+        <span class="new-plan-label">카테고리</span>
         <div id="graceModalCatChips" class="sixbro-chip-grid"></div>
       </div>
 
       <div class="new-plan-field">
-        <span class="new-plan-label">?ㅻ뒛??留덉쓬 (?좏깮)</span>
+        <span class="new-plan-label">오늘의 마음 (선택)</span>
         <div id="graceModalMoodChips" class="sixbro-chip-grid"></div>
       </div>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="graceContentInput">?섎닎 ?댁슜</label>
-        <textarea id="graceContentInput" class="qt-textarea" rows="5" maxlength="2000" placeholder="?? ?ㅺ탳 留먯??먯꽌 遺숇뱺 ??臾몄옣?대굹 ?ㅻ뒛 媛먯궗?덈뜕 ?쇱쓣 ?섎닠蹂댁꽭??"></textarea>
+        <label class="new-plan-label" for="graceContentInput">나눔 내용</label>
+        <textarea id="graceContentInput" class="qt-textarea" rows="5" maxlength="2000" placeholder="예: 설교 말씀에서 붙든 한 문장이나 오늘 감사했던 일을 나눠보세요."></textarea>
       </div>
 
       <div class="new-plan-field">
-        <span class="new-plan-label">?ъ쭊 쨌 留곹겕 泥⑤? (?좏깮)</span>
+        <span class="new-plan-label">사진 · 링크 첨부 (선택)</span>
         <div class="media-picker-row">
           <label class="media-picker-btn" for="gracePhotoInput">
-            ?벜 ?ъ쭊 (理쒕? 4??
+            📷 사진 (최대 4장)
             <input type="file" id="gracePhotoInput" accept="image/*" multiple hidden />
           </label>
           <button type="button" id="graceLinkToggleBtn" class="media-picker-btn is-link-btn" aria-expanded="false">
-            ?뵕 留곹겕 泥⑤?
+            🔗 링크 첨부
           </button>
         </div>
         <div id="graceLinkInputWrap" class="grace-link-input-wrap" hidden>
-          <input type="url" id="graceLinkInput" class="plan-title-input" placeholder="?좏뒠釉? 李ъ뼇, 留먯?, 湲곗궗 留곹겕 遺숈뿬?ｊ린" />
-          <p class="grace-link-hint">?좏뒠釉뚮뒗 諛붾줈 ?ъ깮?섍퀬, ?쇰컲 ??二쇱냼??源붾걫??留곹겕 移대뱶濡??щ씪媛??</p>
+          <input type="url" id="graceLinkInput" class="plan-title-input" placeholder="유튜브, 찬양, 말씀, 기사 링크 붙여넣기" />
+          <p class="grace-link-hint">유튜브는 바로 재생되고, 일반 웹 주소는 깔끔한 링크 카드로 올라가요.</p>
         </div>
         <div id="graceMediaPreview" class="draft-media-preview" hidden></div>
       </div>
@@ -479,271 +479,271 @@
       <div id="graceWriteError" class="auth-error-box" role="alert" hidden></div>
 
       <div class="modal-actions">
-        <button type="button" id="graceWriteCancelBtn" class="modal-btn modal-btn-cancel">痍⑥냼</button>
-        <button type="button" id="graceWriteSubmitBtn" class="modal-btn modal-btn-primary">????щ━湲?/button>
+        <button type="button" id="graceWriteCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="graceWriteSubmitBtn" class="modal-btn modal-btn-primary">은혜 올리기</button>
       </div>
     </div>
   </div>
 
-  <!-- ?섏쓽 怨좎젙 湲곕룄?쒕ぉ ?묒꽦/?섏젙 紐⑤떖 -->
+  <!-- 나의 고정 기도제목 작성/수정 모달 -->
   <div id="pinnedPrayerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinnedPrayerModalTitle" hidden>
     <div class="modal-card new-plan-modal-card">
-      <h2 id="pinnedPrayerModalTitle" class="modal-title">?섏쓽 怨좎젙 湲곕룄?쒕ぉ</h2>
-      <p class="modal-desc">?뺤젣?ㅼ씠 ???대쫫 移대뱶瑜??꾨Ⅴ硫?留??꾩뿉????긽 蹂????덈뒗 ?곸떆 湲곕룄?쒕ぉ?낅땲??</p>
+      <h2 id="pinnedPrayerModalTitle" class="modal-title">나의 고정 기도제목</h2>
+      <p class="modal-desc">형제들이 내 이름 카드를 누르면 맨 위에서 항상 볼 수 있는 상시 기도제목입니다.</p>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="pinnedPrayerInput">怨좎젙 湲곕룄?쒕ぉ</label>
-        <textarea id="pinnedPrayerInput" class="qt-textarea" rows="6" maxlength="1000" placeholder="??&#10;1. 媛議깆쓽 嫄닿컯怨??됱븞???꾪빐&#10;2. 吏곸옣?먯꽌 誘우쓬??蹂몄씠 ?섎룄濡?#10;3. 6bro ?뺤젣?ㅺ낵 誘우쓬 ?덉뿉??怨꾩냽 ?숉뻾?섎룄濡?></textarea>
+        <label class="new-plan-label" for="pinnedPrayerInput">고정 기도제목</label>
+        <textarea id="pinnedPrayerInput" class="qt-textarea" rows="6" maxlength="1000" placeholder="예:&#10;1. 가족의 건강과 평안을 위해&#10;2. 직장에서 믿음의 본이 되도록&#10;3. 6bro 형제들과 믿음 안에서 계속 동행하도록"></textarea>
       </div>
 
       <div id="pinnedPrayerError" class="auth-error-box" role="alert" hidden></div>
 
       <div class="modal-actions">
-        <button type="button" id="pinnedPrayerCancelBtn" class="modal-btn modal-btn-cancel">痍⑥냼</button>
-        <button type="button" id="pinnedPrayerSubmitBtn" class="modal-btn modal-btn-primary">??ν븯湲?/button>
+        <button type="button" id="pinnedPrayerCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="pinnedPrayerSubmitBtn" class="modal-btn modal-btn-primary">저장하기</button>
       </div>
     </div>
   </div>
 
-  <!-- 湲곕룄?쒕ぉ ?묒꽦 紐⑤떖 -->
+  <!-- 기도제목 작성 모달 -->
   <div id="prayerWriteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="prayerWriteTitle" hidden>
     <div class="modal-card new-plan-modal-card">
-      <h2 id="prayerWriteTitle" class="modal-title">??湲곕룄?쒕ぉ ?섎늻湲?/h2>
-      <p class="modal-desc">6bro ?뺤젣?ㅺ낵 ?④퍡 湲곕룄???쒕ぉ???섎닠二쇱꽭??</p>
+      <h2 id="prayerWriteTitle" class="modal-title">새 기도제목 나누기</h2>
+      <p class="modal-desc">6bro 형제들과 함께 기도할 제목을 나눠주세요.</p>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="prayerContentInput">湲곕룄?쒕ぉ</label>
-        <textarea id="prayerContentInput" class="qt-textarea" rows="5" maxlength="1000" placeholder="?? ?대쾲 二?媛?뺢낵 吏곸옣, 誘우쓬??寃곕떒???꾪빐 ?④퍡 湲곕룄??二쇱꽭??"></textarea>
+        <label class="new-plan-label" for="prayerContentInput">기도제목</label>
+        <textarea id="prayerContentInput" class="qt-textarea" rows="5" maxlength="1000" placeholder="예: 이번 주 가정과 직장, 믿음의 결단을 위해 함께 기도해 주세요."></textarea>
       </div>
 
       <label class="qt-share-darakbang-row" for="prayerUrgentChk" style="margin-top:0;">
         <input type="checkbox" id="prayerUrgentChk" class="qt-share-checkbox" />
-        <span class="qt-share-label"><strong>?뵦 湲닿툒湲곕룄</strong>濡??곷떒??媛뺤“ ?쒖떆?섍린</span>
+        <span class="qt-share-label"><strong>🔥 긴급기도</strong>로 상단에 강조 표시하기</span>
       </label>
 
       <div id="prayerWriteError" class="auth-error-box" role="alert" hidden></div>
 
       <div class="modal-actions">
-        <button type="button" id="prayerWriteCancelBtn" class="modal-btn modal-btn-cancel">痍⑥냼</button>
-        <button type="button" id="prayerWriteSubmitBtn" class="modal-btn modal-btn-primary">湲곕룄?쒕ぉ ?щ━湲?/button>
+        <button type="button" id="prayerWriteCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="prayerWriteSubmitBtn" class="modal-btn modal-btn-primary">기도제목 올리기</button>
       </div>
     </div>
   </div>
 
-  <!-- 湲곕룄 ?묐떟 媛꾩쬆 湲곕줉 紐⑤떖 -->
+  <!-- 기도 응답 간증 기록 모달 -->
   <div id="prayerAnswerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="prayerAnswerTitle" hidden>
     <div class="modal-card new-plan-modal-card">
-      <h2 id="prayerAnswerTitle" class="modal-title">?럦 ?묐떟 媛꾩쬆 湲곕줉?섍린</h2>
-      <p class="modal-desc">?섎굹?섍퍡???대뼸寃??묐떟?섏뀲?붿? ?뺤젣?ㅺ낵 ?④퍡 湲곗겏?쇰줈 ?섎닠蹂댁꽭??</p>
+      <h2 id="prayerAnswerTitle" class="modal-title">🎉 응답 간증 기록하기</h2>
+      <p class="modal-desc">하나님께서 어떻게 응답하셨는지 형제들과 함께 기쁨으로 나눠보세요.</p>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="prayerAnswerNoteInput">?묐떟 媛꾩쬆 (?좏깮)</label>
-        <textarea id="prayerAnswerNoteInput" class="qt-textarea" rows="4" maxlength="1000" placeholder="?? 湲곕룄??二쇱떊 ?뺣텇?????닿껐?섏뿀?듬땲?? 媛먯궗?⑸땲??"></textarea>
+        <label class="new-plan-label" for="prayerAnswerNoteInput">응답 간증 (선택)</label>
+        <textarea id="prayerAnswerNoteInput" class="qt-textarea" rows="4" maxlength="1000" placeholder="예: 기도해 주신 덕분에 잘 해결되었습니다. 감사합니다!"></textarea>
       </div>
 
       <div id="prayerAnswerError" class="auth-error-box" role="alert" hidden></div>
 
       <div class="prayer-revert-row">
-        <button type="button" id="prayerAnswerRevertBtn" class="prayer-revert-btn" hidden>湲곕룄以??곹깭濡??섎룎由ш린</button>
+        <button type="button" id="prayerAnswerRevertBtn" class="prayer-revert-btn" hidden>기도중 상태로 되돌리기</button>
       </div>
 
       <div class="modal-actions">
-        <button type="button" id="prayerAnswerCancelBtn" class="modal-btn modal-btn-cancel">痍⑥냼</button>
-        <button type="button" id="prayerAnswerSubmitBtn" class="modal-btn modal-btn-primary">?묐떟?????/button>
+        <button type="button" id="prayerAnswerCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="prayerAnswerSubmitBtn" class="modal-btn modal-btn-primary">응답됨 저장</button>
       </div>
     </div>
   </div>
 
-  <!-- 紐⑥엫 쨌 怨듭? ?묒꽦/?섏젙 紐⑤떖 -->
+  <!-- 모임 · 공지 작성/수정 모달 -->
   <div id="noticeWriteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="noticeModalTitle" hidden>
     <div class="modal-card new-plan-modal-card modal-scroll-card">
-      <h2 id="noticeModalTitle" class="modal-title">紐⑥엫 쨌 怨듭? ?щ━湲?/h2>
+      <h2 id="noticeModalTitle" class="modal-title">모임 · 공지 올리기</h2>
 
       <div class="new-plan-field">
-        <span class="new-plan-label">遺꾨쪟 ?좏깮</span>
-        <div id="noticeTypeChips" class="sixbro-chip-grid" role="radiogroup" aria-label="?쇱젙 ?먮뒗 怨듭? 遺꾨쪟">
-          <button type="button" class="sixbro-chip is-active" data-notice-type-opt="regular" aria-pressed="true">?뺢린紐⑥엫</button>
-          <button type="button" class="sixbro-chip" data-notice-type-opt="flash" aria-pressed="false">??踰덇컻</button>
-          <button type="button" class="sixbro-chip" data-notice-type-opt="notice" aria-pressed="false">怨듭? 쨌 ?덈궡</button>
+        <span class="new-plan-label">분류 선택</span>
+        <div id="noticeTypeChips" class="sixbro-chip-grid" role="radiogroup" aria-label="일정 또는 공지 분류">
+          <button type="button" class="sixbro-chip is-active" data-notice-type-opt="regular" aria-pressed="true">정기모임</button>
+          <button type="button" class="sixbro-chip" data-notice-type-opt="flash" aria-pressed="false">⚡ 번개</button>
+          <button type="button" class="sixbro-chip" data-notice-type-opt="notice" aria-pressed="false">공지 · 안내</button>
         </div>
       </div>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="noticeTitleInput">?쒕ぉ</label>
-        <input type="text" id="noticeTitleInput" class="plan-title-input" maxlength="60" placeholder="?? 6bro 遺꾧린 紐⑥엫 / 湲덉슂?????踰덇컻" />
+        <label class="new-plan-label" for="noticeTitleInput">제목</label>
+        <input type="text" id="noticeTitleInput" class="plan-title-input" maxlength="60" placeholder="예: 6bro 분기 모임 / 금요일 저녁 번개" />
       </div>
 
       <div id="noticeScheduleFields" class="notice-schedule-fields">
         <div class="sermon-modal-two-col">
           <div class="new-plan-field">
-            <label class="new-plan-label" for="noticeDateInput">紐⑥엫 ?좎쭨</label>
+            <label class="new-plan-label" for="noticeDateInput">모임 날짜</label>
             <input type="date" id="noticeDateInput" class="plan-title-input" />
           </div>
           <div class="new-plan-field">
-            <label class="new-plan-label" for="noticeTimeInput">?쒓컙 (?좏깮)</label>
-            <input type="text" id="noticeTimeInput" class="plan-title-input" maxlength="20" placeholder="?? ?ㅽ썑 7:00" />
+            <label class="new-plan-label" for="noticeTimeInput">시간 (선택)</label>
+            <input type="text" id="noticeTimeInput" class="plan-title-input" maxlength="20" placeholder="예: 오후 7:00" />
           </div>
         </div>
 
         <div class="sermon-modal-two-col">
           <div class="new-plan-field">
-            <label class="new-plan-label" for="noticeLocationNameInput">?μ냼紐?(?좏깮)</label>
-            <input type="text" id="noticeLocationNameInput" class="plan-title-input" maxlength="40" placeholder="?? WE濡援먰쉶 2痢? />
+            <label class="new-plan-label" for="noticeLocationNameInput">장소명 (선택)</label>
+            <input type="text" id="noticeLocationNameInput" class="plan-title-input" maxlength="40" placeholder="예: WE례교회 2층" />
           </div>
           <div class="new-plan-field">
-            <label class="new-plan-label" for="noticeMaxCapInput">?뺤썝 ?쒗븳 (?좏깮)</label>
-            <input type="number" id="noticeMaxCapInput" class="plan-title-input" min="2" max="99" placeholder="?쒗븳 ?놁쓬" />
+            <label class="new-plan-label" for="noticeMaxCapInput">정원 제한 (선택)</label>
+            <input type="number" id="noticeMaxCapInput" class="plan-title-input" min="2" max="99" placeholder="제한 없음" />
           </div>
         </div>
 
         <div class="new-plan-field">
-          <label class="new-plan-label" for="noticeLocationInput">?μ냼 吏??留곹겕 (?좏깮 쨌 ?ㅼ씠踰?移댁뭅?ㅻ㏊)</label>
-          <input type="url" id="noticeLocationInput" class="plan-title-input" placeholder="https://naver.me/... ?먮뒗 kko.kakao.com/..." />
+          <label class="new-plan-label" for="noticeLocationInput">장소 지도 링크 (선택 · 네이버/카카오맵)</label>
+          <input type="url" id="noticeLocationInput" class="plan-title-input" placeholder="https://naver.me/... 또는 kko.kakao.com/..." />
         </div>
       </div>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="noticeContentInput">?덈궡 ?댁슜</label>
-        <textarea id="noticeContentInput" class="qt-textarea" rows="4" maxlength="1500" placeholder="?μ냼, ?쒓컙, ?뚮퉬 ???덈궡 ?댁슜???곸뼱二쇱꽭??"></textarea>
+        <label class="new-plan-label" for="noticeContentInput">안내 내용</label>
+        <textarea id="noticeContentInput" class="qt-textarea" rows="4" maxlength="1500" placeholder="장소, 시간, 회비 등 안내 내용을 적어주세요."></textarea>
       </div>
 
       <div class="qt-share-group-stack">
         <label id="noticeRsvpRow" class="qt-share-darakbang-row" for="noticeRsvpChk">
           <input type="checkbox" id="noticeRsvpChk" class="qt-share-checkbox" checked />
-          <span class="qt-share-label"><strong>李몄꽍 / 誘몄젙 / 遺덉갭</strong> ?먰꽣移??ы몴 諛쏄린</span>
+          <span class="qt-share-label"><strong>참석 / 미정 / 불참</strong> 원터치 투표 받기</span>
         </label>
         <label id="noticeMandatoryRow" class="qt-share-darakbang-row" for="noticeMandatoryChk" hidden>
           <input type="checkbox" id="noticeMandatoryChk" class="qt-share-checkbox" />
-          <span class="qt-share-label"><strong>?꾨룆 怨듭?</strong>濡??쒖떆 (?뺤씤?덉뼱??泥댄겕)</span>
+          <span class="qt-share-label"><strong>필독 공지</strong>로 표시 (확인했어요 체크)</span>
         </label>
         <label id="noticePinnedRow" class="qt-share-darakbang-row" for="noticePinnedChk">
           <input type="checkbox" id="noticePinnedChk" class="qt-share-checkbox" />
-          <span class="qt-share-label"><strong>?곷떒??怨좎젙?섍린</strong> (由щ뜑 ?꾩슜)</span>
+          <span class="qt-share-label"><strong>상단에 고정하기</strong> (리더 전용)</span>
         </label>
       </div>
 
       <div id="noticeWriteError" class="auth-error-box" role="alert" hidden></div>
 
       <div class="modal-actions">
-        <button type="button" id="noticeWriteCancelBtn" class="modal-btn modal-btn-cancel">痍⑥냼</button>
-        <button type="button" id="noticeWriteSubmitBtn" class="modal-btn modal-btn-primary">??ν븯湲?/button>
+        <button type="button" id="noticeWriteCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="noticeWriteSubmitBtn" class="modal-btn modal-btn-primary">저장하기</button>
       </div>
     </div>
   </div>
 
-  <!-- 6bro ?ы몴 留뚮뱾湲?紐⑤떖 -->
+  <!-- 6bro 투표 만들기 모달 -->
   <div id="pollWriteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pollWriteModalTitle" hidden>
     <div class="modal-card new-plan-modal-card modal-scroll-card">
-      <h2 id="pollWriteModalTitle" class="modal-title">?ы몴 留뚮뱾湲?/h2>
-      <p class="modal-desc">紐⑥엫 ?좎쭨, ?앸떦, 硫붾돱 ?깆쓣 ?뺤젣?ㅺ낵 鍮좊Ⅴ寃??뺥빐蹂댁꽭??</p>
+      <h2 id="pollWriteModalTitle" class="modal-title">투표 만들기</h2>
+      <p class="modal-desc">모임 날짜, 식당, 메뉴 등을 형제들과 빠르게 정해보세요.</p>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="pollTitleInput">?ы몴 ?쒕ぉ</label>
-        <input type="text" id="pollTitleInput" class="plan-title-input" maxlength="70" placeholder="?? 3???뺢린紐⑥엫 ???硫붾돱??" />
+        <label class="new-plan-label" for="pollTitleInput">투표 제목</label>
+        <input type="text" id="pollTitleInput" class="plan-title-input" maxlength="70" placeholder="예: 3월 정기모임 저녁 메뉴는?" />
       </div>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="pollDescInput">?ㅻ챸 (?좏깮)</label>
-        <input type="text" id="pollDescInput" class="plan-title-input" maxlength="160" placeholder="?? ?명븯寃?怨⑤씪二쇱꽭??" />
+        <label class="new-plan-label" for="pollDescInput">설명 (선택)</label>
+        <input type="text" id="pollDescInput" class="plan-title-input" maxlength="160" placeholder="예: 편하게 골라주세요!" />
       </div>
 
       <div class="new-plan-field">
-        <span class="new-plan-label">?좏깮吏 (2~8媛?</span>
+        <span class="new-plan-label">선택지 (2~8개)</span>
         <div id="pollOptionsList" class="poll-draft-opt-list"></div>
-        <button type="button" id="pollAddOptionBtn" class="poll-add-opt-btn">+ ?좏깮吏 異붽?</button>
+        <button type="button" id="pollAddOptionBtn" class="poll-add-opt-btn">+ 선택지 추가</button>
       </div>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="pollCloseAtInput">留덇컧 ?쇱떆 (?좏깮)</label>
+        <label class="new-plan-label" for="pollCloseAtInput">마감 일시 (선택)</label>
         <input type="datetime-local" id="pollCloseAtInput" class="plan-title-input" />
       </div>
 
       <div class="qt-share-group-stack">
         <label class="qt-share-darakbang-row" for="pollMultiChk">
           <input type="checkbox" id="pollMultiChk" class="qt-share-checkbox" />
-          <span class="qt-share-label"><strong>蹂듭닔 ?좏깮</strong> ?덉슜</span>
+          <span class="qt-share-label"><strong>복수 선택</strong> 허용</span>
         </label>
         <label class="qt-share-darakbang-row" for="pollAnonChk">
           <input type="checkbox" id="pollAnonChk" class="qt-share-checkbox" />
-          <span class="qt-share-label"><strong>?듬챸 ?ы몴</strong> (?ы몴???대쫫 ?④?)</span>
+          <span class="qt-share-label"><strong>익명 투표</strong> (투표자 이름 숨김)</span>
         </label>
       </div>
 
       <div id="pollWriteError" class="auth-error-box" role="alert" hidden></div>
 
       <div class="modal-actions">
-        <button type="button" id="pollWriteCancelBtn" class="modal-btn modal-btn-cancel">痍⑥냼</button>
-        <button type="button" id="pollWriteSubmitBtn" class="modal-btn modal-btn-primary">?ы몴 ?щ━湲?/button>
+        <button type="button" id="pollWriteCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="pollWriteSubmitBtn" class="modal-btn modal-btn-primary">투표 올리기</button>
       </div>
     </div>
   </div>
 
-  <!-- ?곕━ ?ъ쭊泥??낅줈??紐⑤떖 -->
+  <!-- 우리 사진첩 업로드 모달 -->
   <div id="albumUploadModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="albumUploadTitle" hidden>
     <div class="modal-card new-plan-modal-card modal-scroll-card">
-      <h2 id="albumUploadTitle" class="modal-title">?ъ쭊 쨌 ?숈쁺???щ━湲?/h2>
-      <p class="modal-desc">?④퍡 ?섎닃 異붿뼲 ?ъ쭊(?먮룞 ?⑸웾 理쒖쟻??, 吏㏃? ?곸긽, ?좏뒠釉?留곹겕瑜??щ젮蹂댁꽭??</p>
+      <h2 id="albumUploadTitle" class="modal-title">사진 · 동영상 올리기</h2>
+      <p class="modal-desc">함께 나눌 추억 사진(자동 용량 최적화), 짧은 영상, 유튜브 링크를 올려보세요.</p>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="albumTitleInput">?쒕ぉ (?좏깮)</label>
-        <input type="text" id="albumTitleInput" class="plan-title-input" maxlength="50" placeholder="?? 1遺꾧린 ?뺢린 紐⑥엫 ?앹궗 援먯젣" />
+        <label class="new-plan-label" for="albumTitleInput">제목 (선택)</label>
+        <input type="text" id="albumTitleInput" class="plan-title-input" maxlength="50" placeholder="예: 1분기 정기 모임 식사 교제" />
       </div>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="albumDateInput">珥ъ쁺 ?좎쭨</label>
+        <label class="new-plan-label" for="albumDateInput">촬영 날짜</label>
         <input type="date" id="albumDateInput" class="plan-title-input" />
       </div>
 
       <div class="new-plan-field">
-        <span class="new-plan-label">?⑤쾾 ?쒓렇</span>
+        <span class="new-plan-label">앨범 태그</span>
         <div id="albumModalTagChips" class="sixbro-chip-grid"></div>
       </div>
 
       <div class="new-plan-field">
-        <span class="new-plan-label">?ъ쭊 쨌 ?숈쁺??泥⑤?</span>
+        <span class="new-plan-label">사진 · 동영상 첨부</span>
         <div class="media-picker-row">
           <label class="media-picker-btn" for="albumPhotoInput">
-            ?벜 ?ъ쭊 (理쒕? 6??
+            📷 사진 (최대 6장)
             <input type="file" id="albumPhotoInput" accept="image/*" multiple hidden />
           </label>
           <label class="media-picker-btn" for="albumVideoInput">
-            ?렗 ?숈쁺??(40MB ?댄븯)
+            🎬 동영상 (40MB 이하)
             <input type="file" id="albumVideoInput" accept="video/mp4,video/quicktime,video/webm" hidden />
           </label>
         </div>
-        <input type="url" id="albumYoutubeInput" class="plan-title-input" style="margin-top:8px;" placeholder="湲??곸긽? ?좏뒠釉?留곹겕 遺숈뿬?ｊ린 (?좏깮)" />
+        <input type="url" id="albumYoutubeInput" class="plan-title-input" style="margin-top:8px;" placeholder="긴 영상은 유튜브 링크 붙여넣기 (선택)" />
         <div id="albumMediaPreview" class="draft-media-preview" hidden></div>
       </div>
 
       <div class="new-plan-field">
-        <label class="new-plan-label" for="albumCaptionInput">??以??ㅻ챸 (?좏깮)</label>
-        <textarea id="albumCaptionInput" class="qt-textarea" rows="3" maxlength="500" placeholder="洹몃궇??湲곗뼲??吏㏐쾶 ?④꺼蹂댁꽭??"></textarea>
+        <label class="new-plan-label" for="albumCaptionInput">한 줄 설명 (선택)</label>
+        <textarea id="albumCaptionInput" class="qt-textarea" rows="3" maxlength="500" placeholder="그날의 기억을 짧게 남겨보세요."></textarea>
       </div>
 
       <div id="albumUploadError" class="auth-error-box" role="alert" hidden></div>
 
       <div class="modal-actions">
-        <button type="button" id="albumUploadCancelBtn" class="modal-btn modal-btn-cancel">痍⑥냼</button>
-        <button type="button" id="albumUploadSubmitBtn" class="modal-btn modal-btn-primary">?낅줈?쒗븯湲?/button>
+        <button type="button" id="albumUploadCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="albumUploadSubmitBtn" class="modal-btn modal-btn-primary">업로드하기</button>
       </div>
     </div>
   </div>
 
-  <!-- ?ъ쭊/?숈쁺???꾩껜?붾㈃ ?쇱씠?몃컯??紐⑤떖 -->
-  <div id="mediaLightboxModal" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="?ъ쭊쨌?곸긽 ?ш쾶 蹂닿린" hidden>
+  <!-- 사진/동영상 전체화면 라이트박스 모달 -->
+  <div id="mediaLightboxModal" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="사진·영상 크게 보기" hidden>
     <div class="lightbox-top-bar">
       <span id="lightboxCounter" class="lightbox-counter" hidden>1 / 1</span>
       <div class="lightbox-top-actions">
-        <a id="lightboxDownloadBtn" class="lightbox-icon-btn" href="#" target="_blank" rel="noopener noreferrer" download hidden>???/a>
-        <button type="button" id="lightboxDeleteBtn" class="lightbox-icon-btn is-danger" hidden>??젣</button>
-        <button type="button" id="lightboxCloseBtn" class="lightbox-icon-btn" aria-label="?リ린">??/button>
+        <a id="lightboxDownloadBtn" class="lightbox-icon-btn" href="#" target="_blank" rel="noopener noreferrer" download hidden>저장</a>
+        <button type="button" id="lightboxDeleteBtn" class="lightbox-icon-btn is-danger" hidden>삭제</button>
+        <button type="button" id="lightboxCloseBtn" class="lightbox-icon-btn" aria-label="닫기">✕</button>
       </div>
     </div>
 
     <div class="lightbox-stage-wrap">
-      <button type="button" id="lightboxPrevBtn" class="lightbox-nav-btn is-prev" aria-label="?댁쟾" hidden>??/button>
+      <button type="button" id="lightboxPrevBtn" class="lightbox-nav-btn is-prev" aria-label="이전" hidden>‹</button>
       <div id="lightboxStage" class="lightbox-stage"></div>
-      <button type="button" id="lightboxNextBtn" class="lightbox-nav-btn is-next" aria-label="?ㅼ쓬" hidden>??/button>
+      <button type="button" id="lightboxNextBtn" class="lightbox-nav-btn is-next" aria-label="다음" hidden>›</button>
     </div>
 
     <div class="lightbox-bottom-panel">
@@ -752,59 +752,59 @@
     </div>
   </div>
 
-  <!-- ???붾㈃ 異붽? 諛⑸쾿 ?덈궡 紐⑤떖 -->
+  <!-- 홈 화면 추가 방법 안내 모달 -->
   <div id="installGuideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="installGuideModalTitle" hidden>
     <div class="modal-card install-guide-modal-card">
       <div class="install-guide-header">
-        <h2 id="installGuideModalTitle" class="modal-title install-guide-title">???붾㈃??異붽??섎뒗 諛⑸쾿</h2>
-        <p class="install-guide-subtitle">諛뷀깢?붾㈃??爰쇰궡?먮㈃ 留ㅼ씪 6bro ?깆쿂??諛붾줈 ?????덉뼱??</p>
+        <h2 id="installGuideModalTitle" class="modal-title install-guide-title">홈 화면에 추가하는 방법</h2>
+        <p class="install-guide-subtitle">바탕화면에 꺼내두면 매일 6bro 앱처럼 바로 열 수 있어요.</p>
       </div>
 
-      <div class="install-os-tabs" role="tablist" aria-label="湲곌린 ?좏깮">
-        <button type="button" id="installOsAndroidBtn" class="install-os-tab is-active" role="tab" aria-selected="true" aria-controls="installOsAndroidPanel">?덈뱶濡쒖씠??(媛ㅻ윮??</button>
-        <button type="button" id="installOsIosBtn" class="install-os-tab" role="tab" aria-selected="false" aria-controls="installOsIosPanel">?꾩씠??(iOS)</button>
+      <div class="install-os-tabs" role="tablist" aria-label="기기 선택">
+        <button type="button" id="installOsAndroidBtn" class="install-os-tab is-active" role="tab" aria-selected="true" aria-controls="installOsAndroidPanel">안드로이드 (갤럭시)</button>
+        <button type="button" id="installOsIosBtn" class="install-os-tab" role="tab" aria-selected="false" aria-controls="installOsIosPanel">아이폰 (iOS)</button>
       </div>
 
       <div class="install-kakao-tip" role="note">
-        ?뮕 移댁뭅?ㅽ넚?먯꽌 ?댁뿀?ㅻ㈃ 癒쇱? <strong>Chrome(?덈뱶濡쒖씠??</strong> ?먮뒗 <strong>Safari(?꾩씠??</strong>濡??댁뼱二쇱꽭??
+        💡 카카오톡에서 열었다면 먼저 <strong>Chrome(안드로이드)</strong> 또는 <strong>Safari(아이폰)</strong>로 열어주세요.
       </div>
 
       <div id="installOsAndroidPanel" class="install-os-panel" role="tabpanel" aria-labelledby="installOsAndroidBtn">
         <ol class="install-steps-list">
-          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">1</span><p class="install-step-text"><strong>Chrome / ?쇱꽦 ?명꽣??/strong> 釉뚮씪?곗?濡????붾㈃???댁뼱二쇱꽭??</p></li>
-          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">2</span><p class="install-step-text">?ㅻⅨ履???<strong>??(硫붾돱)</strong> 踰꾪듉???뚮윭二쇱꽭??</p></li>
-          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">3</span><p class="install-step-text"><strong>???붾㈃??異붽? (?먮뒗 ???ㅼ튂)</strong>瑜??뚮윭二쇱꽭??</p></li>
-          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">4</span><p class="install-step-text"><strong>異붽?</strong> 踰꾪듉???꾨Ⅴ硫?諛뷀깢?붾㈃??6bro ?꾩씠肄섏씠 ?앷꺼??</p></li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">1</span><p class="install-step-text"><strong>Chrome / 삼성 인터넷</strong> 브라우저로 이 화면을 열어주세요.</p></li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">2</span><p class="install-step-text">오른쪽 위 <strong>⋮ (메뉴)</strong> 버튼을 눌러주세요.</p></li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">3</span><p class="install-step-text"><strong>홈 화면에 추가 (또는 앱 설치)</strong>를 눌러주세요.</p></li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">4</span><p class="install-step-text"><strong>추가</strong> 버튼을 누르면 바탕화면에 6bro 아이콘이 생겨요.</p></li>
         </ol>
       </div>
 
       <div id="installOsIosPanel" class="install-os-panel" role="tabpanel" aria-labelledby="installOsIosBtn" hidden>
         <ol class="install-steps-list">
-          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">1</span><p class="install-step-text"><strong>Safari(?ы뙆由?</strong>濡????붾㈃???댁뼱二쇱꽭??</p></li>
-          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">2</span><p class="install-step-text">?붾㈃ ?꾨옒 媛?대뜲 <strong>怨듭쑀 踰꾪듉 (?△넁)</strong>???뚮윭二쇱꽭??</p></li>
-          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">3</span><p class="install-step-text"><strong>???붾㈃??異붽?</strong>瑜??뚮윭二쇱꽭??</p></li>
-          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">4</span><p class="install-step-text">?ㅻⅨ履???<strong>異붽?</strong> 踰꾪듉???꾨Ⅴ硫??꾨즺?⑸땲??</p></li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">1</span><p class="install-step-text"><strong>Safari(사파리)</strong>로 이 화면을 열어주세요.</p></li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">2</span><p class="install-step-text">화면 아래 가운데 <strong>공유 버튼 (□↑)</strong>을 눌러주세요.</p></li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">3</span><p class="install-step-text"><strong>홈 화면에 추가</strong>를 눌러주세요.</p></li>
+          <li class="install-step-item"><span class="install-step-num" aria-hidden="true">4</span><p class="install-step-text">오른쪽 위 <strong>추가</strong> 버튼을 누르면 완료됩니다.</p></li>
         </ol>
       </div>
 
-      <button type="button" id="closeInstallGuideModalBtn" class="modal-btn modal-btn-primary install-guide-close-btn">?뺤씤?덉뼱??/button>
+      <button type="button" id="closeInstallGuideModalBtn" class="modal-btn modal-btn-primary install-guide-close-btn">확인했어요</button>
     </div>
   </div>
 
-  <!-- 6bro ?꾩슜 ?뺤씤 紐⑤떖 (釉뚮씪?곗? 湲곕낯 window.confirm ?泥? -->
+  <!-- 6bro 전용 확인 모달 (브라우저 기본 window.confirm 대체) -->
   <div id="appConfirmModal" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="appConfirmTitle" aria-describedby="appConfirmMessage" hidden>
     <div class="modal-card app-confirm-card">
-      <h2 id="appConfirmTitle" class="modal-title">?뺤씤</h2>
+      <h2 id="appConfirmTitle" class="modal-title">확인</h2>
       <p id="appConfirmMessage" class="modal-desc app-confirm-msg"></p>
       <div class="modal-actions app-confirm-actions">
-        <button type="button" id="appConfirmCancelBtn" class="modal-btn modal-btn-cancel">痍⑥냼</button>
-        <button type="button" id="appConfirmOkBtn" class="modal-btn modal-btn-primary">?뺤씤</button>
+        <button type="button" id="appConfirmCancelBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="appConfirmOkBtn" class="modal-btn modal-btn-primary">확인</button>
       </div>
     </div>
   </div>
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=23"></script>
+  <script type="module" src="js/main.js?v=24"></script>
 </body>
 </html>

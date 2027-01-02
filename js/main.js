@@ -1,24 +1,24 @@
-import { getTodayLocalIso, showToast, cancelConfirmDialog } from "./utils.js?v=23";
-import { STORAGE_KEYS, readStorage, writeStorage } from "./storage.js?v=23";
-import { createHomeModule } from "./home.js?v=23";
-import { createSermonModule } from "./sermon.js?v=23";
-import { createGraceModule } from "./grace.js?v=23";
-import { createPrayerModule } from "./prayer.js?v=23";
-import { createAlbumModule, createLightboxController } from "./album.js?v=23";
-import { createPollsModule } from "./polls.js?v=23";
-import { createNotesModule } from "./notes.js?v=23";
-import { createAuthModule } from "./auth.js?v=23";
-import { createAudioPlayer } from "./audioPlayer.js?v=23";
-import { fetchAllMembers } from "./supabaseSync.js?v=23";
+import { getTodayLocalIso, showToast, cancelConfirmDialog } from "./utils.js?v=24";
+import { STORAGE_KEYS, readStorage, writeStorage } from "./storage.js?v=24";
+import { createHomeModule } from "./home.js?v=24";
+import { createSermonModule } from "./sermon.js?v=24";
+import { createGraceModule } from "./grace.js?v=24";
+import { createPrayerModule } from "./prayer.js?v=24";
+import { createAlbumModule, createLightboxController } from "./album.js?v=24";
+import { createPollsModule } from "./polls.js?v=24";
+import { createNotesModule } from "./notes.js?v=24";
+import { createAuthModule } from "./auth.js?v=24";
+import { createAudioPlayer } from "./audioPlayer.js?v=24";
+import { fetchAllMembers } from "./supabaseSync.js?v=24";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
 const FONT_SIZE_LABELS = {
-  sm: "?묎쾶",
-  md: "蹂댄넻",
-  ml: "?쎄컙 ?ш쾶",
-  lg: "?ш쾶",
-  xl: "?꾩＜ ?ш쾶"
+  sm: "작게",
+  md: "보통",
+  ml: "약간 크게",
+  lg: "크게",
+  xl: "아주 크게"
 };
 const VALID_TABS = ["home", "sermon", "grace", "prayer", "notes"];
 
@@ -189,7 +189,7 @@ function applyTheme(theme) {
   const isDark = safeTheme === "dark";
   if (themeToggleBtn) {
     themeToggleBtn.setAttribute("aria-pressed", String(isDark));
-    themeToggleBtn.setAttribute("aria-label", isDark ? "?쇱씠??紐⑤뱶濡??꾪솚" : "?ㅽ겕 紐⑤뱶濡??꾪솚");
+    themeToggleBtn.setAttribute("aria-label", isDark ? "라이트 모드로 전환" : "다크 모드로 전환");
   }
   if (themeColorMeta) {
     themeColorMeta.setAttribute("content", isDark ? "#131720" : "#F8F6F1");
@@ -201,7 +201,7 @@ function applyFontSize(size) {
   const safeSize = VALID_FONT_SIZES.includes(size) ? size : "md";
   const idx = VALID_FONT_SIZES.indexOf(safeSize);
   htmlEl.setAttribute("data-font-size", safeSize);
-  if (fontSizeLabel) fontSizeLabel.textContent = FONT_SIZE_LABELS[safeSize] || "蹂댄넻";
+  if (fontSizeLabel) fontSizeLabel.textContent = FONT_SIZE_LABELS[safeSize] || "보통";
   if (fontDecBtn) fontDecBtn.disabled = idx <= 0;
   if (fontIncBtn) fontIncBtn.disabled = idx >= VALID_FONT_SIZES.length - 1;
   writeStorage(STORAGE_KEYS.fontSize, safeSize);
@@ -282,7 +282,7 @@ navTabs.forEach((tab) => {
   });
 });
 
-// ?먯젙 寃쎄낵 ???앹씪쨌D-Day쨌???먮룞 媛깆떊
+// 자정 경과 시 생일·D-Day·홈 자동 갱신
 let lastKnownTodayIso = getTodayLocalIso();
 function refreshIfDateChanged() {
   const nowIso = getTodayLocalIso();
@@ -297,7 +297,7 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("focus", refreshIfDateChanged);
 
-// ???붾㈃ 異붽? ?덈궡 諛곕꼫 & OS蹂?諛⑸쾿 ?덈궡 紐⑤떖
+// 홈 화면 추가 안내 배너 & OS별 방법 안내 모달
 const installGuideBanner = document.getElementById("installGuideBanner");
 const installAppNowBtn = document.getElementById("installAppNowBtn");
 const installGuideOpenBtn = document.getElementById("installGuideOpenBtn");
@@ -389,7 +389,7 @@ if (installGuideBanner) {
   }
 }
 
-// ?????ㅻ줈 媛湲??쒖뼱: ?뺤씤 紐⑤떖 ??紐⑤떖 ???섏쐞 ?붾㈃ ???댁쟾 ????泥??붾㈃(2珥????ъ엯????醫낅즺)
+// 앱 내 뒤로 가기 제어: 확인 모달 → 모달 → 하위 화면 → 이전 탭 → 첫 화면(2초 내 재입력 시 종료)
 function closeTopOpenModal() {
   if (cancelConfirmDialog()) return true;
   const lb = document.getElementById("mediaLightboxModal");
@@ -456,7 +456,7 @@ window.addEventListener("popstate", () => {
     return;
   }
   lastRootBackAt = now;
-  showToast("??踰????꾨Ⅴ硫??깆씠 醫낅즺?⑸땲??);
+  showToast("한 번 더 누르면 앱이 종료됩니다");
   ensureHistoryGuard();
 });
 
@@ -493,7 +493,7 @@ const authModule = createAuthModule(state, {
   }
 });
 
-// 珥덇린 ?ㅼ젙 蹂듭썝 諛??곗씠??濡쒕뱶 (??긽 '???쇰줈 ?쒖옉)
+// 초기 설정 복원 및 데이터 로드 (항상 '홈'으로 시작)
 tabHistory = ["home"];
 initBackNavigationGuard();
 applyTheme(readStorage(STORAGE_KEYS.theme, "light"));
